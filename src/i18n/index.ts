@@ -24,6 +24,7 @@ export const routes = {
   cdataframe: { fr: '/travaux/cdataframe/', en: '/en/work/cdataframe/' },
   pathfinding: { fr: '/travaux/plus-court-chemin/', en: '/en/work/shortest-path/' },
   anfr: { fr: '/travaux/antennes/', en: '/en/work/mobile-masts/' },
+  newsletter: { fr: '/travaux/newsletter/', en: '/en/work/newsletter/' },
 } as const;
 export type RouteKey = keyof typeof routes;
 

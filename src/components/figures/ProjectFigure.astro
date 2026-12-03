@@ -338,6 +338,10 @@ const seq = kind === 'sequence' ? {
     </svg>
   )}
 
+  {kind === 'shot' && (
+    <img class="shot" src="/images/newsletter/feed.webp" width="820" height="583" loading="lazy" decoding="async" alt={tr('Capture de Newsletter : le fil Bourse avec les actions suivies et les derniers articles', 'Newsletter screenshot: the Markets feed with followed stocks and the latest articles')} />
+  )}
+
   {mem && (
     <svg viewBox={`0 0 ${mem.W} ${mem.H}`}>
       <rect class="tbl" x="10" y="150" width="150" height="120" />
@@ -398,6 +402,7 @@ const seq = kind === 'sequence' ? {
   .st-pin { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
   .st-pin--b { fill: var(--ink); }
   .pf svg { width: 100%; height: auto; overflow: visible; }
+  .shot { display: block; width: 100%; height: auto; border: 1px solid var(--rule); }
   .tw-tc { fill: none; stroke: var(--blue); stroke-width: 3; stroke-linejoin: round; }
   .tw-op { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linejoin: round; }
   .tw-dot-tc { fill: var(--blue); }
