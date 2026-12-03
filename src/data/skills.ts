@@ -39,6 +39,7 @@ export const skills: SkillGroup[] = [
     items: [
       { name: 'Qlik Sense', ctx: ['pro'] },
       { name: 'Power BI', ctx: ['aca'] },
+      { name: 'Streamlit · Plotly', ctx: ['aca'], detail: 'ANFR' },
       { name: { fr: 'Tableaux de bord stratégiques', en: 'Strategic dashboards' }, ctx: ['pro'] },
     ],
   },
@@ -48,6 +49,7 @@ export const skills: SkillGroup[] = [
     items: [
       { name: 'Python', ctx: ['aca'], detail: 'pandas, scikit-learn' },
       { name: 'TypeScript · React', ctx: ['aca'] },
+      { name: 'JavaScript · Node.js', ctx: ['aca'], detail: 'Newsletter' },
       { name: 'Java', ctx: ['aca'] },
       { name: 'C', ctx: ['aca'], detail: 'RoverRun' },
       { name: 'Scala', ctx: ['aca'] },
