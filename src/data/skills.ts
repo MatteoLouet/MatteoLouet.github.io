@@ -37,7 +37,7 @@ export const skills: SkillGroup[] = [
     n: 'C',
     domain: { fr: 'Analyse & visualisation', en: 'Analysis & visualisation' },
     items: [
-      { name: 'Qlik Sense', ctx: ['pro'] },
+      { name: 'Qlik Sense', ctx: ['pro'], detail: { fr: 'sources Tuleap, SharePoint, Grist', en: 'Tuleap, SharePoint, Grist sources' } },
       { name: 'Power BI', ctx: ['aca'] },
       { name: 'Streamlit · Plotly', ctx: ['aca'], detail: 'ANFR' },
       { name: { fr: 'Tableaux de bord stratégiques', en: 'Strategic dashboards' }, ctx: ['pro'] },
@@ -50,10 +50,8 @@ export const skills: SkillGroup[] = [
       { name: 'Python', ctx: ['aca'], detail: 'pandas, scikit-learn' },
       { name: 'TypeScript · React', ctx: ['aca'] },
       { name: 'JavaScript · Node.js', ctx: ['aca'], detail: 'Newsletter' },
-      { name: 'Java', ctx: ['aca'] },
       { name: 'C', ctx: ['aca'], detail: 'RoverRun' },
-      { name: 'Scala', ctx: ['aca'] },
-      { name: 'Matlab', ctx: ['aca'] },
+      { name: 'Java · Scala · Matlab', ctx: ['aca'], detail: { fr: 'notions (cours)', en: 'basics (coursework)' } },
     ],
   },
   {
