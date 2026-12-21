@@ -8,7 +8,7 @@ import type { L } from '../i18n';
 
 export const corpus: L<Doc[]> = {
   fr: [
-    { id: 'formation', title: 'Formation', text: "Cycle ingénieur Big Data et machine learning à l'EFREI Paris de 2025 à 2028, après une prépa intégrée de 2023 à 2025. Baccalauréat général mention bien, spécialités mathématiques et NSI." },
+    { id: 'formation', title: 'Formation', text: "Cycle ingénieur Big Data et machine learning à l'Efrei Paris de 2025 à 2028, après une prépa intégrée de 2023 à 2025. Baccalauréat général mention bien, spécialités mathématiques et NSI." },
     { id: 'alternance', title: 'Alternance au Ministère des Armées', text: "Data analyst en alternance : cartographie des données, data lineage, conception de flux ETL avec Talend, développement de tableaux de bord Qlik Sense, création et intégration d'API, manipulation de données sensibles." },
     { id: 'cmapss', title: 'Projet C-MAPSS', text: 'Machine learning sur le jeu de données C-MAPSS de la NASA : capteurs de moteurs turbofan, sept modèles comparés pour prédire si un moteur tombera en panne dans les 30 prochains cycles. Régression logistique retenue : 21 pannes sur 25 détectées.' },
     { id: 'conso', title: 'Projet consommation électrique', text: "Machine learning pour prédire la consommation d'électricité par région selon différents paramètres." },
@@ -20,7 +20,7 @@ export const corpus: L<Doc[]> = {
     { id: 'competences', title: 'Outils', text: 'Python, pandas, scikit-learn, Plotly, TypeScript, React, SQL et MySQL, Java, C, Matlab, Postman, Qlik Sense, Talend, Power BI. Méthode agile et méthode 5S.' },
   ],
   en: [
-    { id: 'formation', title: 'Education', text: 'Big Data and machine learning engineering degree at EFREI Paris from 2025 to 2028, after an integrated preparatory cycle from 2023 to 2025. French baccalauréat with honours, maths and computer science majors.' },
+    { id: 'formation', title: 'Education', text: 'Big Data and machine learning engineering degree at Efrei Paris from 2025 to 2028, after an integrated preparatory cycle from 2023 to 2025. French baccalauréat with honours, maths and computer science majors.' },
     { id: 'alternance', title: 'Work-study at the French Ministry of the Armed Forces', text: 'Apprentice data analyst: data mapping, data lineage, ETL flow design with Talend, Qlik Sense dashboard development, API design and integration, handling sensitive data.' },
     { id: 'cmapss', title: 'C-MAPSS project', text: 'Machine learning on the NASA C-MAPSS dataset: turbofan engine sensors, seven models compared to predict whether an engine will fail within the next 30 cycles. Logistic regression chosen: 21 of 25 failures detected.' },
     { id: 'conso', title: 'Electricity consumption project', text: 'Machine learning to predict electricity consumption by region from several parameters.' },

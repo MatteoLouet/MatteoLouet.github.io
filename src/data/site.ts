@@ -40,10 +40,10 @@ export const site = {
   },
 
   seo: {
-    title: { fr: 'Mattéo LOUET, Data & ML engineer', en: 'Mattéo LOUET, Data & ML engineer' },
+    title: { fr: 'Mattéo Louet, Data & ML engineer', en: 'Mattéo Louet, Data & ML engineer' },
     description: {
-      fr: "Portfolio de Mattéo Louet, élève-ingénieur Big Data & Machine Learning à l'EFREI Paris et data analyst en alternance : ingénierie de données, ETL, visualisation.",
-      en: 'Portfolio of Mattéo Louet, Big Data & Machine Learning engineering student at EFREI Paris and apprentice data analyst: data engineering, ETL, visualisation.',
+      fr: "Portfolio de Mattéo Louet, élève-ingénieur Big Data & Machine Learning à l'Efrei Paris et data analyst en alternance : ingénierie de données, ETL, visualisation.",
+      en: 'Portfolio of Mattéo Louet, Big Data & Machine Learning engineering student at Efrei Paris and apprentice data analyst: data engineering, ETL, visualisation.',
     },
   },
 } as const;
