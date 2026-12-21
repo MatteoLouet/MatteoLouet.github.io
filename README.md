@@ -56,7 +56,7 @@ python3 scripts/prepare_eco2mix.py chemin/vers/eco2mix-regional-cons-def.csv
 
 ## Plus court chemin dans Paris (étude de cas 09)
 
-L'application du dépôt [Projet-d-optimisation-](https://github.com/MatteoLouet/Projet-d-optimisation-) tourne sur un serveur Flask ; GitHub Pages n'en a pas. Elle est donc intégrée ainsi :
+L'application du dépôt [paris-shortest-paths](https://github.com/MatteoLouet/paris-shortest-paths) tourne sur un serveur Flask ; GitHub Pages n'en a pas. Elle est donc intégrée ainsi :
 
 - `public/data/paris/{pied,velo,voiture}.bin.gz` + `.json` : les réseaux de rues (© OpenStreetMap, ODbL), exportés par `scripts/pathfinding/export_graph.py` avec la classe `Graphe` du dépôt (mêmes nœuds, même ordre des voisins). Chargés seulement quand la carte approche de l'écran.
 - `src/viz/pathfinding-algos.ts` : portage ligne à ligne de `app/algorithmes/*.py` ; `src/viz/pathfinding.ts` + `src/components/PathfindingApp.astro` : la carte (Canvas 2D) et le panneau.

@@ -2,7 +2,7 @@
 Prépare src/data/elec.json pour l'étude de cas « Prévision de charge électrique ».
 
 Entrée : le fichier éCO2mix régional consolidé (RTE, données ouvertes), celui du dépôt
-         Pr-vision-de-charge-lectrique- : eco2mix-regional-cons-def.csv
+         electricity-demand-forecasting : eco2mix-regional-cons-def.csv
 Sortie : quelques journées réelles (12 régions + national, pas de 30 min) et, pour les
          journées de la période de test, la prévision du modèle de base du notebook.
 
