@@ -11,7 +11,7 @@ import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
-const REPO = 'https://github.com/MatteoLouet/Projet-web-ING-1-BDML-';
+const REPO = 'https://github.com/MatteoLouet/study-planner';
 const img = (f: string) => `/images/planner/${f}.png`;
 const cap = t('Capture de l’application lancée en local.', 'Screenshot of the app running locally.');
 

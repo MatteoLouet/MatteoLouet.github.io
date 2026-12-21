@@ -18,7 +18,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 const loc = lang === 'fr' ? 'fr-FR' : 'en-GB';
 const n = (v: number, d = 0) => v.toLocaleString(loc, { minimumFractionDigits: d, maximumFractionDigits: d });
 const pc = (v: number) => (lang === 'fr' ? `${n(v, 0)} %` : `${n(v, 0)}%`);
-const REPO = 'https://github.com/MatteoLouet/Projet-d-optimisation-';
+const REPO = 'https://github.com/MatteoLouet/paris-shortest-paths';
 
 const M = bench.modes;
 const pied = M.pied.aleatoire, velo = M.velo.aleatoire, voit = M.voiture.aleatoire;

@@ -11,7 +11,7 @@ import type { Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
-const REPO = 'https://github.com/MatteoLouet/Projet_C';
+const REPO = 'https://github.com/MatteoLouet/cdataframe';
 
 const facts = [
   { k: t('Cadre', 'Setting'), v: t('Projet S1, Efrei Paris', 'Semester-1 project, Efrei Paris') },

@@ -42,7 +42,7 @@ export const projects: Project[] = [
     figure: 'degradation',
     figCaption: { fr: 'Capteur T50 de 36 moteurs, alignés sur la panne', en: 'T50 sensor of 36 engines, aligned on failure' },
     caseStudy: 'cmapss',
-    repo: GH + 'NASA-C-MAPSS-FD001-engine-degradation-ML-Project-',
+    repo: GH + 'nasa-cmapss-predictive-maintenance',
     team: { fr: 'avec Daniil Hirchyts', en: 'with Daniil Hirchyts' },
   },
   {
@@ -58,7 +58,7 @@ export const projects: Project[] = [
     figure: 'streets',
     figCaption: { fr: 'Tour Eiffel → Notre-Dame à pied : la zone explorée par A* (en rouge) ; celle de Dijkstra déborde du cadre', en: 'Eiffel Tower → Notre-Dame on foot: the area A* explores (red); Dijkstra’s spills beyond the frame' },
     caseStudy: 'pathfinding',
-    repo: GH + 'Projet-d-optimisation-',
+    repo: GH + 'paris-shortest-paths',
   },
   {
     slug: 'anfr',
@@ -88,7 +88,7 @@ export const projects: Project[] = [
     figure: 'multiples',
     figCaption: { fr: 'Profil de 24 h des 12 régions le jour du record, 28 février 2018, chaque région à sa propre échelle', en: '24-hour profile of the 12 regions on the record day, 28 February 2018, each region on its own scale' },
     caseStudy: 'elec',
-    repo: GH + 'Pr-vision-de-charge-lectrique-',
+    repo: GH + 'electricity-demand-forecasting',
   },
   {
     slug: 'roverrun',
@@ -119,7 +119,7 @@ export const projects: Project[] = [
     figure: 'planner',
     figCaption: { fr: 'Une semaine de tâches rangée du lundi au vendredi', en: 'A week of tasks laid out Monday to Friday' },
     caseStudy: 'planner',
-    repo: GH + 'Projet-web-ING-1-BDML-',
+    repo: GH + 'study-planner',
   },
   {
     slug: 'cdataframe',
@@ -134,7 +134,7 @@ export const projects: Project[] = [
     figure: 'memory',
     figCaption: { fr: 'Colonnes et tampons de valeurs en mémoire', en: 'Columns and value buffers in memory' },
     caseStudy: 'cdataframe',
-    repo: GH + 'Projet_C',
+    repo: GH + 'cdataframe',
     team: { fr: 'avec Anthime L’Herminé', en: 'with Anthime L’Herminé' },
   },
 ];
@@ -142,7 +142,7 @@ export const projects: Project[] = [
 /** Autres dépôts — affichés en index compact sous les travaux choisis. */
 export const archive: { title: string | L; what: L; stack: string; repo: string; team?: L }[] = [
   { title: 'Newsletter', what: { fr: 'Fil d’actualité en temps réel sur les actions et mots-clés suivis, limité à 61 médias gratuits et filtré contre le payant, le sponsorisé et le daté', en: 'Real-time news feed on followed stocks and keywords, limited to 61 free outlets and filtered against paywalled, sponsored and stale content' }, stack: 'Node.js · JavaScript · Electron', repo: GH + 'Newsletter' },
-  { title: { fr: 'Calculateur de protéines', en: 'Protein calculator' }, what: { fr: 'Tableau dynamique par plage de poids et objectif sportif, validation en temps réel, export CSV', en: 'Dynamic table by weight range and training goal, live validation, CSV export' }, stack: 'React · Vite', repo: GH + 'Mini-Projet-web-INGE-1-BDML' },
-  { title: { fr: 'CV interactif', en: 'Interactive CV' }, what: { fr: 'Le CV en application Streamlit, données centralisées dans un module Python', en: 'The CV as a Streamlit app, data centralised in a Python module' }, stack: 'Python · Streamlit', repo: GH + 'CV_Streamlit' },
-  { title: 'ChargeCraft', what: { fr: 'Bornes de recharge : index AVL, chargeurs CSV/JSON, files d’événements (en cours)', en: 'EV charging stations: AVL index, CSV/JSON loaders, event queues (in progress)' }, stack: 'C', repo: GH + 'ChargeCraft-' },
+  { title: { fr: 'Calculateur de protéines', en: 'Protein calculator' }, what: { fr: 'Tableau dynamique par plage de poids et objectif sportif, validation en temps réel, export CSV', en: 'Dynamic table by weight range and training goal, live validation, CSV export' }, stack: 'React · Vite', repo: GH + 'protein-calculator' },
+  { title: { fr: 'CV interactif', en: 'Interactive CV' }, what: { fr: 'Le CV en application Streamlit, données centralisées dans un module Python', en: 'The CV as a Streamlit app, data centralised in a Python module' }, stack: 'Python · Streamlit', repo: GH + 'cv-streamlit' },
+  { title: 'ChargeCraft', what: { fr: 'Bornes de recharge : index AVL, chargeurs CSV/JSON, files d’événements (en cours)', en: 'EV charging stations: AVL index, CSV/JSON loaders, event queues (in progress)' }, stack: 'C', repo: GH + 'chargecraft' },
 ];
