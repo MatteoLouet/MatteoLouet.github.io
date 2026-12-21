@@ -20,7 +20,7 @@ export const site = {
 
   // Héros — titre personnalisable (une ligne par entrée)
   hero: {
-    kicker: { fr: 'Data engineering & analyse', en: 'Data engineering & analysis' },
+    kicker: { fr: 'Étudiant ingénieur Big Data & ML · Data Analyst en alternance', en: 'Big Data & ML engineering student · Apprentice Data Analyst' },
     headline: {
       fr: ['Explorer les données.', 'Construire des systèmes.'],
       en: ['Exploring data.', 'Building systems.'],
