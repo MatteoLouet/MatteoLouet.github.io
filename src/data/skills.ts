@@ -28,7 +28,7 @@ export const skills: SkillGroup[] = [
     n: 'B',
     domain: { fr: 'Modélisation & bases', en: 'Modelling & databases' },
     items: [
-      { name: 'SQL · MySQL', ctx: ['aca'], detail: { fr: 'App d’audit', en: 'Audit app' } },
+      { name: 'SQL · MySQL', ctx: ['aca'] },
       { name: { fr: 'Modèle relationnel normalisé', en: 'Normalised relational model' }, ctx: ['aca'] },
       { name: { fr: 'Requêtes complexes', en: 'Complex queries' }, ctx: ['aca'] },
     ],
