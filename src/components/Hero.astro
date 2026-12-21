@@ -8,6 +8,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 ---
 <section class="hero" id="sommaire" data-section={t('Sommaire', 'Contents')} aria-labelledby="hero-title">
   <div class="wrap">
+    <p class="meta meta--ink2 hero__kicker">{pick(site.hero.kicker, lang)}</p>
     <h1 class="display hero__title" id="hero-title">
       {pick(site.hero.headline, lang).map((line, i) => (
         <span class:list={['hero__line', { 'hero__line--indent': i === 1 }]}>{line}</span>
@@ -16,7 +17,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 
     <div class="g12 hero__body">
       <dl class="hero__facts">
-        <div><dt class="meta meta--ink2">{t('Poste', 'Role')}</dt><dd>{t('Data analyst, Ministère des Armées', 'Data analyst, French Ministry of the Armed Forces')}</dd></div>
+        <div><dt class="meta meta--ink2">{t('Poste', 'Role')}</dt><dd>{t('Data Analyst en alternance, Ministère des Armées', 'Apprentice Data Analyst, French Ministry of the Armed Forces')}</dd></div>
         <div><dt class="meta meta--ink2">{t('Formation', 'Education')}</dt><dd>{t('Cycle ingénieur Big Data & ML, Efrei Paris', 'Big Data & ML engineering degree, Efrei Paris')}</dd></div>
       </dl>
       <div class="hero__intro">
@@ -38,7 +39,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 <style>
   .hero { padding-top: var(--s-5); }
   .hero__top { align-items: baseline; }
-  .hero__kicker { grid-column: 1 / span 6; }
+  .hero__kicker { max-width: 60ch; }
   .hero__ed { grid-column: 7 / -1; text-align: right; }
 
   .hero__title {
@@ -79,7 +80,6 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
   .hero__fig { margin-top: var(--s-7); }
 
   @media (max-width: 1024px) {
-    .hero__kicker { grid-column: 1 / span 4; }
     .hero__ed { grid-column: 5 / -1; }
     .hero__line--indent { padding-left: 0; }
     .hero__facts { grid-column: 1 / -1; order: 2; }
@@ -88,7 +88,6 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
   @media (max-width: 640px) {
     .hero { padding-top: var(--s-4); }
     .hero__ed { display: none; }
-    .hero__kicker { grid-column: 1 / -1; }
     .hero__title { margin-top: var(--s-4); font-size: clamp(44px, 13.4vw, 64px); }
     .hero__body { margin-top: var(--s-4); }
     .hero__fig { margin-top: var(--s-6); }
