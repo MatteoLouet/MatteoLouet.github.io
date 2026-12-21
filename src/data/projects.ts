@@ -42,7 +42,7 @@ export const projects: Project[] = [
     figure: 'degradation',
     figCaption: { fr: 'Capteur T50 de 36 moteurs, alignés sur la panne', en: 'T50 sensor of 36 engines, aligned on failure' },
     caseStudy: 'cmapss',
-    repo: GH + 'nasa-cmapss-predictive-maintenance',
+    repo: GH + 'NASA-C-MAPSS-FD001-engine-degradation-ML-Project-',
     team: { fr: 'avec Daniil Hirchyts', en: 'with Daniil Hirchyts' },
   },
   {
