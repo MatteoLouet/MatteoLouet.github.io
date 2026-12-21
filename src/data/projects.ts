@@ -34,8 +34,8 @@ export const projects: Project[] = [
       en: 'Will this engine fail within the next 30 cycles?',
     },
     dek: {
-      fr: "Sept modèles comparés sur les données NASA C-MAPSS pour déclencher une alarme avant la panne d'un turboréacteur. Sur 100 moteurs jamais vus : 21 pannes imminentes détectées sur 25, 3 fausses alarmes.",
-      en: 'Seven models compared on NASA C-MAPSS data to raise an alarm before a turbofan fails. On 100 unseen engines: 21 of 25 imminent failures detected, 3 false alarms.',
+      fr: "Sept modèles comparés sur les données NASA C-MAPSS pour déclencher une alarme avant la panne d'un turboréacteur. Sur 100 moteurs jamais vus : 21 pannes imminentes détectées sur 25 (rappel 84 %), 3 fausses alarmes (précision 87,5 %).",
+      en: 'Seven models compared on NASA C-MAPSS data to raise an alarm before a turbofan fails. On 100 unseen engines: 21 of 25 imminent failures detected (84% recall), 3 false alarms (87.5% precision).',
     },
     category: { fr: 'Machine learning · Maintenance prédictive', en: 'Machine learning · Predictive maintenance' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'Plotly', 'React']),
@@ -80,8 +80,8 @@ export const projects: Project[] = [
     n: '04',
     title: { fr: 'Prévoir la consommation électrique française du lendemain', en: 'Forecasting France’s electricity demand for the next day' },
     dek: {
-      fr: "13 ans de données RTE éCO2mix, 12 régions, la météo et le calendrier pour prévoir la consommation nationale à J+1. Meilleur modèle : une forêt aléatoire, à 1 238 MW d'erreur moyenne (≈ 2,3 % de la consommation).",
-      en: 'Thirteen years of RTE éCO2mix data, 12 regions, weather and calendar to forecast national demand one day ahead. Best model: a random forest, with a mean error of 1,238 MW (≈ 2.3% of demand).',
+      fr: "13 ans de données RTE éCO2mix, 12 régions, la météo et le calendrier pour prévoir la consommation nationale à J+1. Meilleur modèle : une forêt aléatoire, MAE de 1 238 MW (≈ 2,3 % de la consommation), contre 1 619 MW pour le modèle de base du notebook.",
+      en: 'Thirteen years of RTE éCO2mix data, 12 regions, weather and calendar to forecast national demand one day ahead. Best model: a random forest, MAE of 1,238 MW (≈ 2.3% of demand), against 1,619 MW for the notebook’s baseline model.',
     },
     category: { fr: 'Machine learning · Énergie', en: 'Machine learning · Energy' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'Open-Meteo API']),
@@ -126,8 +126,8 @@ export const projects: Project[] = [
     n: '07',
     title: { fr: 'CDataframe : un dataframe écrit à la main en C', en: 'CDataframe: a dataframe written by hand in C' },
     dek: {
-      fr: 'Ce que pandas cache : des colonnes, des pointeurs et des tableaux qui grandissent par réallocation. Un projet de S1 pour comprendre la mémoire, avec deux bogues instructifs.',
-      en: 'What pandas hides: columns, pointers and arrays that grow by reallocation. A first-semester project to understand memory, with two instructive bugs.',
+      fr: 'Ce que pandas cache : des colonnes, des pointeurs et des tableaux qui grandissent par réallocation. Un projet de S1 pour comprendre la mémoire, et deux bogues classiques : confondre un pointeur et une copie, oublier d’agrandir l’allocation avec la capacité.',
+      en: 'What pandas hides: columns, pointers and arrays that grow by reallocation. A first-semester project to understand memory, and two classic bugs: confusing a pointer with a copy, forgetting to grow the allocation with the capacity.',
     },
     category: { fr: 'Structures de données · C', en: 'Data structures · C' },
     stack: same(['C', 'malloc / realloc', 'Pointeurs']),
