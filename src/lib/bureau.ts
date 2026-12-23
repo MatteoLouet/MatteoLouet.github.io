@@ -19,6 +19,8 @@ export interface Options {
   onVue?: (vue: string) => void;
   /** Clic sur le personnage. */
   onPerso?: () => void;
+  /** Ouverture du site : la scène occupe tout l'écran, part du dos de l'ordinateur et recule jusqu'à sa place. */
+  ouverture?: { duree: number; active: () => boolean; onDebut: () => void; onRevele: () => void; onFin: () => void };
   onSurvol?: (slug: string, x: number, y: number) => void;
   onPret?: () => void;
 }
@@ -258,16 +260,32 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     camera.lookAt(cible);
   }
   let decal = 0;
+
+  // Ouverture : 0 = collé au dos de l'ordinateur, 1 = la scène est à sa place dans la page
+  let zoom = 1, vitesse = 1, revele = false, poses = false;
+  const largeur = () => canvas.clientWidth, hauteur = () => canvas.clientHeight;
+  function cadrerOuverture() {
+    const r = hote.getBoundingClientRect(), W = largeur(), H = hauteur(), fin = vues[''];
+    const e = zoom < 0.5 ? 4 * zoom ** 3 : 1 - (-2 * zoom + 2) ** 3 / 2, tan = Math.tan((camera.fov * Math.PI) / 360);
+    // au départ, le capot (0,25 × 0,16) dépasse un peu de l'écran ; même échelle que le sigle de Hero.astro
+    const d0 = r.height / 2 / (Math.max(W / 0.25, H / 0.16) * 1.06 * tan), d1 = fin.d * recul, d = d0 * (d1 / d0) ** e, part = (d - d0) / (d1 - d0);
+    const az = fin.az * e, el = -OUVERT + (fin.el + OUVERT) * e;
+    sigle.getWorldPosition(cible).lerp(fin.c, part);
+    camera.position.set(cible.x + Math.sin(az) * Math.cos(el) * d, cible.y + Math.sin(el) * d, cible.z + Math.cos(az) * Math.cos(el) * d);
+    camera.lookAt(cible);
+    const g = e * e * (3 - 2 * e), mix = (a: number, b: number) => a + (b - a) * g;
+    camera.setViewOffset(r.width, r.height, mix((r.width - W) / 2, -r.left), mix((r.height - H) / 2, -r.top), W, H);
+  }
   function taille() {
     const w = hote.clientWidth, hh = hote.clientHeight; if (!w || !hh) return;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.75 : 2)); renderer.setSize(w, hh, false);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, w < 700 ? 1.75 : 2)); if (zoom < 1) renderer.setSize(largeur(), hauteur(), false); else renderer.setSize(w, hh, false);
     camera.aspect = w / hh; etroit = w < 700; recul = Math.max(1, 1.16 / camera.aspect); camera.updateProjectionMatrix(); demande();
   }
 
   let avant = performance.now();
   const ecoule = () => { const n = performance.now(), d = (n - avant) / 1000; avant = n; return d; };
   let raf = 0, visible = true, ouverture = calme.matches ? 1 : 0, choc = 0, t = 0, libre = 1, regard = 0;
-  const demande = () => { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(image); };
+  const demande = () => { if (!raf && (visible || zoom < 1) && !document.hidden) raf = requestAnimationFrame(image); };
   /** Frappe : des appuis courts et irréguliers, avec des pauses. */
   const frappe = (x: number, d: number) => {
     const s = x * 5.2 + d, pas = Math.floor(s), f = s - pas, r = Math.abs(Math.sin(pas * 12.9898 + d * 78.2) * 43758.5453) % 1;
@@ -275,9 +293,14 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     return actif * (r > 0.28 ? 1 : 0) * Math.sin(Math.PI * f) * (0.007 + r * 0.007);
   };
   function image() {
-    raf = 0; const dt = Math.min(0.05, ecoule()), fixe = calme.matches; if (!fixe) t += dt;
+    raf = 0; const reel = ecoule(), dt = Math.min(0.05, reel), fixe = calme.matches; if (!fixe) t += dt;
+    if (zoom < 1 && opt.ouverture) {
+      zoom = Math.min(1, zoom + (Math.min(0.12, reel) / opt.ouverture.duree) * vitesse);
+      if (zoom > 0.6 && !revele) { revele = true; opt.ouverture.onRevele(); }
+      if (zoom === 1) { camera.clearViewOffset(); opt.ouverture.onFin(); lisse.set(0, 0); taille(); } // même image, au même endroit
+    }
     const vers = (a: number, b: number, v: number) => (fixe ? b : a + (b - a) * (1 - Math.exp(-dt * v)));
-    lisse.x = fixe ? 0 : vers(lisse.x, souris.x, 4); lisse.y = fixe ? 0 : vers(lisse.y, souris.y, 4);
+    lisse.x = fixe || zoom < 1 ? 0 : vers(lisse.x, souris.x, 4); lisse.y = fixe || zoom < 1 ? 0 : vers(lisse.y, souris.y, 4);
     k = fixe ? 1 : Math.min(1, k + dt / 1.2);
     ouverture = Math.min(1, ouverture + dt / 1.1); const o = 1 - (1 - ouverture) ** 3;
     charniere.rotation.x = FERME + (OUVERT - FERME) * o; dalle.color.setScalar(0.12 + 0.88 * smooth(0.55, 1, ouverture));
@@ -293,7 +316,12 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     temps.value = t; choc = vers(choc, 0, 3); force.value = (survol === 'tasse' ? 0.75 : 0.42) + choc * 0.6;
     tasse.rotation.z = Math.sin(t * 18) * choc * 0.1; const g = vers(tasse.scale.x, survol === 'tasse' ? 1.1 : 1, 10); tasse.scale.setScalar(g);
     portable.position.y = vers(portable.position.y, PLATEAU + (survol === 'ordinateur' && !vue ? 0.004 : 0), 10);
-    cadrer(); for (const v of vapeurs) { v.getWorldPosition(cible); v.rotation.y = Math.atan2(camera.position.x - cible.x, camera.position.z - cible.z); }
+    if (opt.ouverture && !poses) { // pendant l'ouverture, les objets se posent un par un, une fois la caméra passée
+      objets.forEach((ob, i) => { const p = Math.min(1, Math.max(0, (zoom - 0.5 - i * 0.035) / 0.2)), s = zoom === 1 ? 1 : 1 + 2.2 * (p - 1) ** 3 + 1.2 * (p - 1) ** 2; ob.groupe.scale.setScalar(Math.max(0.001, s)); ob.groupe.visible = p > 0 || zoom === 1; });
+      poses = zoom === 1;
+    }
+    if (zoom < 1) cadrerOuverture(); else cadrer();
+    for (const v of vapeurs) { v.getWorldPosition(cible); v.rotation.y = Math.atan2(camera.position.x - cible.x, camera.position.z - cible.z); }
     renderer.render(scene, camera);
     if (!fixe) demande();
   }
@@ -331,7 +359,8 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
   document.addEventListener('visibilitychange', () => { ecoule(); demande(); });
   new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); calme.addEventListener('change', demande);
-  theme(); taille(); renderer.compile(scene, camera); image(); opt.onPret?.();
+  if (opt.ouverture?.active() && !calme.matches) { zoom = 0.1; /* le tout début est presque immobile : on le saute */ ouverture = 1; opt.ouverture.onDebut(); addEventListener('ouverture:passer', () => { vitesse = 5; }, { once: true }); }
+  theme(); taille(); renderer.compile(scene, camera); image(); ecoule(); opt.onPret?.();
   return { a: (slug: string) => slug in vues, aller, montrer: (slug: string) => { survol = slug; demande(); } };
 }
 let nuit = 0.35;

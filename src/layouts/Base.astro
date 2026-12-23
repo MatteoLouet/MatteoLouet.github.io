@@ -11,6 +11,7 @@ interface Props {
   lang?: Lang;
   image?: { src: string; alt: string }; // image de partage (par défaut : celle du site)
   noindex?: boolean;
+  ouverture?: boolean; // ouverture animée (accueil)
 }
 const lang: Lang = Astro.props.lang ?? langFromPath(Astro.url.pathname);
 const {
@@ -22,6 +23,7 @@ const {
     alt: lang === 'fr' ? 'Mattéo Louet, étudiant ingénieur Big Data & ML et Data Analyst en alternance : matteolouet.github.io' : 'Mattéo Louet, Big Data & ML engineering student and apprentice Data Analyst: matteolouet.github.io',
   },
   noindex = false,
+  ouverture = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const altFr = new URL(switchPath(Astro.url.pathname, 'fr'), Astro.site);
@@ -61,6 +63,28 @@ const altEn = new URL(switchPath(Astro.url.pathname, 'en'), Astro.site);
       // Thème choisi par le visiteur (bouton de la navigation), appliqué avant le premier rendu
       try { var th = localStorage.getItem('theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}
     </script>
+    {ouverture && (
+      <script is:inline>
+        /* Ouverture animée : une fois par visite, jamais si l'on arrive sur une section, en revenant en arrière ou avec
+           les animations réduites. Elle s'efface seule si la scène 3D n'est pas prête en 3 s. « ?ouverture » la rejoue. */
+        (function () {
+          var r = document.documentElement, force = /[?&]ouverture\b/.test(location.search);
+          try {
+            var nav = performance.getEntriesByType('navigation')[0];
+            var vue = sessionStorage.getItem('ouverture') || location.hash || (nav && nav.type === 'back_forward');
+            if ((vue && !force) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            sessionStorage.setItem('ouverture', '1');
+          } catch (e) { return; }
+          r.classList.add('ouv');
+          var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/matteo.glb'; document.head.appendChild(l);
+          var fin = function () { if (!r.classList.contains('ouv-scene')) r.classList.remove('ouv'); };
+          setTimeout(fin, 3000);
+          var gestes = ['pointerdown', 'keydown', 'wheel', 'touchmove'];
+          var passer = function () { gestes.forEach(function (g) { removeEventListener(g, passer); }); fin(); dispatchEvent(new Event('ouverture:passer')); };
+          gestes.forEach(function (g) { addEventListener(g, passer, { passive: true }); });
+        })();
+      </script>
+    )}
     <script type="application/ld+json" set:html={JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'Person',

@@ -48,6 +48,10 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
   .scene { position: relative; container-type: inline-size; height: min(calc(100svh - 252px), 680px); min-height: 400px; overflow: hidden; }
   canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--dur-in) var(--ease-in); touch-action: pan-y; }
   .est-pret canvas { opacity: 1; }
+  /* Ouverture : la toile couvre toute la page, puis reprend sa place dans la colonne */
+  :global(.ouv-scene) .scene { overflow: visible; container-type: normal; }
+  :global(.ouv-scene) canvas { position: fixed; inset: 0; z-index: 60; opacity: 1; transition: none; pointer-events: none; }
+  :global(.ouv) :is(.etat, .invite) { visibility: hidden; }
   .etat { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ink-2); font-size: var(--t-small); }
   .est-pret .etat { display: none; }
   .invite { position: absolute; inset: auto 0 6px; margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity var(--dur-in) var(--ease-in); }
@@ -85,8 +89,8 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
     const retour = $<HTMLButtonElement>('[data-retour]'), bulle = $('[data-bulle]'), scene = $('.scene');
     const choix = [...el.querySelectorAll<HTMLButtonElement>('[data-aller]')], fiches = [...el.querySelectorAll<HTMLElement>('[data-fiche]')];
     const noms = JSON.parse(el.dataset.noms!) as Record<string, string>;
-    const io = new IntersectionObserver(async ([e]) => {
-      if (!e.isIntersecting) return; io.disconnect();
+    const racine = document.documentElement;
+    const charger = async () => {
       try {
         const [{ monter }] = await Promise.all([import('../lib/bureau'), document.fonts.ready]);
         let vue = '';
@@ -99,6 +103,13 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
             for (const b of choix) b.setAttribute('aria-pressed', String(b.dataset.aller === v));
           },
           onPerso: () => location.assign(el.dataset.profil!),
+          ouverture: {
+            duree: matchMedia('(max-width: 900px)').matches ? 1.9 : 2.3,
+            active: () => racine.classList.contains('ouv'),
+            onDebut: () => racine.classList.add('ouv-scene'),
+            onRevele: () => racine.classList.remove('ouv'),
+            onFin: () => racine.classList.remove('ouv', 'ouv-scene'),
+          },
           onSurvol: (n, x, y) => {
             bulle.classList.toggle('on', !!noms[n]); if (!noms[n]) return;
             bulle.textContent = noms[n]; bulle.style.transform = `translate(${Math.min(x + 14, scene.clientWidth - bulle.offsetWidth - 8)}px, ${Math.max(8, y - 40)}px)`;
@@ -115,10 +126,11 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
         retour.addEventListener('click', () => (fermer() ?? choix[0]).focus({ preventScroll: true }));
         document.addEventListener('keydown', (k) => { if (k.key === 'Escape' && vue) (fermer() ?? choix[0]).focus({ preventScroll: true }); });
       } catch (err) {
-        console.error(err);
+        console.error(err); racine.classList.remove('ouv', 'ouv-scene');
         $('[data-etat]').textContent = document.documentElement.lang === 'fr' ? 'La scène 3D ne peut pas s’afficher sur ce navigateur.' : 'This browser cannot display the 3D scene.';
       }
-    }, { rootMargin: '300px' });
-    io.observe(el);
+    };
+    if (racine.classList.contains('ouv')) charger();
+    else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); charger(); } }, { rootMargin: '300px' }); io.observe(el); }
   }
 </script>
