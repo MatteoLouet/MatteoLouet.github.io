@@ -84,7 +84,7 @@
 const lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fr';
 document.documentElement.lang = lang;
 const T = (fr, en) => (lang === 'fr' ? fr : en);
-const esc = (s) => { s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); return lang === 'fr' ? s.replace(/ ([:;!?])/g, '\u00a0$1') : s; };
+const esc = (s) => { s = s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); return lang === 'fr' ? s.replace(/ ([:;!?%])/g, '\u00a0$1') : s; };
 
 const contact = [
   { ic: 'assets/github.png', big: true, html: `<a href="https://github.com/MatteoLouet">Github</a>` },
@@ -109,7 +109,7 @@ const education = [
     p: [T('Mention bien, spécialités mathématiques et NSI. 2023.', 'With honours (mention bien), majors in mathematics and computer science. 2023.')] },
 ];
 
-const hard = [['Python', 'Java', 'Scala', 'C', 'Matlab'], ['MySQL', 'Postman', 'Qlik Sense', 'Talend', 'PowerBI']];
+const hard = [['Python', 'pandas', 'scikit-learn', 'PyTorch', 'Java', 'Scala', 'C'], ['Qlik Sense', 'Talend', 'PowerBI', 'Streamlit', 'MySQL', 'Postman', 'Matlab']];
 const soft = T(['Méthode 5S', 'Méthode agile', 'Travail en équipe', 'Autonomie', 'Communication'],
                ['5S method', 'Agile methods', 'Teamwork', 'Autonomy', 'Communication']);
 const langs = T(['Français : langue maternelle', 'Anglais : B2 (certification Cambridge FCE)', 'Espagnol : B1'],
@@ -132,12 +132,12 @@ const exp = [
 ];
 
 const projects = [
-  { h: 'Chatbot', d: T("Génération de réponses à l'aide de l'analyse d'une matrice TF-IDF.", 'Generates replies by analysing a TF-IDF matrix.') },
-  { h: 'ML C-MAPSS', d: T('Projet de machine learning sur le dataset C-MAPSS : un travail complet sur les turbofans, de la classification à la prédiction.', 'Machine learning project on the C-MAPSS dataset: a complete study of turbofans, from classification to prediction.') },
-  { h: 'RoverRun', d: T("Programme en C cherchant à optimiser les déplacements d'un véhicule : structures de données et algorithmes d'optimisation.", "A C program that optimises a vehicle's movements, using data structures and optimisation algorithms.") },
-  { h: T("App d'audit", 'Audit app'), d: T("Application d'audit basée sur un modèle normalisé et des requêtes SQL complexes.", 'An audit app built on a normalised model and complex SQL queries.') },
-  { h: T('ML Consommation', 'ML Consumption'), d: T("Projet de machine learning visant à prédire la consommation d'électricité par région selon différents paramètres.", 'Machine learning project predicting electricity consumption by region from various parameters.') },
-  { h: T('Messagerie', 'Messaging'), d: T('Application de messagerie instantanée permettant la communication entre plusieurs appareils.', 'Instant messaging app enabling communication across multiple devices.') },
+  { h: T('Tumeurs cérébrales', 'Brain tumours'), d: T("Segmentation de tumeurs sur des IRM avec PyTorch : un ResNet-18 repère les coupes, un U-Net délimite la lésion.", 'Tumour segmentation on MRI scans with PyTorch: a ResNet-18 finds the slices, a U-Net outlines the lesion.') },
+  { h: 'ML C-MAPSS', d: T('Prédiction des pannes de turboréacteurs sur les données NASA : sept modèles comparés, 21 pannes détectées sur 25.', 'Turbofan failure prediction on NASA data: seven models compared, 21 of 25 failures detected.') },
+  { h: T('Antennes-relais', 'Mobile phone masts'), d: T("Tableau de bord Streamlit sur les propriétaires des antennes françaises, à partir du registre de l'ANFR.", 'Streamlit dashboard on who owns French phone masts, built from the ANFR public register.') },
+  { h: T('Plus court chemin', 'Shortest path'), d: T('Application comparant Dijkstra, A*, Glouton et BFS sur les rues de Paris (OpenStreetMap, Flask).', 'App comparing Dijkstra, A*, Greedy and BFS on the streets of Paris (OpenStreetMap, Flask).') },
+  { h: T('ML Consommation', 'ML Consumption'), d: T("Prévision de la consommation électrique française du lendemain, avec 2,3 % d'erreur moyenne.", 'Next-day forecast of French electricity demand, with a 2.3% mean error.') },
+  { h: 'RoverRun', d: T("Programme en C qui optimise les déplacements d'un véhicule : arbres, piles, files.", "C program that optimises a vehicle's movements: trees, stacks, queues.") },
 ];
 
 const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join('');
