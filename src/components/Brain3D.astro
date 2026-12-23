@@ -1,0 +1,50 @@
+---
+/** Vue 3D de l'étude de cas « Tumeurs cérébrales » : annotation et prédiction, tournées ensemble (logique : mount3D dans src/viz/brain.ts). */
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (fr: string, en: string) => (lang === 'fr' ? fr.replace(/ ([:;?!])/g, '\u00a0$1') : en);
+---
+<div class="b3" data-brain3d data-lang={lang}>
+  <div class="b3__barre">
+    <div class="b3__grp" role="group" aria-label="Patient">
+      <button type="button" data-patient3d="median" aria-pressed="true">{t('Cas médian', 'Median case')}</button><button type="button" data-patient3d="reussi" aria-pressed="false">{t('Meilleur cas', 'Best case')}</button><button type="button" data-patient3d="echec" aria-pressed="false">{t('Pire cas', 'Worst case')}</button>
+    </div>
+    <div class="b3__grp" role="group" aria-label={t('Point de vue', 'Viewpoint')}>
+      <button type="button" data-vue3d="2.54,0.35">{t('De biais', 'Angled')}</button><button type="button" data-vue3d="3.1416,0">{t('De face', 'Front')}</button><button type="button" data-vue3d="0,1.5">{t('De dessus', 'Top')}</button>
+    </div>
+  </div>
+  <div class="b3__vue">
+    <canvas tabindex="0" role="img" aria-label={t('Cerveau transparent avec la tumeur en 3D : annotation à gauche, prédiction à droite. Flèches du clavier pour tourner.', 'Transparent brain with the tumour in 3D: annotation on the left, prediction on the right. Arrow keys to rotate.')}></canvas>
+    <p data-etat role="status"></p>
+  </div>
+  <p class="b3__leg"><span>{t('Annotation des experts', 'Expert annotation')}</span><span>{t('Prédiction du modèle', 'Model prediction')}</span></p>
+  <p class="b3__aide">{t('Faites glisser pour tourner les deux vues ensemble. Jaune : œdème. Bleu : tumeur non rehaussée. Rouge : tumeur rehaussée.', 'Drag to rotate both views together. Yellow: oedema. Blue: non-enhancing tumour. Red: enhancing tumour.')}</p>
+</div>
+
+<script>
+  import { mount3D } from '../viz/brain';
+  document.querySelectorAll<HTMLElement>('[data-brain3d]').forEach(mount3D);
+</script>
+
+<style>
+  .b3 { width: 100%; background: #000; color: #ecebe5; color-scheme: dark; padding: var(--s-3); }
+  .b3__barre { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+  .b3__grp { display: flex; border: 1px solid #6b6962; }
+  .b3 button { min-height: 40px; padding: 6px 14px; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  .b3 button + button { border-left: 1px solid #6b6962; }
+  .b3 button:hover { background: #26251f; }
+  .b3 button[aria-pressed='true'] { background: #ecebe5; color: #151513; }
+  .b3__vue { position: relative; }
+  .b3 canvas { display: block; width: 100%; aspect-ratio: 2 / 1; max-height: 64vh; cursor: grab; touch-action: pan-y; }
+  .b3 canvas:active { cursor: grabbing; }
+  .b3 [data-etat] { position: absolute; inset: 45% 0 auto; text-align: center; font-size: 14px; pointer-events: none; }
+  .b3__leg { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 14px; }
+  .b3__aide { margin-top: 12px; font-size: 13px; color: #a8a59d; }
+  .b3 :focus-visible { outline: 2px solid #ff5a48; outline-offset: 2px; }
+  @media (max-width: 640px) {
+    .b3 { padding: 12px; }
+    .b3__grp { width: 100%; }
+    .b3 button { flex: 1; padding: 6px 4px; }
+  }
+</style>
