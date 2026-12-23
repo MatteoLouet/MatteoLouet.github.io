@@ -8,6 +8,9 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 ---
+<div class="ouverture" aria-hidden="true">
+  <svg viewBox="-32 -19 64 38" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="miter"><path d="M-16 -13 -30 0 -16 13M16 -13 30 0 16 13M6 -17 -6 17" /></svg>
+</div>
 <section class="hero" id="sommaire" data-section={t('Sommaire', 'Contents')} aria-labelledby="hero-title">
   <div class="wrap hero__top">
     <div class="hero__texte">
@@ -64,6 +67,16 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 </script>
 
 <style>
+  /* Ouverture : le dos de l'ordinateur en plein écran, le temps que la scène 3D arrive et prenne le relais.
+     La largeur du sigle suit le calcul de cadrerOuverture() dans src/lib/bureau.ts. */
+  .ouverture { position: fixed; inset: 0; z-index: 61; display: grid; place-items: center; background: #2b3148; color: #f5f3ee; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.35s var(--ease-in), visibility 0s 0.35s; }
+  :global([data-theme='dark']) .ouverture { background: #131a2d; }
+  @media (prefers-color-scheme: dark) { :global(:root:not([data-theme='light'])) .ouverture { background: #131a2d; } }
+  .ouverture svg { width: max(27.1vw, 42.4vh); }
+  :global(.ouv:not(.ouv-scene)) .ouverture { opacity: 1; visibility: visible; transition: none; }
+  :global(.nav), :global(.choix), .hero__texte, .hero__suite { transition: opacity var(--dur-in) var(--ease-in); }
+  :global(.ouv .nav), :global(.ouv .choix), :global(.ouv) .hero__texte, :global(.ouv) .hero__suite { opacity: 0; }
+  :global(.ouv) .enter { animation: none; }
   .hero__top {
     display: grid;
     grid-template-columns: calc(4.8 * var(--t-display)) minmax(0, 1fr); /* la ligne la plus longue du titre, à sa taille d'origine */
