@@ -42,6 +42,7 @@ const item = (t: TimelineItem) => {
   return {
     ...t,
     title: pick(t.title, lang),
+    org: typeof t.org === 'string' ? t.org : pick(t.org, lang),
     label: pick(t.label, lang),
     note: t.note ? pick(t.note, lang) : undefined,
     left: pct(s),
