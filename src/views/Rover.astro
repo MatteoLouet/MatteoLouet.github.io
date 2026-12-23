@@ -14,14 +14,14 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 const n = (v: number, d = 0) => v.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
 const REPO = 'https://github.com/MatteoLouet/RoverRun';
 const b = rover.batch;
-const pct = (v: number) => n((v / b.total) * 100, 1);
+const pct = (v: number) => n((v / b.total) * 100, v % 8 ? 1 : 0);
 
 const facts = [
   { k: t('Cadre', 'Setting'), v: t('Projet S3, Efrei Paris', 'Semester-3 project, Efrei Paris') },
   { k: t('Équipe', 'Team'), v: 'Anthime L’Herminé, Mathis Petit, Mattéo Louet' },
   { k: 'Stack', v: t('C · arbres n-aires · files · piles', 'C · n-ary trees · queues · stacks') },
   { k: t('Taille', 'Size'), v: t('≈ 1 300 lignes, 12 fichiers', '≈ 1,300 lines, 12 files') },
-  { k: t('Mesure', 'Measured'), v: t(`${pct(b.arrived)} % d’arrivées sur ${n(b.total)} essais`, `${pct(b.arrived)}% arrivals over ${n(b.total)} runs`) },
+  { k: t('Mesure', 'Measured'), v: t(`Base atteinte dans ${n(b.apres.arrived)} essais sur ${n(b.total)}`, `Base reached in ${n(b.apres.arrived)} of ${n(b.total)} runs`) },
 ];
 const RUNS = [
   { key: 'east', fr: 'Départ nord-est', en: 'North-east start' },
@@ -36,10 +36,14 @@ const SOILS = [
   { c: 'rv-s3', fr: 'Reg : 4 mouvements seulement', en: 'Reg: only 4 moves', cost: '4' },
   { c: 'rv-s4', fr: 'Crevasse : interdite', en: 'Crevasse: forbidden', cost: '10 000' },
 ];
-const bar = [
-  { k: 'arrived', fr: 'Base atteinte', en: 'Base reached', v: b.arrived },
-  { k: 'crash', fr: 'Plantage mémoire', en: 'Memory crash', v: b.crash },
-  { k: 'lost', fr: 'Perdu (40 phases)', en: 'Lost (40 phases)', v: b.lost },
+const issues = [
+  { k: 'arrived' as const, fr: 'Base atteinte', en: 'Base reached' },
+  { k: 'crash' as const, fr: 'Plantage mémoire', en: 'Memory crash' },
+  { k: 'lost' as const, fr: 'Perdu (40 phases)', en: 'Lost (40 phases)' },
+];
+const versions = [
+  { nom: t('Version d’origine (2024)', 'Original version (2024)'), v: b.avant },
+  { nom: t('Version corrigée (2026)', 'Fixed version (2026)'), v: b.apres },
 ];
 ---
 <CaseStudy slug="roverrun" lang={lang} kicker={t('Algorithmique · C', 'Algorithms · C')} facts={facts}>
@@ -75,9 +79,9 @@ const bar = [
       </div>
     </div>
     <figcaption class="fig-source">{lang === 'fr' ? (
-      <><strong>Données :</strong> sorties du programme C du dépôt, exécuté sans modification par un petit programme de test qui enregistre chaque phase (tirages, feuilles, branche retenue). <strong>Carte :</strong> carte de démonstration de 12 × 9 cases dessinée pour cette page, car la carte du cours appelée par le programme n’est pas dans le dépôt. Les chiffres sur les cases sont les coûts jusqu’à la base calculés par le programme.</>
+      <><strong>Données :</strong> sorties du programme C corrigé, exécuté par un petit programme de test qui enregistre chaque phase (tirages, feuilles, branche retenue). <strong>Carte :</strong> carte de démonstration de 12 × 9 cases dessinée pour cette page, car la carte du cours appelée par le programme n’est pas dans le dépôt. Les chiffres sur les cases sont les coûts jusqu’à la base calculés par le programme.</>
     ) : (
-      <><strong>Data:</strong> output of the repository’s C program, run unmodified by a small test program that records each phase (draws, leaves, chosen branch). <strong>Map:</strong> a 12 × 9 demo map drawn for this page, because the course map the program loads is not in the repository. The numbers on the cells are the costs to the base computed by the program.</>
+      <><strong>Data:</strong> output of the fixed C program, run by a small test program that records each phase (draws, leaves, chosen branch). <strong>Map:</strong> a 12 × 9 demo map drawn for this page, because the course map the program loads is not in the repository. The numbers on the cells are the costs to the base computed by the program.</>
     )}</figcaption>
   </figure>
 
@@ -124,67 +128,76 @@ const bar = [
   </CaseSection>
 
   <CaseSection n="03" title={t('Mesures', 'Measurements')} id="mesures">
-    <h3>{t(`${n(b.total)} essais : ${pct(b.arrived)} % d’arrivées, ${pct(b.crash)} % de plantages.`, `${n(b.total)} runs: ${pct(b.arrived)}% arrivals, ${pct(b.crash)}% crashes.`)}</h3>
+    <h3>{t(`Un essai sur dix plantait. Après correction, le rover atteint la base ${n(b.apres.arrived)} fois sur ${n(b.total)}.`, `One run in ten crashed. After the fix, the rover reaches the base ${n(b.apres.arrived)} times out of ${n(b.total)}.`)}</h3>
     <p>{t(
-      'Le guidage est aléatoire : le même départ ne donne jamais deux fois le même trajet. Pour mesurer sa fiabilité, il a été relancé 100 fois depuis 8 points de départ de la carte de démo, avec 100 graines différentes.',
-      'Guidance is random: the same start never gives the same route twice. To measure its reliability, it was run 100 times from 8 starting points on the demo map, with 100 different seeds.'
+      'Le guidage dépend du hasard : deux essais depuis le même départ ne donnent pas le même trajet. Pour mesurer sa fiabilité, le programme est lancé 100 fois depuis 8 points de départ de la carte de démonstration. Les deux versions sont testées avec les mêmes départs et les mêmes graines.',
+      'Guidance depends on chance: two runs from the same start do not give the same route. To measure its reliability, the program is run 100 times from 8 starting points on the demo map. Both versions are tested with the same starts and the same seeds.'
     )}</p>
     <figure class="rv-bar" aria-labelledby="rvbar-title">
       <div class="fig-head">
-        <span class="meta"><span class="accent">Fig. 2</span>&nbsp;&nbsp;<span id="rvbar-title">{t('Issue des 800 guidages', 'Outcome of the 800 guidance runs')}</span></span>
+        <span class="meta"><span class="accent">Fig. 2</span>&nbsp;&nbsp;<span id="rvbar-title">{t('Issue des 800 essais, avant et après correction', 'Outcome of the 800 runs, before and after the fix')}</span></span>
         <span class="meta meta--ink2">{t('Mesure', 'Measured')}</span>
       </div>
-      <div class="rv-bar__track" role="img" aria-label={bar.map((x) => `${t(x.fr, x.en)} ${x.v}`).join(', ')}>
-        {bar.map((x) => <span class={`rv-bar__seg rv-bar__seg--${x.k}`} style={`flex:${x.v}`}></span>)}
-      </div>
-      <ul class="rv-bar__legend">
-        {bar.map((x) => <li><i class={`rv-bar__seg--${x.k}`}></i><span class="tnum">{x.v}</span> {t(x.fr, x.en)} <span class="muted">· {pct(x.v)}{t(' %', '%')}</span></li>)}
-      </ul>
-      <figcaption class="fig-source">{t(`Quand il arrive, le rover met ${b.phasesMedian} phases en médiane (au plus ${b.phasesMax}). Le plantage dépend du point de départ : 0 % depuis le centre-est, jusqu’à 25 % depuis le coin nord-est.`, `When it arrives, the rover takes a median of ${b.phasesMedian} phases (at most ${b.phasesMax}). Crashes depend on the start: 0% from the centre-east, up to 25% from the north-east corner.`)}</figcaption>
+      {versions.map((x) => (
+        <div class="rv-bar__v">
+          <p class="rv-bar__nom">{x.nom}</p>
+          <div class="rv-bar__track" aria-hidden="true">
+            {issues.filter((q) => x.v[q.k]).map((q) => <span class={`rv-bar__seg rv-bar__seg--${q.k}`} style={`flex:${x.v[q.k]}`}></span>)}
+          </div>
+          <ul class="rv-bar__legend">
+            {issues.filter((q) => x.v[q.k]).map((q) => <li><i class={`rv-bar__seg--${q.k}`}></i><span class="tnum">{x.v[q.k]}</span> {t(q.fr, q.en)} <span class="muted">· {pct(x.v[q.k])}{t(' %', '%')}</span></li>)}
+          </ul>
+        </div>
+      ))}
+      <figcaption class="fig-source">{t(`Le trajet médian reste de ${b.apres.phasesMedian} phases. Le plus long passe de ${b.avant.phasesMax} à ${b.apres.phasesMax} phases.`, `The median route is still ${b.apres.phasesMedian} phases. The longest goes from ${b.avant.phasesMax} to ${b.apres.phasesMax} phases.`)}</figcaption>
     </figure>
   </CaseSection>
 
-  <CaseSection n="04" title={t('Le bogue', 'The bug')} id="bogue">
+  <CaseSection n="04" title={t('Correction', 'Fix')} id="correction">
     {lang === 'fr' ? (
       <>
-        <h3>Un débordement de mémoire caché dans <code>supp_mouv</code>.</h3>
-        <p>AddressSanitizer pointe la ligne 68 de <code>tree.c</code> : <code>supp_mouv</code> écrit hors du tableau qu’elle vient d’allouer. Deux causes s’additionnent :</p>
+        <h3>Trouver l’erreur, la corriger, puis vérifier.</h3>
+        <p>AddressSanitizer, un outil qui surveille les accès à la mémoire, signale une écriture hors tableau dans <code>supp_mouv</code>. L’erreur se produit dans {n(b.debordements.avant)} essais sur {n(b.total)}, mais le programme y survit le plus souvent, ce qui explique qu’elle soit passée inaperçue pendant le projet. La relecture du code a permis de corriger quatre points :</p>
         <ul class="bul">
-          <li><strong>Mouvements en double</strong> : si le tirage contient deux fois le même mouvement, <code>supp_mouv</code> les retire tous les deux, alors que le niveau suivant croit n’en avoir retiré qu’un et lit une case de trop.</li>
-          <li><strong>Sol reg</strong> : sur un reg, le nombre de fils est forcé à 4 sans que le tableau de mouvements soit raccourci d’autant.</li>
+          <li><strong>Mouvements en double</strong> : lorsqu’un mouvement était tiré deux fois, <code>supp_mouv</code> supprimait les deux exemplaires, et le niveau suivant lisait une case qui n’existait pas. La fonction retire maintenant un seul mouvement, désigné par son indice.</li>
+          <li><strong>Sol reg</strong> : le nombre de fils était fixé à 4, même s’il ne restait que 3 mouvements. Il est maintenant limité à 4, sans jamais dépasser le nombre de mouvements restants.</li>
+          <li><strong>Hasard</strong> : un demi-tour sur un erg réinitialisait le générateur avec l’heure courante, si bien que les tirages pouvaient se répéter. Le générateur n’est plus initialisé qu’une fois, au départ.</li>
+          <li><strong>Mémoire</strong> : l’arbre de chaque phase n’était jamais libéré. Il l’est désormais après chaque déplacement.</li>
         </ul>
-        <p>Le programme survit souvent à ce débordement, ce qui l’a rendu invisible pendant le projet ; il plante dans un essai sur dix. La correction tient en deux lignes : retirer une seule occurrence, et ne pas modifier <code>nb_fils</code> sans recopier le tableau.</p>
+        <p>Après correction, AddressSanitizer ne signale plus aucune erreur sur les {n(b.total)} essais. Le programme gère aussi le cas où un tirage ne permet aucun mouvement : il en effectue un nouveau.</p>
       </>
     ) : (
       <>
-        <h3>A memory overflow hidden in <code>supp_mouv</code>.</h3>
-        <p>AddressSanitizer points to line 68 of <code>tree.c</code>: <code>supp_mouv</code> writes past the array it has just allocated. Two causes add up:</p>
+        <h3>Find the error, fix it, then check.</h3>
+        <p>AddressSanitizer, a tool that monitors memory accesses, reports a write outside an array in <code>supp_mouv</code>. The error occurs in {n(b.debordements.avant)} of the {n(b.total)} runs, but the program usually survives it, which explains why it went unnoticed during the project. Reading the code again led to four fixes:</p>
         <ul class="bul">
-          <li><strong>Duplicate moves</strong>: if the draw contains the same move twice, <code>supp_mouv</code> removes both, while the next level believes only one was removed and reads one cell too many.</li>
-          <li><strong>Reg soil</strong>: on a reg the number of children is forced to 4 without shortening the moves array accordingly.</li>
+          <li><strong>Duplicate moves</strong>: when a move was drawn twice, <code>supp_mouv</code> removed both copies, and the next level read a cell that did not exist. The function now removes a single move, identified by its index.</li>
+          <li><strong>Reg soil</strong>: the number of children was set to 4 even when only 3 moves were left. It is now capped at 4 and never exceeds the number of remaining moves.</li>
+          <li><strong>Randomness</strong>: a U-turn on an erg reset the generator with the current time, so draws could repeat. The generator is now initialised only once, at the start.</li>
+          <li><strong>Memory</strong>: the tree of each phase was never freed. It now is, after every move.</li>
         </ul>
-        <p>The program often survives this overflow, which kept it invisible during the project; it crashes in one run out of ten. The fix is two lines: remove a single occurrence, and never change <code>nb_fils</code> without copying the array.</p>
+        <p>After the fix, AddressSanitizer reports no error over the {n(b.total)} runs. The program also handles a draw that allows no move at all: it simply draws again.</p>
       </>
     )}
   </CaseSection>
 
-  <CaseSection n="05" title={t('Réflexion', 'Reflection')} id="reflexion">
+  <CaseSection n="05" title={t('Bilan', 'Conclusion')} id="bilan">
     {lang === 'fr' ? (
       <>
-        <h3>Un glouton à courte vue, mais lisible.</h3>
+        <h3>Un guidage fiable, qui pourrait encore mieux anticiper.</h3>
         <ul class="bul">
-          <li><strong>Glouton</strong> : le rover choisit la meilleure position à 3 mouvements, sans tenir compte de son orientation à l’arrivée. Il peut se retrouver dos à la base et perdre une phase à se retourner.</li>
-          <li><strong>Coût en mémoire</strong> : chaque nœud alloue son propre tableau de mouvements et sa file de chemin, sans jamais les libérer.</li>
-          <li><strong>Tester tôt avec des outils</strong> : AddressSanitizer et une campagne de quelques centaines d’essais révèlent ce bogue en quelques secondes. C’est ainsi qu’il a été trouvé, en relisant le code pour ce portfolio.</li>
+          <li><strong>Limite</strong> : le rover choisit la meilleure position à 3 mouvements, sans tenir compte de son orientation à l’arrivée. Il peut donc se retrouver dos à la base et perdre une phase à se retourner.</li>
+          <li><strong>Piste d’amélioration</strong> : ajouter l’orientation au coût de chaque feuille, pour départager deux positions équivalentes.</li>
+          <li><strong>Ce que j’en retiens</strong> : un programme qui semble fonctionner peut contenir une erreur mémoire. Un outil comme AddressSanitizer et des essais répétés permettent de la trouver tôt.</li>
         </ul>
       </>
     ) : (
       <>
-        <h3>A short-sighted greedy search, but a readable one.</h3>
+        <h3>Reliable guidance that could still plan further ahead.</h3>
         <ul class="bul">
-          <li><strong>Greedy</strong>: the rover picks the best position 3 moves ahead, ignoring its orientation on arrival. It can end up facing away from the base and lose a phase turning around.</li>
-          <li><strong>Memory cost</strong>: every node allocates its own moves array and path queue, and never frees them.</li>
-          <li><strong>Test early, with tools</strong>: AddressSanitizer and a campaign of a few hundred runs reveal this bug in seconds. That is how it was found, while re-reading the code for this portfolio.</li>
+          <li><strong>Limit</strong>: the rover picks the best position 3 moves ahead, without considering its orientation on arrival. It can therefore end up facing away from the base and lose a phase turning around.</li>
+          <li><strong>Possible improvement</strong>: add the orientation to the cost of each leaf, to separate two equivalent positions.</li>
+          <li><strong>What I take away</strong>: a program that seems to work can still contain a memory error. A tool such as AddressSanitizer and repeated runs help find it early.</li>
         </ul>
       </>
     )}
@@ -235,6 +248,8 @@ const bar = [
   .rv__legend i { display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; }
 
   .rv-bar { max-width: 820px; }
+  .rv-bar__v + .rv-bar__v { margin-top: var(--s-3); }
+  .rv-bar__nom { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
   .rv-bar__track { display: flex; height: 28px; gap: 2px; }
   .rv-bar__seg { display: block; }
   .rv-bar__seg--arrived { background: var(--ink); }
