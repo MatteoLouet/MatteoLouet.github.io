@@ -20,26 +20,7 @@ const facts = [
   { k: t('Livrables', 'Deliverables'), v: t('Notebook, rapport technique, site web', 'Notebook, technical report, website') },
 ];
 const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradation-ML-Project-';
-const img = (f: string) => `/images/cmapss/${f}.png`;
-const cap = t('Capture du notebook.', 'Notebook screenshot.');
 
-// Schéma d'architecture (SVG statique)
-const pageFlow = [
-  { t: 'train_FD001.txt', s: t('20 631 lignes, 26 col.', '20,631 rows, 26 cols') },
-  { t: 'prepare_cmapss.py', s: t('Parsing, 8 capteurs', 'Parsing, 8 sensors') },
-  { t: 'cmapss.json', s: t('Format pivot', 'Pivot format') },
-  { t: 'Build Astro', s: t('1 fichier JSON / capteur', '1 JSON file / sensor') },
-  { t: t('Explorateur D3', 'D3 explorer'), s: t('Chargé à la demande', 'Loaded on demand') },
-];
-const mlFlow = [
-  { t: t('Étiquette', 'Label'), s: t('y = 1 si RUL ≤ 30', 'y = 1 if RUL ≤ 30') },
-  { t: t('14 capteurs', '14 sensors'), s: t('7 constants retirés', '7 constant ones dropped') },
-  { t: t('7 modèles', '7 models'), s: t('CV groupée par moteur', 'CV grouped by engine') },
-  { t: t('Seuil d’alarme', 'Alarm threshold'), s: t('max. F2 → 0,592', 'max. F2 → 0.592') },
-  { t: 'Test', s: t('100 moteurs, dernière ligne', '100 engines, last row') },
-];
-const BW = 176, BH = 54, GAP = 38;
-const AW = 5 * BW + 4 * GAP;
 ---
 <CaseStudy slug="cmapss" lang={lang} kicker={t('Machine learning · Maintenance prédictive', 'Machine learning · Predictive maintenance')} facts={facts}>
   <div slot="bleed" class="fd-band theme-light">
@@ -50,46 +31,20 @@ const AW = 5 * BW + 4 * GAP;
     <p class="wrap fd-band__foot small muted">{t('Site compilé depuis le code source du projet (React, Recharts). Illustration du turboréacteur :', 'Site built from the project’s source code (React, Recharts). Turbofan illustration:')} <a class="link" href="https://github.com/wheresryan22/anatomy" rel="noopener">Anatomy</a> {t('(licence MIT).', '(MIT licence).')}</p>
   </div>
 
-  <CaseSection n="01" title={t('Contexte', 'Context')} id="contexte">
+  <CaseSection n="01" title={t('Problème et données', 'Problem and data')} id="donnees">
     {lang === 'fr' ? (
       <>
-        <h3>Remplacer une pièce juste avant qu’elle ne casse.</h3>
-        <p>La maintenance prédictive cherche à anticiper la défaillance d’une machine à partir de ses capteurs. Une alarme trop prudente immobilise des moteurs sains ; trop tardive, elle laisse survenir la panne.</p>
-        <p>Nous avons posé la question sous sa forme la plus utile en exploitation : <strong>à partir des 21 capteurs d’un seul cycle, ce moteur va-t-il tomber en panne dans les 30 prochains cycles&nbsp;?</strong> C’est une classification binaire : <em>y</em> = 1 quand la durée de vie restante (RUL) est inférieure ou égale à 30.</p>
-        <p>Projet de machine learning réalisé à l’Efrei avec Daniil Hirchyts : un notebook unique qui va de l’exploration à l’évaluation, un rapport technique et un site de restitution.</p>
+        <h3>Prévoir la panne d’un moteur à partir d’un seul cycle de mesures.</h3>
+        <p>La maintenance prédictive cherche à remplacer une pièce juste avant qu’elle ne casse. Une alarme trop prudente immobilise des moteurs sains ; une alarme trop tardive laisse survenir la panne.</p>
+        <p>La question est posée comme une classification binaire : <strong>à partir des 21 capteurs d’un cycle, ce moteur va-t-il tomber en panne dans les 30 prochains cycles&nbsp;?</strong> Les données viennent de C-MAPSS, un simulateur de turboréacteurs publié par la NASA (Saxena et al., 2008). Le jeu FD001 contient 100 moteurs d’entraînement, suivis jusqu’à la panne (20 631 lignes), et 100 moteurs de test.</p>
+        <p>Environ 15 % des lignes d’entraînement précèdent une panne de 30 cycles ou moins. Un modèle qui ne prédit jamais de panne atteint donc déjà 85 % d’exactitude : nous avons préféré le rappel, la précision et le F1.</p>
       </>
     ) : (
       <>
-        <h3>Replace a part just before it breaks.</h3>
-        <p>Predictive maintenance tries to anticipate a machine’s failure from its sensors. An over-cautious alarm grounds healthy engines; a late one lets the failure happen.</p>
-        <p>We framed the question in its most useful operational form: <strong>from the 21 sensors of a single cycle, will this engine fail within the next 30 cycles?</strong> It is a binary classification: <em>y</em> = 1 when the remaining useful life (RUL) is 30 or less.</p>
-        <p>A machine learning project carried out at Efrei with Daniil Hirchyts: one notebook from exploration to evaluation, a technical report and a presentation website.</p>
-      </>
-    )}
-  </CaseSection>
-
-  <CaseSection n="02" title={t('Données', 'Data')} id="donnees">
-    {lang === 'fr' ? (
-      <>
-        <h3>100 moteurs simulés, suivis jusqu’à la panne par 21 capteurs.</h3>
-        <p>C-MAPSS (<em>Commercial Modular Aero-Propulsion System Simulation</em>) est publié par le Prognostics Center of Excellence de la NASA (Saxena et al., 2008). Il simule des turbofans dont l’usure progresse jusqu’à la panne.</p>
-        <dl class="ds">
-          <div><dt class="meta meta--ink2">FD001</dt><dd>100 moteurs d’entraînement, 100 de test ; 1 condition de vol ; 1 mode de panne (dégradation du compresseur haute pression)</dd></div>
-          <div><dt class="meta meta--ink2">Une ligne</dt><dd>= un cycle : identifiant moteur, n° de cycle, 3 réglages opérationnels, 21 capteurs</dd></div>
-          <div><dt class="meta meta--ink2">Volumes</dt><dd>20 631 lignes d’entraînement (séries complètes jusqu’à la panne) ; 13 096 lignes de test (séries interrompues, vraie RUL fournie à part)</dd></div>
-          <div><dt class="meta meta--ink2">Classes</dt><dd>Au seuil de 30 cycles, environ 15 % des lignes d’entraînement sont positives : un modèle qui ne prédit jamais de panne atteint déjà 85 % d’exactitude — l’exactitude n’est donc pas la bonne mesure</dd></div>
-        </dl>
-      </>
-    ) : (
-      <>
-        <h3>100 simulated engines, tracked to failure by 21 sensors.</h3>
-        <p>C-MAPSS (<em>Commercial Modular Aero-Propulsion System Simulation</em>) is published by NASA’s Prognostics Center of Excellence (Saxena et al., 2008). It simulates turbofans whose wear progresses until failure.</p>
-        <dl class="ds">
-          <div><dt class="meta meta--ink2">FD001</dt><dd>100 training engines, 100 test engines; 1 flight condition; 1 failure mode (high-pressure compressor degradation)</dd></div>
-          <div><dt class="meta meta--ink2">One row</dt><dd>= one cycle: engine id, cycle number, 3 operational settings, 21 sensors</dd></div>
-          <div><dt class="meta meta--ink2">Volumes</dt><dd>20,631 training rows (complete series up to failure); 13,096 test rows (truncated series, true RUL given separately)</dd></div>
-          <div><dt class="meta meta--ink2">Classes</dt><dd>At a 30-cycle window, about 15% of training rows are positive: a model that never predicts failure already reaches 85% accuracy, so accuracy is the wrong metric</dd></div>
-        </dl>
+        <h3>Predicting an engine failure from a single cycle of measurements.</h3>
+        <p>Predictive maintenance aims to replace a part just before it breaks. An over-cautious alarm grounds healthy engines; a late one lets the failure happen.</p>
+        <p>The question is framed as a binary classification: <strong>from the 21 sensors of one cycle, will this engine fail within the next 30 cycles?</strong> The data comes from C-MAPSS, a turbofan simulator published by NASA (Saxena et al., 2008). The FD001 set contains 100 training engines, tracked until failure (20,631 rows), and 100 test engines.</p>
+        <p>About 15% of training rows are 30 cycles or less from a failure. A model that never predicts a failure therefore already reaches 85% accuracy, so we used recall, precision and F1 instead.</p>
       </>
     )}
     <figure class="exp" data-explorer data-lang={lang} aria-labelledby="fig1-title">
@@ -150,91 +105,35 @@ const AW = 5 * BW + 4 * GAP;
         {' '}<strong>Method:</strong> centred moving average (11-cycle window); median and quartiles computed for each cycle before failure as soon as at least 8 engines are present (3 when a lifetime bin is filtered). Hover: engine closest to the cursor; click: pin.</>
       )}</figcaption>
     </figure>
-    <figure class="nbfig">
-      <img src={img('11-sensors-last-200')} alt={t('Les 14 capteurs informatifs sur les 200 derniers cycles avant la panne', 'The 14 informative sensors over the last 200 cycles before failure')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 2</span> {t('Les 14 capteurs retenus sur les 200 derniers cycles avant la panne. Sept capteurs, constants à plus de 95 %, ont été écartés.', 'The 14 sensors kept, over the last 200 cycles before failure. Seven sensors, constant over 95% of the time, were dropped.')} <em>{cap}</em></figcaption>
-    </figure>
-    <figure class="nbfig nbfig--half">
-      <img src={img('22-corr-rul')} alt={t('Corrélation de chaque capteur avec la durée de vie restante', 'Correlation of each sensor with remaining useful life')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 3</span> {t('Corrélation de chaque capteur avec le nombre de cycles restants.', 'Correlation of each sensor with the number of cycles left.')} <em>{cap}</em></figcaption>
-    </figure>
-    {lang === 'fr'
-      ? <p><strong>Limites.</strong> Les données sont simulées : ni panne multiple, ni maintenance intermédiaire, ni condition de vol variable dans FD001. L’usure initiale de chaque moteur est inconnue. Un bon score ici ne garantit rien sur des moteurs réels.</p>
-      : <p><strong>Limits.</strong> The data is simulated: no multiple failures, no intermediate maintenance, no varying flight condition in FD001. Each engine’s initial wear is unknown. A good score here guarantees nothing on real engines.</p>}
   </CaseSection>
 
-  <CaseSection n="03" title="Architecture" id="architecture">
-    <h3>{t('La chaîne du modèle et celle qui publie cette page.', 'The model pipeline and the one that publishes this page.')}</h3>
-    <figure class="arch" aria-labelledby="fig2-title">
-      <div class="fig-head">
-        <span class="meta"><span class="accent">Fig. 2b</span>&nbsp;&nbsp;<span id="fig2-title">{t('Flux de données', 'Data flow')}</span></span>
-        <span class="meta meta--ink2">{t('Schéma', 'Diagram')}</span>
-      </div>
-      <div class="arch__scroll">
-        <svg viewBox={`0 0 ${AW} 250`} class="arch__svg" role="img" aria-label={t('Deux chaînes de traitement : publication de la figure, et pipeline de machine learning', 'Two processing pipelines: publishing the figure, and the machine learning pipeline')}>
-          <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill: var(--ink)" /></marker></defs>
-          <text class="ax-label" x="0" y="12">{t('A · PIPELINE DE MACHINE LEARNING', 'A · MACHINE LEARNING PIPELINE')}</text>
-          {mlFlow.map((b, i) => (
-            <g transform={`translate(${i * (BW + GAP)},24)`}>
-              <rect width={BW} height={BH} class:list={['ab', { 'ab--key': i === 2 || i === 3 }]} />
-              <text x="12" y="23" class="ab-t">{b.t}</text>
-              <text x="12" y="41" class="ab-s">{b.s}</text>
-              {i < mlFlow.length - 1 && <line x1={BW} x2={BW + GAP - 2} y1={BH / 2} y2={BH / 2} class="ar" marker-end="url(#ah)" />}
-            </g>
-          ))}
-          <text class="ax-label" x="0" y="146">{t('B · PUBLICATION DE LA FIG. 1 (CE SITE)', 'B · PUBLISHING FIG. 1 (THIS SITE)')}</text>
-          {pageFlow.map((b, i) => (
-            <g transform={`translate(${i * (BW + GAP)},158)`}>
-              <rect width={BW} height={BH} class="ab" />
-              <text x="12" y="23" class="ab-t ab-t--mono">{b.t}</text>
-              <text x="12" y="41" class="ab-s">{b.s}</text>
-              {i < pageFlow.length - 1 && <line x1={BW} x2={BW + GAP - 2} y1={BH / 2} y2={BH / 2} class="ar" marker-end="url(#ah)" />}
-            </g>
-          ))}
-        </svg>
-      </div>
-      <figcaption class="fig-source">{t('A : chaîne du notebook, de l’étiquette au test. B : chaîne réelle de ce site, voir', 'A: the notebook pipeline, from label to test. B: this site’s actual pipeline, see')} <code>scripts/</code> {t('et', 'and')} <code>src/pages/data/cmapss/</code>.</figcaption>
-    </figure>
-  </CaseSection>
-
-  <CaseSection n="04" title={t('Ingénierie', 'Engineering')} id="ingenierie">
+  <CaseSection n="02" title={t('Méthode', 'Method')} id="methode">
     {lang === 'fr' ? (
       <>
-        <h3>Valider par moteur, choisir le plus simple, fixer le seuil explicitement.</h3>
+        <h3>Valider par moteur, puis choisir le modèle le plus simple.</h3>
         <ul class="bul">
-          <li><strong>Validation croisée groupée par moteur</strong> (5 plis) : toutes les lignes d’un même moteur restent du même côté, sinon le modèle « reconnaît » le moteur au lieu d’apprendre l’usure.</li>
-          <li><strong>Sept modèles comparés</strong> : régression logistique, Naive Bayes, k-NN, SVM (RBF), arbre de décision, forêt aléatoire, gradient boosting, puis optimisés par recherche en grille.</li>
-          <li><strong>Choix du modèle</strong> : cinq modèles sont à moins de 0,005 de la meilleure précision moyenne (AP 0,955). Règle fixée à l’avance : prendre le plus simple et le plus lisible, la régression logistique (C = 100, poids de classes équilibrés).</li>
-          <li><strong>Choix du seuil</strong> : sur les scores hors-pli, le seuil qui maximise le F2 (qui privilégie le rappel : rater une panne coûte plus cher qu’une fausse alarme) : 0,592.</li>
-          <li><strong>Test</strong> : une seule évaluation, sur la dernière ligne enregistrée de chacun des 100 moteurs de test ; intervalles de confiance par bootstrap (2 000 tirages).</li>
+          <li><strong>Capteurs</strong> : 14 capteurs sur 21 sont conservés. Les 7 autres sont constants à plus de 95 %.</li>
+          <li><strong>Validation croisée groupée par moteur</strong> (5 plis) : toutes les lignes d’un moteur restent dans le même pli. Sinon, le modèle pourrait reconnaître le moteur au lieu d’apprendre l’usure.</li>
+          <li><strong>Choix du modèle</strong> : sur les sept modèles comparés, cinq sont à moins de 0,005 de la meilleure précision moyenne (AP 0,955). Selon la règle fixée à l’avance, nous avons gardé le plus simple, la régression logistique.</li>
+          <li><strong>Choix du seuil</strong> : 0,592, la valeur qui maximise le F2 en validation croisée. Le F2 donne plus de poids au rappel, car manquer une panne coûte plus cher qu’une fausse alarme.</li>
+          <li><strong>Test</strong> : une seule évaluation, sur la dernière ligne enregistrée de chacun des 100 moteurs de test.</li>
         </ul>
       </>
     ) : (
       <>
-        <h3>Validate by engine, pick the simplest, set the threshold explicitly.</h3>
+        <h3>Validate by engine, then choose the simplest model.</h3>
         <ul class="bul">
-          <li><strong>Cross-validation grouped by engine</strong> (5 folds): all rows of an engine stay on the same side, otherwise the model “recognises” the engine instead of learning wear.</li>
-          <li><strong>Seven models compared</strong>: logistic regression, Naive Bayes, k-NN, SVM (RBF), decision tree, random forest, gradient boosting, then tuned with a grid search.</li>
-          <li><strong>Model choice</strong>: five models are within 0.005 of the best average precision (AP 0.955). A rule set in advance: take the simplest and most readable one, logistic regression (C = 100, balanced class weights).</li>
-          <li><strong>Threshold choice</strong>: on out-of-fold scores, the threshold that maximises F2 (which favours recall: missing a failure costs more than a false alarm): 0.592.</li>
-          <li><strong>Test</strong>: a single evaluation, on the last recorded row of each of the 100 test engines; bootstrap confidence intervals (2,000 draws).</li>
+          <li><strong>Sensors</strong>: 14 of the 21 sensors are kept. The other 7 are constant more than 95% of the time.</li>
+          <li><strong>Cross-validation grouped by engine</strong> (5 folds): all rows of an engine stay in the same fold. Otherwise, the model could recognise the engine instead of learning wear.</li>
+          <li><strong>Model choice</strong>: of the seven models compared, five are within 0.005 of the best average precision (AP 0.955). Following the rule set in advance, we kept the simplest one, logistic regression.</li>
+          <li><strong>Threshold choice</strong>: 0.592, the value that maximises F2 in cross-validation. F2 gives more weight to recall, because missing a failure costs more than a false alarm.</li>
+          <li><strong>Test</strong>: a single evaluation, on the last recorded row of each of the 100 test engines.</li>
         </ul>
       </>
     )}
-    <figure class="nbfig">
-      <img src={img('23-seven-models')} alt={t('Sept modèles en validation croisée groupée : rappel, précision, F1, AUC et AP', 'Seven models in grouped cross-validation: recall, precision, F1, AUC and AP')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 4</span> {t('Sept modèles en validation croisée groupée sur les 14 capteurs : la qualité de classement (AUC, AP) est quasi identique pour la plupart.', 'Seven models in grouped cross-validation on the 14 sensors: ranking quality (AUC, AP) is nearly identical for most.')} <em>{cap}</em></figcaption>
-    </figure>
-    <figure class="nbfig">
-      <img src={img('28-threshold')} alt={t('Rappel, précision et F2 de la régression logistique selon le seuil d’alarme', 'Logistic regression recall, precision and F2 along the alarm threshold')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 5</span> {t('Rappel, précision et F2 le long du seuil d’alarme (scores hors-pli).', 'Recall, precision and F2 along the alarm threshold (out-of-fold scores).')} <em>{cap}</em></figcaption>
-    </figure>
-    {lang === 'fr'
-      ? <p>Pour la Fig. 1 de cette page, le build découpe les séries en <strong>un fichier par capteur</strong> : le visiteur ne télécharge que le capteur affiché, les autres à la demande.</p>
-      : <p>For Fig. 1 on this page, the build splits the series into <strong>one file per sensor</strong>: visitors only download the sensor on screen, the others on demand.</p>}
   </CaseSection>
 
-  <CaseSection n="05" title={t('Résultats', 'Results')} id="resultats">
+  <CaseSection n="03" title={t('Résultats', 'Results')} id="resultats">
     <h3>{t('21 pannes imminentes détectées sur 25, avec 3 fausses alarmes.', '21 of 25 imminent failures detected, with 3 false alarms.')}</h3>
     <div class="kpis">
       <div><span class="kpi__v tnum">{t('0,84', '0.84')}</span><span class="meta meta--ink2">{t('Rappel', 'Recall')}</span><span class="small muted">{t('IC 95 % : 0,67 – 0,96', '95% CI: 0.67 – 0.96')}</span></div>
@@ -250,40 +149,29 @@ const AW = 5 * BW + 4 * GAP;
         <tr><th scope="row">{t('Moteur sain (75)', 'Healthy engine (75)')}</th><td><strong>3</strong> {t('fausses alarmes', 'false alarms')}</td><td><strong>72</strong> {t('silences justes', 'correct silences')}</td></tr>
       </tbody>
     </table>
-    <figure class="nbfig">
-      <img src={img('31-score-vs-rul')} alt={t('Score du modèle pour chaque moteur de test selon sa vraie durée de vie restante', 'Model score of each test engine against its true remaining useful life')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 6</span> {t('Score de chaque moteur de test contre sa vraie RUL. Les 7 erreurs se situent toutes à moins de 12 cycles de la frontière RUL = 30.', 'Score of each test engine against its true RUL. All 7 errors lie within 12 cycles of the RUL = 30 boundary.')} <em>{cap}</em></figcaption>
-    </figure>
-    <figure class="nbfig">
-      <img src={img('32-alarm-by-rul')} alt={t('Part des lignes de test où l’alarme sonne, par tranche de durée de vie restante', 'Share of test rows where the alarm rings, by remaining-life band')} loading="lazy" />
-      <figcaption class="fig-source"><span class="accent">Fig. 7</span> {t('Sur les 13 096 lignes de test, l’alarme sonne sur 100 % des lignes à 0–10 cycles de la panne, 71 % à 21–30 cycles, et jamais au-delà de 100 cycles.', 'Over the 13,096 test rows, the alarm rings on 100% of rows 0–10 cycles from failure, 71% at 21–30 cycles, and never beyond 100 cycles.')} <em>{cap}</em></figcaption>
-    </figure>
+    <p>{t('Les 7 erreurs concernent toutes des moteurs situés à moins de 12 cycles de la limite des 30 cycles. Les intervalles de confiance sont calculés par bootstrap (2 000 tirages).', 'All 7 errors concern engines within 12 cycles of the 30-cycle limit. The confidence intervals are computed by bootstrap (2,000 draws).')}</p>
   </CaseSection>
 
-  <CaseSection n="06" title={t('Réflexion', 'Reflection')} id="reflexion">
+  <CaseSection n="04" title={t('Bilan', 'Review')} id="bilan">
     {lang === 'fr' ? (
       <>
-        <h3>Les erreurs se concentrent autour de la limite des 30 cycles.</h3>
+        <h3>Un modèle simple suffit sur ces données simulées.</h3>
         <ul class="bul">
-          <li><strong>L’exactitude ment</strong> quand 85 % des cas sont sains : il faut lire rappel, précision, F1, AUC et AP.</li>
-          <li><strong>Un modèle linéaire suffit</strong> : six modèles se tiennent à 0,01 près ; la complexité n’achète rien ici.</li>
-          <li><strong>La validation par moteur était le bon protocole</strong> : les scores de validation tombent dans les intervalles du test.</li>
-          <li><strong>100 moteurs, c’est peu</strong> : le rappel peut aller de 0,67 à 0,96. On ne départage pas des modèles sur quelques points.</li>
+          <li><strong>Limites</strong> : les données sont simulées, avec une seule condition de vol et un seul mode de panne. Avec 100 moteurs de test, le rappel reste incertain : entre 0,67 et 0,96.</li>
+          <li><strong>Piste d’amélioration</strong> : donner au modèle l’historique de chaque moteur, par exemple des moyennes glissantes, car il ne voit aujourd’hui qu’un seul cycle.</li>
+          <li><strong>Ce que j’en retiens</strong> : la façon de valider compte autant que le modèle. Ici, les scores de validation croisée se retrouvent bien dans les intervalles du test.</li>
         </ul>
-        <p><strong>Pour aller plus loin :</strong> donner au modèle l’historique de chaque moteur (moyennes glissantes et pentes sur 5 à 30 cycles, calculées sans regarder le futur). C’est la principale limite, une prédiction n’utilisant qu’une seule ligne ; fixer le seuil par un coût réel plutôt que le F2 ; prédire la RUL elle-même ; passer à FD002–FD004 et leurs conditions de vol multiples.</p>
-        <p>Le site interactif présenté en haut de cette page a été co-réalisé avec Daniil Hirchyts.</p>
+        <p>Projet réalisé à l’Efrei avec Daniil Hirchyts, avec qui j’ai aussi construit le site interactif en haut de cette page.</p>
       </>
     ) : (
       <>
-        <h3>The errors cluster around the 30-cycle boundary.</h3>
+        <h3>A simple model is enough on this simulated data.</h3>
         <ul class="bul">
-          <li><strong>Accuracy lies</strong> when 85% of cases are healthy: read recall, precision, F1, AUC and AP instead.</li>
-          <li><strong>A linear model is enough</strong>: six models sit within 0.01 of each other; complexity buys nothing here.</li>
-          <li><strong>Validating by engine was the right protocol</strong>: validation scores fall inside the test intervals.</li>
-          <li><strong>100 engines is few</strong>: recall could be anywhere from 0.67 to 0.96. Models cannot be separated on a few points.</li>
+          <li><strong>Limits</strong>: the data is simulated, with a single flight condition and a single failure mode. With 100 test engines, recall remains uncertain: between 0.67 and 0.96.</li>
+          <li><strong>Possible improvement</strong>: give the model each engine’s history, for example moving averages, because it currently sees a single cycle.</li>
+          <li><strong>What I learned</strong>: how you validate matters as much as the model. Here, the cross-validation scores do fall inside the test intervals.</li>
         </ul>
-        <p><strong>Next steps:</strong> give the model each engine’s history (moving averages and slopes over 5 to 30 cycles, computed without looking ahead). That is the main limit, since a prediction uses a single row; set the threshold from a real cost rather than F2; predict the RUL itself; move to FD002–FD004 and their multiple flight conditions.</p>
-        <p>The interactive site at the top of this page was co-built with Daniil Hirchyts.</p>
+        <p>Project carried out at Efrei with Daniil Hirchyts, with whom I also built the interactive site at the top of this page.</p>
       </>
     )}
   </CaseSection>
@@ -344,21 +232,6 @@ const AW = 5 * BW + 4 * GAP;
   .exp :global(.hpin) { fill: var(--accent); }
   .exp :global(.hbase) { stroke: var(--ink); }
 
-  .ds { border-top: 1px solid var(--ink); max-width: 62ch; }
-  .ds > div { display: grid; grid-template-columns: 14ch 1fr; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.45; }
-
-  .arch__scroll { overflow-x: auto; }
-  .arch__svg { min-width: 760px; width: 100%; height: auto; }
-  .ab { fill: var(--paper); stroke: var(--ink); }
-  .ab--key { fill: var(--ink); }
-  .ab--key + .ab-t, .ab--key ~ .ab-t, .ab--key ~ .ab-s { fill: var(--paper); }
-  .ab--todo { stroke-dasharray: 4 3; stroke: var(--ink-3); }
-  .ab-t { font-family: var(--f-text); font-size: 15px; font-weight: 600; fill: var(--ink); }
-  .ab-t--mono { font-family: var(--f-mono); font-size: 13px; font-weight: 500; }
-  .ab-s { font-family: var(--f-mono); font-size: 11px; fill: var(--ink-2); }
-  .ab-s--todo { fill: var(--accent); }
-  .ar { stroke: var(--ink); stroke-width: 1.2; }
-
   .res { width: 100%; max-width: 760px; border-collapse: collapse; }
   .res th, .res td { text-align: left; padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); font-size: 15px; font-weight: 400; }
   .res thead th { border-bottom: 1px solid var(--ink); padding-block: 8px; }
@@ -368,7 +241,6 @@ const AW = 5 * BW + 4 * GAP;
   @media (max-width: 640px) {
     .exp__ctrl--end { margin-left: 0; }
     .exp__ctrls { gap: var(--s-2); }
-    .arch__scroll { margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); }
   }
 </style>
 
@@ -376,9 +248,6 @@ const AW = 5 * BW + 4 * GAP;
   .fd-band { background: #fafafa; border-block: 1px solid var(--ink); }
   .fd-band__head { display: flex; justify-content: flex-end; gap: var(--s-2); padding-block: 12px; border-bottom: 1px solid var(--rule); }
   .fd-band__foot { padding-block: var(--s-3); }
-  .nbfig { margin-top: var(--s-2); }
-  .nbfig img { width: 100%; height: auto; background: #fff; border: 1px solid var(--rule); }
-  .nbfig--half { max-width: 760px; }
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); border-top: 1px solid var(--ink); }
   .kpis > div { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; }
   .kpi__v { font-family: var(--f-display); font-size: clamp(36px, 4vw, 60px); font-weight: 600; letter-spacing: -0.04em; line-height: 1; }

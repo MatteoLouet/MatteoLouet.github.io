@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useStore } from "@/state";
 
 type PlateProps = {
   id?: string;
@@ -12,10 +13,12 @@ type PlateProps = {
 };
 
 export function Plate({ id, n, kicker, title, caption, children, className }: PlateProps) {
+  // Numéro selon la version affichée (courte ou complète)
+  const shown = useStore().sections.find((s) => s.id === id)?.n ?? n;
   return (
     <section id={id} className={cn("scroll-mt-10 pt-24 sm:pt-32", className)}>
       <div className="flex items-center gap-3 text-[12px] text-dim">
-        <span className="mono text-[11px] text-ink">{n}</span>
+        <span className="mono text-[11px] text-ink">{shown}</span>
         <span>{kicker}</span>
         <span className="h-px flex-1 bg-hair" />
       </div>

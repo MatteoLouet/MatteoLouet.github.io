@@ -214,12 +214,12 @@ export function Hero() {
   return (
     <section id="top" className="pt-16 sm:pt-24">
       <p className="text-[12px] text-dim">{tr("NASA C-MAPSS · subset FD001 · predictive maintenance", "NASA C-MAPSS · sous-ensemble FD001 · maintenance prédictive")}</p>
-      <h1 className="mt-4 max-w-[640px] text-[32px] leading-[1.08] font-[520] tracking-[-0.035em] text-ink sm:text-[46px]">
+      <h2 className="mt-4 max-w-[640px] text-[32px] leading-[1.08] font-[520] tracking-[-0.035em] text-ink sm:text-[46px]">
         {tr(
           <>Will this engine fail <em className="serif">in the next 30&nbsp;flights</em>?</>,
           <>Ce moteur va-t-il lâcher <em className="serif">dans les 30&nbsp;prochains vols</em>&nbsp;?</>,
         )}
-      </h1>
+      </h2>
       <p className="mt-4 max-w-[520px] text-dim">
         {tr(
           <>We read the 21 sensors of a single flight and answer: <span className="text-ink">healthy</span>, or{" "}<span className="text-red">about to fail</span>. Try the engine first.</>,

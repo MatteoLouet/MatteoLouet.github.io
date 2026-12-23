@@ -1,11 +1,11 @@
-import { SECTIONS, useStore } from "@/state";
+import { useStore } from "@/state";
 import { cn } from "@/lib/utils";
 import { useTr } from "@/i18n";
 
 export const REPO = "https://github.com/Daniil-Hirchyts/NASA-C-MAPSS-FD001-engine-degradation-ML";
 
 export function SideNav() {
-  const { active } = useStore();
+  const { active, sections } = useStore();
   const tr = useTr();
 
   return (
@@ -22,7 +22,7 @@ export function SideNav() {
         className="fd001-fixed group/nav fixed top-1/2 left-6 z-30 hidden -translate-y-1/2 lg:block"
       >
         <ul className="grid gap-[9px]">
-          {SECTIONS.map((s) => {
+          {sections.map((s) => {
             const on = s.id === active;
             return (
               <li key={s.id}>
