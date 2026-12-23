@@ -99,6 +99,7 @@ const otherPath = switchPath(Astro.url.pathname, other);
     font-weight: 650;
     font-size: 17px;
     letter-spacing: -0.02em;
+    white-space: nowrap;
   }
   .nav__avail { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); }
   .dot {
@@ -149,11 +150,18 @@ const otherPath = switchPath(Astro.url.pathname, other);
   }
   @media (max-width: 420px) {
     .nav__name { font-size: 15px; }
-    .nav__links { gap: 8px; }
-    .nav__links a { font-size: 12px; }
+    .nav__bar { gap: 10px; }
+    .nav__links { gap: 10px; }
     .nav__links .nav__lab { display: none; } /* « Laboratoire » : reste accessible au défilement */
     .nav__right { gap: 4px; }
-    .nav__theme { width: 36px; }
-    .nav__lang { padding-left: 6px; gap: 4px; }
+    .nav__theme { width: 32px; }
+    /* seule l'autre langue est affichée : la page dit déjà dans laquelle on est */
+    .nav__lang { padding-left: 0; border-left: 0; }
+    .nav__lang a[aria-current], .nav__lang span { display: none; }
+    .nav__lang a { min-width: 28px; justify-content: flex-end; }
+  }
+  @media (max-width: 370px) {
+    .nav__links { gap: 8px; }
+    .nav__links a { font-size: 12px; }
   }
 </style>
