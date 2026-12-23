@@ -13,6 +13,8 @@ export interface Project {
   title: L;
   dek: L;
   category: L;
+  cle: { v: L; l: L }; // résultat mis en avant sur l'accueil : la valeur, puis ce qu'elle mesure
+  resume?: L; // texte de l'accueil, sans répéter `cle` ; à défaut, `dek`
   stack: L<string[]>;
   todo?: L<string[]>;
   figure: FigureKey;
@@ -39,6 +41,11 @@ export const projects: Project[] = [
     },
     category: { fr: 'Machine learning · Maintenance prédictive', en: 'Machine learning · Predictive maintenance' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'Plotly', 'React']),
+    cle: { v: { fr: '21 / 25', en: '21 / 25' }, l: { fr: 'pannes imminentes détectées sur 100 moteurs jamais vus, avec 3 fausses alarmes', en: 'imminent failures detected on 100 unseen engines, with 3 false alarms' } },
+    resume: {
+      fr: 'Sept modèles comparés sur les données NASA C-MAPSS pour déclencher une alarme avant la panne d’un turboréacteur.',
+      en: 'Seven models compared on NASA C-MAPSS data to raise an alarm before a turbofan fails.',
+    },
     figure: 'degradation',
     figCaption: { fr: 'Capteur T50 de 36 moteurs, alignés sur la panne', en: 'T50 sensor of 36 engines, aligned on failure' },
     caseStudy: 'cmapss',
@@ -55,6 +62,11 @@ export const projects: Project[] = [
     },
     category: { fr: 'Deep learning · Imagerie médicale', en: 'Deep learning · Medical imaging' },
     stack: same(['Python', 'PyTorch', 'scikit-learn', 'Streamlit']),
+    cle: { v: { fr: '0,87', en: '0.87' }, l: { fr: 'de recouvrement (Dice) avec l’annotation des experts pour la lésion entière, sur 40 patients absents de l’entraînement', en: 'overlap (Dice) with the expert annotation for the whole lesion, on 40 patients absent from training' } },
+    resume: {
+      fr: 'Un premier réseau repère les coupes qui contiennent de la lésion, un second en délimite les contours. La partie rehaussée est la plus difficile : le recouvrement y est de 0,68.',
+      en: 'A first network finds the slices that contain lesion, a second one outlines it. The enhancing part is the hardest: overlap there is 0.68.',
+    },
     figure: 'mri',
     figCaption: { fr: 'Coupe FLAIR d’un patient de test, puis régions prédites par le modèle', en: 'FLAIR slice of a test patient, then the regions predicted by the model' },
     caseStudy: 'brain',
@@ -70,6 +82,11 @@ export const projects: Project[] = [
     },
     category: { fr: 'Algorithmique des graphes · Optimisation', en: 'Graph algorithms · Optimisation' },
     stack: same(['Python', 'osmnx', 'Flask', 'deck.gl', 'OpenStreetMap']),
+    cle: { v: { fr: '≈ 8,5 fois', en: '≈ 8.5 times' }, l: { fr: 'moins de nœuds explorés par A* que par Dijkstra, pour le même chemin optimal (médiane sur 60 trajets à pied)', en: 'fewer nodes explored by A* than by Dijkstra, for the same optimal path (median over 60 walking trips)' } },
+    resume: {
+      fr: 'Une application qui compare quatre algorithmes de plus court chemin sur le réseau OpenStreetMap de Paris et anime leur exploration.',
+      en: 'An app that compares four shortest-path algorithms on the OpenStreetMap network of Paris and animates their search.',
+    },
     figure: 'streets',
     figCaption: { fr: 'Tour Eiffel → Notre-Dame à pied : la zone explorée par A* (en rouge) ; celle de Dijkstra déborde du cadre', en: 'Eiffel Tower → Notre-Dame on foot: the area A* explores (red); Dijkstra’s spills beyond the frame' },
     caseStudy: 'pathfinding',
@@ -85,6 +102,11 @@ export const projects: Project[] = [
     },
     category: { fr: 'Business intelligence · Data storytelling', en: 'Business intelligence · Data storytelling' },
     stack: same(['Python', 'pandas', 'Streamlit', 'Plotly']),
+    cle: { v: { fr: '15 → 50 %', en: '15 → 50%' }, l: { fr: 'des supports détenus par des sociétés d’infrastructures, entre 2018 et 2026', en: 'of sites owned by infrastructure companies, between 2018 and 2026' } },
+    resume: {
+      fr: 'Un tableau de bord décisionnel sur le registre ANFR des antennes, avec un indice de dépendance qui classe les 96 départements.',
+      en: 'A decision-support dashboard on the ANFR antenna register, with a dependency index that ranks the 96 départements.',
+    },
     figure: 'towers',
     figCaption: { fr: 'Part des supports d’antennes, France métropolitaine, 2018 – 2026 (registre ANFR)', en: 'Share of antenna sites, metropolitan France, 2018 – 2026 (ANFR register)' },
     caseStudy: 'anfr',
@@ -100,6 +122,11 @@ export const projects: Project[] = [
     },
     category: { fr: 'Machine learning · Énergie', en: 'Machine learning · Energy' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'Open-Meteo API']),
+    cle: { v: { fr: '−23 %', en: '−23%' }, l: { fr: 'd’erreur par rapport au modèle de base, pour prévoir la consommation nationale du lendemain', en: 'error compared with the baseline model, when forecasting next-day national demand' } },
+    resume: {
+      fr: '13 ans de données RTE éCO2mix, 12 régions, la météo et le calendrier. Meilleur modèle : une forêt aléatoire, avec une erreur moyenne de 2,3 %, soit 1 238 MW.',
+      en: 'Thirteen years of RTE éCO2mix data, 12 regions, weather and calendar. Best model: a random forest, with a mean error of 2.3%, or 1,238 MW.',
+    },
     figure: 'multiples',
     figCaption: { fr: 'Profil de 24 h des 12 régions le jour du record, 28 février 2018, chaque région à sa propre échelle', en: '24-hour profile of the 12 regions on the record day, 28 February 2018, each region on its own scale' },
     caseStudy: 'elec',
@@ -117,6 +144,7 @@ export const projects: Project[] = [
     stack: { fr: ['C', 'Arbre n-aire', 'Piles & files'], en: ['C', 'N-ary tree', 'Stacks & queues'] },
     repo: GH + 'RoverRun',
     team: { fr: 'avec Anthime L’Herminé et Mathis Petit', en: 'with Anthime L’Herminé and Mathis Petit' },
+    cle: { v: { fr: '60', en: '60' }, l: { fr: 'suites de mouvements comparées à chaque étape pour choisir la moins coûteuse', en: 'move sequences compared at each step to pick the cheapest' } },
     figure: 'path',
     figCaption: { fr: 'Grille de coûts et chemin retenu', en: 'Cost grid and chosen path' },
     caseStudy: 'roverrun',
@@ -131,6 +159,7 @@ export const projects: Project[] = [
     },
     category: { fr: 'Structures de données · C', en: 'Data structures · C' },
     stack: { fr: ['C', 'malloc / realloc', 'Pointeurs'], en: ['C', 'malloc / realloc', 'Pointers'] },
+    cle: { v: { fr: '334', en: '334' }, l: { fr: 'lignes de C pour créer, remplir, afficher et interroger des colonnes de données', en: 'lines of C to create, fill, display and query columns of data' } },
     figure: 'memory',
     figCaption: { fr: 'Colonnes et tampons de valeurs en mémoire', en: 'Columns and value buffers in memory' },
     caseStudy: 'cdataframe',

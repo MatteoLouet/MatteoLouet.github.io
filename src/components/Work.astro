@@ -21,7 +21,8 @@ const layout: Record<string, string> = {
 const list = projects.map((p) => ({
   ...p,
   title: pick(p.title, lang),
-  dek: pick(p.dek, lang),
+  dek: pick(p.resume ?? p.dek, lang),
+  cle: { v: pick(p.cle.v, lang), l: pick(p.cle.l, lang) },
   category: pick(p.category, lang),
   stack: pick(p.stack, lang),
   todo: p.todo ? pick(p.todo, lang) : undefined,
@@ -67,6 +68,7 @@ const list = projects.map((p) => ({
               <h3 class="h3 e__title" id={`p-${p.slug}`}>
                 <span class="e__n tnum">{p.n}</span>{href ? <a href={href}>{p.title}</a> : p.title}
               </h3>
+              <p class="e__cle"><strong>{p.cle.v}</strong> <span>{p.cle.l}</span></p>
               <p class="e__dek">{p.dek}</p>
               <p class="e__cat small muted">{p.category}</p>
               <ul class="e__stack meta" aria-label={t('Technologies et méthodes', 'Technologies and methods')}>
@@ -87,7 +89,7 @@ const list = projects.map((p) => ({
       })}
     </div>
 
-    <div class="work__index" data-panel="index" hidden>
+    <div class="work__index" data-panel="index">
       <table class="idx">
         <caption class="sr-only">{t('Index des projets', 'Project index')}</caption>
         <thead>
@@ -99,7 +101,7 @@ const list = projects.map((p) => ({
           {list.map((p) => (
             <tr>
               <td class="tnum">{p.n}</td>
-              <th scope="row">{p.url ? <a href={p.url}>{p.title}</a> : p.title}</th>
+              <th scope="row">{p.url ? <a href={p.url}>{p.title}</a> : p.title}<span class="idx__cle"><strong>{p.cle.v}</strong> {p.cle.l}</span></th>
               <td class="idx__cat">{p.category}</td>
               <td class="idx__stack meta">{p.stack.join(' · ')}</td>
               <td class="idx__st meta">{p.url ? <a class="accent" href={p.url}>{t('Lire →', 'Read →')}</a> : <span class="meta--ink2">{t('À venir', 'Coming')}</span>}</td>
@@ -130,14 +132,21 @@ const list = projects.map((p) => ({
   const root = document.getElementById('travaux');
   if (root) {
     const btns = root.querySelectorAll<HTMLButtonElement>('[data-view]');
-    const panels = root.querySelectorAll<HTMLElement>('[data-panel]');
     const set = (v: string) => {
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-      panels.forEach((p) => (p.hidden = p.dataset.panel !== v));
-      try { localStorage.setItem('work-view', v); } catch {}
+      root.dataset.vue = v;
     };
-    btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.view!)));
-    try { const saved = localStorage.getItem('work-view'); if (saved === 'index') set('index'); } catch {}
+    // Sans choix du visiteur : index sur téléphone, éditorial au-delà (même seuil dans le style)
+    const tel = matchMedia('(max-width: 640px)');
+    let choix: string | null = null;
+    try { choix = localStorage.getItem('work-view'); } catch {}
+    const defaut = () => { if (choix !== 'index' && choix !== 'edito') set(tel.matches ? 'index' : 'edito'); };
+    if (choix === 'index' || choix === 'edito') set(choix); else defaut();
+    tel.addEventListener('change', defaut);
+    btns.forEach((b) => b.addEventListener('click', () => {
+      choix = b.dataset.view!; set(choix);
+      try { localStorage.setItem('work-view', choix); } catch {}
+    }));
   }
 </script>
 
@@ -166,6 +175,16 @@ const list = projects.map((p) => ({
     column-gap: var(--gutter);
     row-gap: var(--s-8);
   }
+  /* Vue affichée : le choix du visiteur (data-vue), sinon l'index sur téléphone */
+  .work[data-vue='edito'] .work__index, .work[data-vue='index'] .work__edito, .work:not([data-vue]) .work__index { display: none; }
+  @media (max-width: 640px) {
+    .work:not([data-vue]) .work__index { display: block; }
+    .work:not([data-vue]) .work__edito { display: none; }
+  }
+  .e__cle { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 40ch; font-size: 15px; line-height: 1.4; }
+  .e__cle strong { font-family: var(--f-display); font-size: clamp(34px, 3.2vw, 46px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; color: var(--accent-ink); }
+  .idx__cle { display: block; margin-top: 6px; font-family: var(--f-text); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
+  .idx__cle strong { color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
   .e { display: grid; gap: var(--s-3); align-content: start; }
   .e__figlink { display: block; }
   .e__fig :global(.pf) { transition: background var(--dur) var(--ease); }
