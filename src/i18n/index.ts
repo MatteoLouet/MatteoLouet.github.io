@@ -20,7 +20,6 @@ export const routes = {
   cmapss: { fr: '/travaux/cmapss/', en: '/en/work/cmapss/' },
   elec: { fr: '/travaux/consommation/', en: '/en/work/electricity/' },
   roverrun: { fr: '/travaux/roverrun/', en: '/en/work/roverrun/' },
-  planner: { fr: '/travaux/study-planner/', en: '/en/work/study-planner/' },
   cdataframe: { fr: '/travaux/cdataframe/', en: '/en/work/cdataframe/' },
   pathfinding: { fr: '/travaux/plus-court-chemin/', en: '/en/work/shortest-path/' },
   brain: { fr: '/travaux/tumeurs-cerebrales/', en: '/en/work/brain-tumours/' },

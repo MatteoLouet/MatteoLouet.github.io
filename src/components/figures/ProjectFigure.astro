@@ -157,26 +157,6 @@ if (kind === 'path') {
   path = { W, H, s, cells, d: line(route), a: route[0], z: route[route.length - 1], ok: route.length > 1 };
 }
 
-/* ---------------- 7. Planner : l'algorithme addWeekToCalendar sur une semaine d'exemple ---------------- */
-let plan: any = null;
-if (kind === 'planner') {
-  const W = 720, H = 430, top = 34, left = 44, colW = (W - left) / 5, hourH = (H - top - 6) / 10;
-  const hours = [2, 1.5, 1, 2, 1, 1.5, 2, 1, 1.5, 1];
-  const perDay = Math.ceil(hours.length / 5);
-  const blocks: any[] = [];
-  for (let d = 0; d < 5; d++) {
-    let cur = 9 * 60;
-    hours.slice(d * perDay, d * perDay + perDay).forEach((h, k) => {
-      const m = Math.round(h * 60);
-      if (cur + m > 19 * 60) return;
-      blocks.push({ x: left + d * colW + 4, y: top + ((cur - 540) / 60) * hourH, w: colW - 8, h: (m / 60) * hourH, c: d });
-      cur += m + 30;
-    });
-  }
-  const days = lang === 'fr' ? ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-  plan = { W, H, top, left, colW, hourH, blocks, days };
-}
-
 /* ---------------- 8. Mémoire : un CDATAFRAME, ses colonnes et leurs tampons ---------------- */
 let mem: any = null;
 if (kind === 'memory') {
@@ -289,19 +269,6 @@ const seq = kind === 'sequence' ? {
       {path.ok && <path class="route" d={path.d} />}
       <rect class="endpoint" x={path.a[0] - 7} y={path.a[1] - 7} width="14" height="14" />
       <circle class="endpoint endpoint--z" cx={path.z[0]} cy={path.z[1]} r="8" />
-    </svg>
-  )}
-
-  {plan && (
-    <svg viewBox={`0 0 ${plan.W} ${plan.H}`}>
-      {plan.days.map((d: string, i: number) => <text class="ax-label" x={plan.left + i * plan.colW + plan.colW / 2} y="18" text-anchor="middle">{d}</text>)}
-      {[9, 11, 13, 15, 17, 19].map((h) => (
-        <g>
-          <line class="g12" x1={plan.left} x2={plan.W} y1={plan.top + (h - 9) * plan.hourH} y2={plan.top + (h - 9) * plan.hourH} />
-          <text class="ax-label" x={plan.left - 8} y={plan.top + (h - 9) * plan.hourH + 4} text-anchor="end">{h}h</text>
-        </g>
-      ))}
-      {plan.blocks.map((b: any) => <rect class:list={['pblock', `pblock--${b.c}`]} x={b.x} y={b.y} width={b.w} height={b.h} />)}
     </svg>
   )}
 
@@ -441,11 +408,6 @@ const seq = kind === 'sequence' ? {
   .endpoint--z { stroke: var(--accent); }
 
   .actor { fill: var(--ink); }
-  .pblock { fill: var(--ink); fill-opacity: 0.85; }
-  .pblock--1 { fill: var(--blue); }
-  .pblock--2 { fill: var(--green); }
-  .pblock--3 { fill: var(--accent); }
-  .pblock--4 { fill: var(--yellow); fill-opacity: 1; }
   .mcell { fill: var(--paper); stroke: var(--ink-3); }
   .mcell--on { fill: var(--ink); stroke: var(--ink); }
   .link-line--hi { stroke: var(--accent); stroke-dasharray: 3 3; }
