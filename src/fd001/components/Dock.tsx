@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { confusion, data } from "@/data";
-import { KEPT, SECTIONS, useStore, type DockMode } from "@/state";
+import { KEPT, useStore, type DockMode } from "@/state";
 import { useSensorName, useTr } from "@/i18n";
 
 const CHOSEN = data.threshold.chosen;
 
 function Label({ children }: { children: string }) {
-  return <span className="mono block text-[9.5px] tracking-[0.08em] text-white/45 uppercase">{children}</span>;
+  return <span className="mono block text-[9.5px] tracking-[0.08em] text-white/65 uppercase">{children}</span>;
 }
 
 function ThresholdControl() {
@@ -35,7 +35,7 @@ function ThresholdControl() {
           aria-label={tr("Alarm threshold on the model's score", "Seuil d’alarme sur le score du modèle")}
           className="dial dial-dark relative block"
         />
-        <div className="mono mt-0.5 flex justify-between text-[9px] text-white/40">
+        <div className="mono mt-0.5 flex justify-between text-[9px] text-white/65">
           <span>{tr("more alarms", "plus d’alarmes")}</span>
           <span>{tr("fewer", "moins")}</span>
         </div>
@@ -126,8 +126,8 @@ function useSettledMode(mode: DockMode) {
 }
 
 export function Dock() {
-  const { active } = useStore();
-  const mode = useSettledMode(SECTIONS.find((s) => s.id === active)?.dock ?? "none");
+  const { active, sections } = useStore();
+  const mode = useSettledMode(sections.find((s) => s.id === active)?.dock ?? "none");
 
   return (
     <div className="fd001-fixed pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-3 sm:bottom-7">

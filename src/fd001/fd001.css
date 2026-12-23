@@ -13,7 +13,7 @@
   --sheet: #ffffff;
   --ink: #171717;
   --ink-2: #404040;
-  --muted: #737373;
+  --muted: #6b6b6b;
   --faint: #a3a3a3;
   --hair: #e5e5e5;
   --track: #ededed;
@@ -81,6 +81,11 @@
   font-size: 1.1em;
   letter-spacing: -0.01em;
   font-variation-settings: "opsz" 36;
+}
+
+/* Petits textes : même gris que --muted (5:1). --faint ne sert plus qu’aux traits. */
+.fd001 .text-faint {
+  color: var(--muted);
 }
 
 .fd001 .num {
