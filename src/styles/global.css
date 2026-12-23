@@ -30,6 +30,8 @@ a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 
 /* Transitions de page natives (cross-document) */
 @view-transition { navigation: auto; }
+::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation-duration: var(--dur-in); animation-timing-function: var(--ease-in); }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 [hidden] { display: none !important; }
 
@@ -220,10 +222,15 @@ p.todo, li.todo { white-space: normal; display: inline-block; padding: 2px 6px; 
 
 /* Révélation au défilement (désactivée si mouvement réduit) */
 /* Masqué seulement une fois le script d'apparition chargé : si un script échoue, le contenu reste visible */
-.reveal-on .reveal { opacity: 0; transform: translateY(12px); transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
-.reveal-on .reveal.is-in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
-.no-js .reveal { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* .enter : haut de page, joué dès le chargement. .reveal : joué quand le bloc arrive à l'écran.
+     Le script de Base.astro pose .is-out quand un bloc quitte l'écran : l'entrée se rejoue à son retour. */
+  .enter, .reveal-on .reveal { animation: enter var(--dur-in) var(--ease-in) var(--delay, 0ms) backwards; }
+  .reveal-on .is-out { opacity: 0; animation: none; }
+}
+@media print { .reveal-on .is-out { opacity: 1; } }
+/* --from : le bloc arrive du bas en descendant, du haut en remontant */
+@keyframes enter { from { opacity: 0; transform: translateY(var(--from, 20px)); } }
 
 .sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;

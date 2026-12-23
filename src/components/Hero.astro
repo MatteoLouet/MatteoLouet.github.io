@@ -8,14 +8,14 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 ---
 <section class="hero" id="sommaire" data-section={t('Sommaire', 'Contents')} aria-labelledby="hero-title">
   <div class="wrap">
-    <p class="meta meta--ink2 hero__kicker">{pick(site.hero.kicker, lang)}</p>
+    <p class="meta meta--ink2 hero__kicker enter">{pick(site.hero.kicker, lang)}</p>
     <h1 class="display hero__title" id="hero-title">
       {pick(site.hero.headline, lang).map((line, i) => (
-        <span class:list={['hero__line', { 'hero__line--indent': i === 1 }]}>{line}</span>
+        <span class:list={['hero__line enter', { 'hero__line--indent': i === 1 }]} style={`--delay:${60 + i * 80}ms`}>{line}</span>
       ))}
     </h1>
 
-    <div class="g12 hero__body">
+    <div class="g12 hero__body enter" style="--delay:220ms">
       <dl class="hero__facts">
         <div><dt class="meta meta--ink2">{t('Poste', 'Role')}</dt><dd>{t('Data Analyst en alternance, Ministère des Armées', 'Apprentice Data Analyst, French Ministry of the Armed Forces')}</dd></div>
         <div><dt class="meta meta--ink2">{t('Formation', 'Education')}</dt><dd>{t('Cycle ingénieur Big Data & ML, Efrei Paris', 'Big Data & ML engineering degree, Efrei Paris')}</dd></div>
@@ -39,7 +39,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
       </div>
     </div>
 
-    <div class="hero__fig">
+    <div class="hero__fig enter" style="--delay:300ms">
       <Chronogram lang={lang} />
     </div>
   </div>

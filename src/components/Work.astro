@@ -32,7 +32,7 @@ const list = projects.map((p) => ({
 ---
 <section class="section work" id="travaux" data-section={t('Projets', 'Projects')} aria-labelledby="work-title">
   <div class="wrap">
-    <header class="sec-head g12">
+    <header class="sec-head g12 reveal">
       <h2 class="h2 sec-title" id="work-title">{t('Projets', 'Projects')}</h2>
       <div class="sec-tools">
         <span class="meta meta--ink2" id="view-label">{t('Affichage', 'View')}</span>
@@ -109,7 +109,7 @@ const list = projects.map((p) => ({
       </table>
     </div>
 
-    <div class="arch-list">
+    <div class="arch-list reveal">
       <h3 class="arch-list__h">{t('Autres dépôts', 'Other repositories')}</h3>
       <ul>
         {archive.map((a) => (
@@ -134,7 +134,6 @@ const list = projects.map((p) => ({
     const set = (v: string) => {
       btns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
       panels.forEach((p) => (p.hidden = p.dataset.panel !== v));
-      if (v === 'edito') root.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-in'));
       try { localStorage.setItem('work-view', v); } catch {}
     };
     btns.forEach((b) => b.addEventListener('click', () => set(b.dataset.view!)));

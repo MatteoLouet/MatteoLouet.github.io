@@ -29,9 +29,9 @@ const study = t('Étude de cas', 'Case study');
         <a href={href('home', lang, 'travaux')}>← {t('Projets', 'Projects')}</a><span aria-hidden="true">/</span><span>{study} {p.n}</span>
       </nav>
       <div class="g12 cs__top">
-        <h1 class="cs__title">{title}</h1>
-        <p class="lead cs__dek">{pick(p.dek, lang)}</p>
-        <dl class="cs__facts">
+        <h1 class="cs__title enter">{title}</h1>
+        <p class="lead cs__dek enter" style="--delay:80ms">{pick(p.dek, lang)}</p>
+        <dl class="cs__facts enter" style="--delay:160ms">
           {[{ k: t('Domaine', 'Field'), v: kicker }, ...facts].map((f: { k: string; v: string; todo?: boolean }) => (
             <div><dt class="meta meta--ink2">{f.k}</dt><dd>{f.todo ? <span class="todo">{f.v}</span> : f.v}</dd></div>
           ))}
@@ -40,7 +40,7 @@ const study = t('Étude de cas', 'Case study');
     </header>
 
     {Astro.slots.has('bleed') && <div class="cs__bleed"><slot name="bleed" /></div>}
-    {Astro.slots.has('figure') && <div class="wrap cs__figure"><slot name="figure" /></div>}
+    {Astro.slots.has('figure') && <div class="wrap cs__figure enter" style="--delay:240ms"><slot name="figure" /></div>}
 
     <div class="wrap cs__body">
       <slot />
