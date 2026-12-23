@@ -77,20 +77,26 @@ const altEn = new URL(switchPath(Astro.url.pathname, 'en'), Astro.site);
       <slot />
     </main>
     <script>
-      // Révélations discrètes au défilement + running head
+      // Apparition des blocs à chaque arrivée à l'écran, en descendant comme en remontant
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const els = document.querySelectorAll<HTMLElement>('.reveal');
-      if (!reduce && 'IntersectionObserver' in window) document.documentElement.classList.add('reveal-on');
-      if (reduce || !('IntersectionObserver' in window)) {
-        els.forEach((el) => el.classList.add('is-in'));
-      } else {
-        const io = new IntersectionObserver(
-          (entries) => entries.forEach((e) => {
-            if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
-          }),
-          { rootMargin: '0px 0px -8% 0px' }
+      if (!reduce && 'IntersectionObserver' in window) {
+        // Études de cas : chaque bloc (texte, figure) apparaît à son tour
+        document.querySelectorAll('.csec__label, .csec__body > :not(script, style)').forEach((el) => el.classList.add('reveal'));
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-out'));
+        document.documentElement.classList.add('reveal-on');
+        // Entrée : un peu à l'intérieur de l'écran. Sortie : seulement quand le bloc n'est plus visible du tout.
+        const enter = new IntersectionObserver(
+          (entries) => entries.forEach((e) => { if (e.isIntersecting) e.target.classList.remove('is-out'); }),
+          { rootMargin: '-40px 0px -8% 0px' }
         );
-        els.forEach((el) => io.observe(el));
+        const leave = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          el.style.setProperty('--from', e.boundingClientRect.top < 0 ? '-20px' : '20px');
+          if (el.classList.contains('enter')) el.style.setProperty('--delay', '0ms');
+          el.classList.add('is-out');
+        }));
+        document.querySelectorAll('.reveal, .enter').forEach((el) => { enter.observe(el); leave.observe(el); });
       }
 
       const head = document.querySelector<HTMLElement>('[data-running-head]');

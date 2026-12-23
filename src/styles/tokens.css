@@ -53,7 +53,9 @@
 
   /* Mouvement */
   --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
-  --dur: 240ms;
+  --dur: 240ms;            /* survols, boutons : réponse immédiate */
+  --dur-in: 700ms;         /* apparitions : chargement de page, défilement */
+  --ease-in: cubic-bezier(0.22, 1, 0.36, 1); /* départ vif, arrivée douce */
 }
 
 @media (max-width: 1024px) {
@@ -79,7 +81,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur: 0ms; }
+  :root { --dur: 0ms; --dur-in: 0ms; }
 }
 
 /* ------------------------------------------------------------------
