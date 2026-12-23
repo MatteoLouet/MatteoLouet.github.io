@@ -1,0 +1,403 @@
+---
+/**
+ * Étude de cas — Segmentation de tumeurs cérébrales (FR / EN). Projet Brain_tumor_detection.
+ * Chiffres : scripts/brain/export.py. Les scores mis en avant portent sur les 40 patients de test
+ * sans double en entraînement ni en validation (scripts/brain/doublons.py).
+ * Plan : les étapes d'un projet de machine learning (objectifs, données, approche, évaluation, utilisation) ; la correction des doublons est racontée à l'étape 2.
+ */
+import CaseStudy from '../layouts/CaseStudy.astro';
+import CaseSection from '../components/CaseSection.astro';
+import BrainViewer from '../components/BrainViewer.astro';
+import Brain3D from '../components/Brain3D.astro';
+import d from '../data/brain.json';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const nb = (s: string) => s.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const t = (fr: string, en: string) => (lang === 'fr' ? nb(fr) : en);
+const n = (v: number, dd = 0) => v.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: dd, maximumFractionDigits: dd });
+const pc = (v: number, dd = 0) => n(v * 100, dd) + (lang === 'fr' ? '\u00a0%' : '%');
+const N = d.net, A = d.complet, D = d.doublons, ab = d.ablation as Record<string, Record<string, number>>;
+const REG = [
+  { k: 'WT' as const, l: t('Lésion entière', 'Whole lesion') },
+  { k: 'TC' as const, l: t('Cœur tumoral', 'Tumour core') },
+  { k: 'ET' as const, l: t('Partie rehaussée', 'Enhancing part') },
+];
+const touches = D.train + D.val;
+const ic = (x: { moy: number; bas: number; haut: number }) => `${n(x.moy, 2)} [${n(x.bas, 2)} – ${n(x.haut, 2)}]`;
+const facts = [
+  { k: t('Données', 'Data'), v: t('484 IRM annotées, 4 séquences chacune (Medical Segmentation Decathlon, tâche 01)', '484 annotated MRI scans, 4 sequences each (Medical Segmentation Decathlon, task 01)') },
+  { k: t('Problème', 'Problem'), v: t('Apprentissage supervisé : classer des coupes, puis des pixels', 'Supervised learning: classify slices, then pixels') },
+  { k: t('Modèles', 'Models'), v: t('7 modèles classiques, ResNet-18, U-Net 2D', '7 classical models, ResNet-18, 2D U-Net') },
+  { k: 'Stack', v: 'Python · PyTorch · scikit-learn · Streamlit · Docker' },
+  { k: t('Cadre', 'Setting'), v: t('Projet personnel, mené seul, décembre 2026', 'Personal project, carried out alone, December 2026') },
+];
+
+/* ---- Fig. 1 : un point par patient et par région ---- */
+const FW = 1100, L = 170, R = 40, ROW = 92, TOP = 26, FH = TOP + 3 * ROW + 28;
+const fx = (v: number) => L + v * (FW - L - R);
+const points = REG.map((r, k) => {
+  const poses: { x: number; y: number }[] = [], cy = TOP + ROW * k + ROW / 2;
+  [...d.patients].map((p) => p[k]).sort((a, b) => a - b).forEach((v) => {   // empile les points qui se toucheraient
+    const x = fx(v); let j = 0, y = cy;
+    while (poses.some((q) => Math.hypot(q.x - x, q.y - y) < 10.5)) { j++; y = cy + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 5.5; }
+    poses.push({ x, y });
+  });
+  return { ...r, cy, poses, moy: N.dice[r.k].moy, med: N.dice[r.k].med };
+});
+const sousMoitie = (k: number) => d.patients.filter((p) => p[k] < 0.5).length;
+
+const SEQ = [
+  { k: 'aucune', l: t('Les quatre séquences', 'All four sequences') },
+  { k: 'FLAIR', l: t('Sans FLAIR', 'Without FLAIR') }, { k: 'T1', l: t('Sans T1', 'Without T1') },
+  { k: 'T1c', l: t('Sans T1 avec contraste', 'Without contrast T1') }, { k: 'T2', l: t('Sans T2', 'Without T2') },
+];
+const MLN: Record<string, string> = { 'SVM (noyau RBF)': 'SVM (RBF kernel)', 'Régression logistique': 'Logistic regression', 'Arbre de décision': 'Decision tree' };
+const nom = (x: string) => (lang === 'fr' ? x : MLN[x] ?? x);
+const iDef = d.courbe.findIndex((c) => Math.abs(c[0] - d.seuil) < 1e-5);
+const cl = d.classique, mod = (x: string) => cl.modeles.find((m) => m.nom === x)!;
+const rn = mod('ResNet-18'), rf = mod('Random Forest'), svm = mod('SVM (noyau RBF)');
+const coupes = cl.part.train.coupes + cl.part.val.coupes + cl.part.test.coupes;
+
+/* ---- Étape 2 : FLAIR_p99, coupes saines et coupes avec lésion (entraînement) ---- */
+const HW = 1100, HH = 300, hb = cl.bornes, hTot = (a: number[]) => a.reduce((x, y) => x + y, 0);
+const hs = cl.hist.saines.map((v) => v / hTot(cl.hist.saines)), hl = cl.hist.lesion.map((v) => v / hTot(cl.hist.lesion));
+const hx = (v: number) => 10 + ((v - hb[0]) / (hb[hb.length - 1] - hb[0])) * (HW - 20), hy = (v: number) => 262 - (v / Math.max(...hs, ...hl)) * 226;
+const marches = (a: number[]) => `M${hx(hb[0])},262` + a.map((v, i) => `L${hx(hb[i]).toFixed(1)},${hy(v).toFixed(1)}L${hx(hb[i + 1]).toFixed(1)},${hy(v).toFixed(1)}`).join('') + `L${hx(hb[hb.length - 1])},262`;
+
+/* ---- Étape 3 : pertes du ResNet-18 par époque ---- */
+const PW = 700, PH = 270, ep = d.pertes, px = (i: number) => 48 + (i / (ep.length - 1)) * (PW - 190), py = (v: number) => 226 - (v / 0.25) * 200;
+const ligne = (k: number) => ep.map((e, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)},${py(e[k]).toFixed(1)}`).join('');
+const garde = ep.reduce((m, e, i) => (e[2] > ep[m][2] ? i : m), 0);
+
+/* ---- Étape 4 : courbes ROC ---- */
+const AX = { x0: 46, y0: 376, cote: 350 };
+const roc = (a: number[]) => a.map((v, i) => `${i ? 'L' : 'M'}${(AX.x0 + (i / (a.length - 1)) * AX.cote).toFixed(1)},${(AX.y0 - v * AX.cote).toFixed(1)}`).join('');
+const ROCS = [{ m: mod('Naive Bayes'), c: 'nb' }, { m: rf, c: 'rf' }, { m: rn, c: 'rn' }];
+/* ---- Nuages de points : Dice et taille de la partie rehaussée ; Dice et incertitude ---- */
+const NW = 560, NH = 380, NB = { l: 48, r: 14, t: 16, b: 52 };
+const ny = (v: number) => NB.t + (1 - v) * (NH - NB.t - NB.b), nx = (u: number) => NB.l + u * (NW - NB.l - NB.r);
+const lg = (v: number) => nx((Math.log10(v) + 1) / 3);                 // 0,1 à 100 cm³
+const iu = (v: number) => nx(v / 0.25);
+const avecET = d.nuage.filter((p) => p[0] > 0), sansET = d.nuage.length - avecET.length;
+const MES: Record<string, string> = {
+  surface: t('Surface du cerveau dans la coupe', 'Brain area in the slice'), FLAIR_p99: t('Pixels FLAIR les plus brillants', 'Brightest FLAIR pixels'),
+  FLAIR_asym_p95: t('Asymétrie gauche-droite, zone la plus marquée', 'Left-right asymmetry, most marked area'), FLAIR_part_brillante: t('Part de pixels FLAIR très brillants', 'Share of very bright FLAIR pixels'),
+  FLAIR_asym_moyenne: t('Asymétrie gauche-droite moyenne', 'Mean left-right asymmetry'), FLAIR_ecart_type: t('Dispersion des intensités FLAIR', 'Spread of FLAIR intensities'),
+};
+const CLS = [t('Tissu sain', 'Healthy tissue'), t('Œdème', 'Oedema'), t('Tumeur non rehaussée', 'Non-enhancing tumour'), t('Tumeur rehaussée', 'Enhancing tumour')];
+const SQ = [
+  { f: 'seq-flair', l: 'FLAIR', c: t('l’œdème ressort en clair', 'oedema shows up bright') }, { f: 'seq-t1', l: 'T1', c: t('l’anatomie', 'anatomy') },
+  { f: 'seq-t1c', l: t('T1 avec contraste', 'T1 with contrast'), c: t('la tumeur active ressort', 'active tumour stands out') }, { f: 'seq-t2', l: 'T2', c: t('les liquides et l’œdème', 'fluids and oedema') },
+  { f: 'seq-annotation', l: 'Annotation', c: t('ce que le modèle doit retrouver', 'what the model must recover') },
+];
+const INC = [
+  { f: 'seq-annotation', l: t('Annotation des experts', 'Expert annotation') }, { f: 'inc-prediction', l: t('Prédiction du modèle', 'Model prediction') },
+  { f: 'inc-carte', l: t('Incertitude, du rouge sombre (faible) au blanc (forte)', 'Uncertainty, dark red (low) to white (high)') },
+];
+const ETAPES = [
+  ['objectifs', t('Objectifs et problème', 'Goals and problem')], ['donnees', t('Données', 'Data')], ['approche', t('Approche', 'Approach')],
+  ['evaluation', t('Évaluation', 'Evaluation')], ['utilisation', t('Utilisation', 'Use')],
+];
+---
+<CaseStudy slug="brain" lang={lang} kicker={t('Deep learning · Imagerie médicale', 'Deep learning · Medical imaging')} facts={facts}>
+  <div slot="bleed">
+    <BrainViewer lang={lang} />
+    <p class="wrap br-src small muted">{t(`Trois patients de test, une coupe sur deux. Le Dice mesure le recouvrement entre la prédiction et l’annotation, de 0 à 1. Images dérivées du Medical Segmentation Decathlon, licence CC BY-SA 4.0. Aucune valeur diagnostique.`, `Three test patients, every other slice. The Dice score measures the overlap between prediction and annotation, from 0 to 1. Images derived from the Medical Segmentation Decathlon, CC BY-SA 4.0 licence. Not for diagnostic use.`)}</p>
+  </div>
+
+  <nav class="br-plan" aria-label={t('Étapes du projet', 'Project steps')}>
+    <ol>{ETAPES.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}</ol>
+  </nav>
+
+  <CaseSection n="01" title={`1. ${ETAPES[0][1]}`} id="objectifs">
+    <h3>{t(`Localiser la tumeur et distinguer ses différentes parties.`, `Locating the tumour and telling its different parts apart.`)}</h3>
+    <p>{t(`Une IRM cérébrale est un volume d’environ 150 coupes, et chaque coupe existe en quatre séquences, c’est-à-dire quatre réglages de l’appareil. L’objectif est de délimiter trois régions emboîtées : la lésion entière, le cœur tumoral (la lésion sans l’œdème) et la partie rehaussée, qui fixe le produit de contraste.`, `A brain MRI is a volume of about 150 slices, and each slice comes in four sequences, that is, four scanner settings. The goal is to outline three nested regions: the whole lesion, the tumour core (the lesion without the oedema) and the enhancing part, which takes up the contrast agent.`)}</p>
+    <figure class="br-fig">
+      <figcaption>{t('La même coupe, vue par les quatre séquences', 'The same slice, seen by the four sequences')}</figcaption>
+      <ul class="br-imgs br-imgs--5">{SQ.map((q) => <li><img src={`/images/brain/${q.f}.webp`} width="176" height="192" loading="lazy" decoding="async" alt="" /><strong>{q.l}</strong><span>{q.c}</span></li>)}</ul>
+    </figure>
+    <p>{t(`Des experts ont annoté chaque IRM : il s’agit donc d’apprentissage supervisé. J’ai divisé le travail en deux problèmes de classification.`, `Experts annotated every scan, so this is a supervised learning problem. I divided the work into two classification tasks.`)}</p>
+    <ul class="bul">
+      <li><strong>{t('Par coupe, 2 classes', 'Per slice, 2 classes')}</strong>{t(` : la coupe contient-elle une partie de la lésion ?`, `: does the slice contain part of the lesion?`)}</li>
+      <li><strong>{t('Par pixel, 4 classes', 'Per pixel, 4 classes')}</strong>{t(` : tissu sain, œdème, tumeur non rehaussée ou tumeur rehaussée ?`, `: healthy tissue, oedema, non-enhancing tumour or enhancing tumour?`)}</li>
+    </ul>
+    <p>{t(`Dans ce contexte, manquer une coupe avec lésion est plus grave que d’analyser inutilement une coupe saine. J’ai donc privilégié le rappel par rapport à la précision.`, `In this context, missing a slice with lesion is more serious than analysing a healthy one unnecessarily. I therefore gave recall priority over precision.`)}</p>
+  </CaseSection>
+
+  <CaseSection n="02" title={`2. ${ETAPES[1][1]}`} id="donnees">
+    <h3>{t(`484 IRM, soit ${n(coupes)} coupes exploitables.`, `484 scans, or ${n(coupes)} usable slices.`)}</h3>
+    <ul class="bul">
+      <li><strong>{t('Nettoyage', 'Cleaning')}</strong>{t(` : j’ai recadré les images de 240 × 240 à 176 × 192 pixels pour retirer les bords noirs, et écarté les coupes sans cerveau.`, `: I cropped the images from 240 × 240 to 176 × 192 pixels to remove the black borders, and discarded the slices without brain.`)}</li>
+      <li><strong>{t('Normalisation', 'Normalisation')}</strong>{t(` : l’échelle des intensités varie d’une IRM à l’autre. Chaque séquence est donc centrée et réduite (z-score) sur les pixels du cerveau, patient par patient.`, `: the intensity scale varies from one scan to another. Each sequence is therefore standardised (z-score) over the brain pixels, patient by patient.`)}</li>
+      <li><strong>{t('Équilibre des classes', 'Class balance')}</strong>{t(` : ${pc(cl.part.train.lesion)} des coupes d’entraînement contiennent de la lésion, les deux classes sont donc équilibrées. À l’échelle des pixels, elles ne le sont pas du tout.`, `: ${pc(cl.part.train.lesion)} of the training slices contain lesion, so the two classes are balanced. At pixel level, they are not balanced at all.`)}</li>
+      <li><strong>{t('Caractéristiques', 'Features')}</strong>{t(` : pour les modèles classiques, j’ai résumé chaque coupe par 33 mesures, comme la surface du cerveau, les intensités ou l’asymétrie entre la gauche et la droite.`, `: for the classical models, I summarised each slice with 33 measurements, such as brain area, intensities and left-right asymmetry.`)}</li>
+    </ul>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t(`${pc(d.classes[0])} des pixels du cerveau sont sains`, `${pc(d.classes[0])} of brain pixels are healthy`)}</figcaption>
+      <div class="br-part" aria-hidden="true">{d.classes.map((v, k) => <i class={`br-c${k}`} style={`flex:${v}`} />)}</div>
+      <ul class="br-partleg">{d.classes.map((v, k) => <li><i class={`br-c${k}`} />{CLS[k]} <strong>{pc(v, 1)}</strong></li>)}</ul>
+      <p class="small muted">{t(`Pixels du cerveau des patients d’entraînement. Un modèle qui répondrait toujours « sain » aurait raison dans 93 % des cas sans détecter aucune tumeur. L’exactitude (accuracy) serait donc trompeuse, et j’évalue le U-Net avec le Dice.`, `Brain pixels of the training patients. A model that always answered “healthy” would be right 93% of the time without detecting any tumour. Accuracy would therefore be misleading, so I evaluate the U-Net with the Dice score.`)}</p>
+    </figure>
+    <figure class="br-fig">
+      <figcaption>{t(`L’intensité FLAIR sépare déjà en partie les deux classes`, `FLAIR intensity already separates the two classes in part`)}</figcaption>
+      <div class="br-scroll" tabindex="0" role="group" aria-label={t('Graphique, défilement horizontal possible', 'Chart, may scroll horizontally')}>
+      <svg viewBox={`0 0 ${HW} ${HH}`} role="img" aria-label={t('Répartition des coupes selon l’intensité des pixels FLAIR les plus brillants : les coupes avec lésion sont décalées vers la droite, avec un fort recouvrement.', 'Distribution of slices by intensity of the brightest FLAIR pixels: slices with lesion are shifted to the right, with a large overlap.')}>
+        <path class="br-h br-h--s" d={marches(hs)} /><path class="br-h br-h--l" d={marches(hl)} />
+        <line class="br-base" x1="10" x2={HW - 10} y1="262" y2="262" />
+        {[0, 1, 2, 3, 4, 5].map((v) => <text class="br-ax" x={hx(v)} y="284" text-anchor="middle">{v}</text>)}
+        <text class="br-lab br-lab--med" x={hx(0.15)} y="110" text-anchor="end">{t('sans lésion', 'without lesion')}</text>
+        <text class="br-lab" x={hx(3.3)} y="110">{t('avec lésion', 'with lesion')}</text>
+      </svg>
+      </div>
+      <p class="small muted">{t(`Répartition des coupes d’entraînement dans chaque classe. En abscisse, le 99e centile de l’intensité FLAIR, en écarts-types par rapport à la moyenne du cerveau. Les valeurs extrêmes sont regroupées aux deux bords.`, `Distribution of the training slices within each class. Horizontal axis: 99th percentile of FLAIR intensity, in standard deviations from the brain mean. Extreme values are grouped at both ends.`)}</p>
+    </figure>
+    <p class="br-sous">{t(`Répartition des patients et correction des doublons`, `Splitting the patients and correcting the duplicates`)}</p>
+    <p>{t(`J’ai réparti les patients en trois groupes : ${d.split.train} pour l’entraînement, ${d.split.val} pour la validation et ${d.split.test} pour le test. La répartition se fait par patient et non par coupe, car deux coupes voisines d’un même cerveau se ressemblent beaucoup.`, `I split the patients into three groups: ${d.split.train} for training, ${d.split.val} for validation and ${d.split.test} for testing. The split is made by patient rather than by slice, because neighbouring slices of the same brain look very similar.`)}</p>
+    <p>{t(`Cette première répartition contenait une erreur. J’avais supposé que chaque fichier correspondait à un patient différent. Or, la comparaison des 484 IRM deux à deux a révélé ${D.paires} paires d’images identiques, enregistrées sous deux numéros. Parmi les ${d.split.test} patients de test, ${touches} avaient ainsi un double dans l’entraînement ou la validation. Leurs scores ne mesuraient donc pas la capacité du modèle à traiter un nouveau patient.`, `This first split contained an error. I had assumed that each file was a different patient. However, comparing the 484 scans pair by pair revealed ${D.paires} pairs of identical images, stored under two numbers. Among the ${d.split.test} test patients, ${touches} therefore had a duplicate in the training or validation set. Their scores did not measure how well the model handles a new patient.`)}</p>
+    <p>{t(`J’ai retiré ces ${touches} patients du test, ainsi que ${D.jumeaux} copies présentes à l’intérieur même du test. Il reste 40 patients différents, dont aucun ne figure dans l’entraînement ou la validation. Les scores sont plus bas, mais plus fiables.`, `I removed these ${touches} patients from the test set, along with ${D.jumeaux} copies found within the test set itself. This leaves 40 different patients, none of whom appears in the training or validation set. The scores are lower, but more reliable.`)}</p>
+    <table class="br-tab">
+      <caption class="small muted">{t(`Dice moyen par région, avec l’intervalle de confiance à 95 % entre crochets`, `Mean Dice per region, with the 95% confidence interval in brackets`)}</caption>
+      <thead><tr><th scope="col">{t('Région', 'Region')}</th><th scope="col">{t('Avant : 72 patients', 'Before: 72 patients')}</th><th scope="col">{t('Après : 40 patients', 'After: 40 patients')}</th></tr></thead>
+      <tbody>{REG.map((r) => <tr><th scope="row">{r.l}</th><td>{ic(A.dice[r.k])}</td><td><strong>{ic(N.dice[r.k])}</strong></td></tr>)}</tbody>
+    </table>
+    <p>{t(`Sauf mention contraire, la suite de la page porte sur ces 40 patients.`, `Unless stated otherwise, the rest of the page is based on these 40 patients.`)}</p>
+  </CaseSection>
+
+  <CaseSection n="03" title={`3. ${ETAPES[2][1]}`} id="approche">
+    <h3>{t(`Un premier modèle sélectionne les coupes, un second délimite la tumeur.`, `A first model selects the slices, a second one outlines the tumour.`)}</h3>
+    <p>{t(`Pour la sélection des coupes, j’ai comparé deux approches. Sept modèles classiques utilisent les 33 mesures : Naive Bayes, régression logistique, arbre de décision, KNN, SVM, Random Forest et AdaBoost. Un réseau de neurones convolutif, le ResNet-18, travaille directement sur les pixels et apprend lui-même ses caractéristiques.`, `To select the slices, I compared two approaches. Seven classical models use the 33 measurements: Naive Bayes, logistic regression, decision tree, KNN, SVM, Random Forest and AdaBoost. A convolutional neural network, ResNet-18, works directly on the pixels and learns its own features.`)}</p>
+    <p>{t(`Pour la segmentation, un U-Net de 7,8 millions de paramètres attribue une classe à chaque pixel des coupes sélectionnées. Je l’ai entraîné avec une fonction de perte qui combine le Dice et l’entropie croisée. La prédiction finale est la moyenne de quatre passages sur des versions légèrement modifiées de l’image (effet miroir, intensité). Un traitement en 3D supprime ensuite les régions isolées de moins de 4 cm³.`, `For segmentation, a U-Net with 7.8 million parameters assigns a class to every pixel of the selected slices. I trained it with a loss function that combines Dice and cross-entropy. The final prediction is the average of four passes over slightly modified versions of the image (mirroring, intensity). A 3D processing step then removes isolated regions smaller than 4 cm³.`)}</p>
+    <p>{t(`Chaque sous-ensemble a un rôle précis. L’entraînement sert à ajuster les modèles, avec une validation croisée à 3 plis, regroupés par patient, pour choisir les hyperparamètres des modèles classiques. La validation sert à choisir l’époque à conserver et le seuil de décision. Le test sert uniquement à l’évaluation finale.`, `Each subset has a specific role. The training set is used to fit the models, with 3-fold cross-validation, grouped by patient, to choose the hyperparameters of the classical models. The validation set is used to choose which epoch to keep and the decision threshold. The test set is used only for the final evaluation.`)}</p>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t(`Le ResNet-18 sur-apprend au fil des époques`, `The ResNet-18 overfits as the epochs go by`)}</figcaption>
+      <svg viewBox={`0 0 ${PW} ${PH}`} role="img" aria-label={t(`Perte par époque : entraînement de ${n(ep[0][0], 2)} à ${n(ep[7][0], 2)}, validation de ${n(ep[0][1], 2)} à ${n(ep[7][1], 2)}.`, `Loss per epoch: training from ${n(ep[0][0], 2)} to ${n(ep[7][0], 2)}, validation from ${n(ep[0][1], 2)} to ${n(ep[7][1], 2)}.`)}>
+        {[0, 0.1, 0.2].map((v) => <g><line class="br-grid" x1="48" x2={px(7)} y1={py(v)} y2={py(v)} /><text class="br-ax" x="38" y={py(v) + 4} text-anchor="end">{n(v, v ? 1 : 0)}</text></g>)}
+        {ep.map((_, i) => <text class="br-ax" x={px(i)} y="248" text-anchor="middle">{i + 1}</text>)}
+        <text class="br-ax" x={px(7) + 14} y="248">{t('époque', 'epoch')}</text>
+        <path class="br-l br-l--b" d={ligne(0)} /><path class="br-l" d={ligne(1)} />
+        <circle class="br-garde" cx={px(garde)} cy={py(ep[garde][1])} r="6" />
+        <text class="br-lab" x={px(7) + 14} y={py(ep[7][1]) + 5}>validation</text>
+        <text class="br-lab br-lab--med" x={px(7) + 14} y={py(ep[7][0]) + 5}>{t('entraînement', 'training')}</text>
+      </svg>
+      <p class="small muted">{t(`Perte (entropie croisée) par époque. L’erreur d’entraînement continue de baisser alors que celle de validation remonte. J’ai conservé l’époque ${garde + 1} (cercle), qui obtient la meilleure AUC de validation.`, `Loss (cross-entropy) per epoch. The training error keeps falling while the validation error rises again. I kept epoch ${garde + 1} (circle), which has the best validation AUC.`)}</p>
+    </figure>
+  </CaseSection>
+
+  <CaseSection n="04" title={`4. ${ETAPES[3][1]}`} id="evaluation">
+    <h3>{t(`La sélection des coupes est fiable. La segmentation l’est moins sur les petites tumeurs.`, `Slice selection is reliable. Segmentation is less so on small tumours.`)}</h3>
+    <p class="br-sous">{t(`Sélection des coupes`, `Slice selection`)}</p>
+    <p>{t(`Le modèle renvoie une probabilité, qu’il faut comparer à un seuil. J’ai retenu le seuil le plus élevé qui conserve 98 % des coupes avec lésion sur la validation, soit ${n(d.seuil, 3)} pour le ResNet-18. Le curseur permet d’observer l’effet de ce choix sur la matrice de confusion.`, `The model returns a probability, which has to be compared with a threshold. I chose the highest threshold that keeps 98% of the slices with lesion on the validation set, which is ${n(d.seuil, 3)} for the ResNet-18. The slider shows how this choice affects the confusion matrix.`)}</p>
+    <div class="br-seuil" data-seuil-fig data-lang={lang} data-courbe={JSON.stringify(d.courbe)} data-total={N.coupes} data-pos={N.tumeur} data-defaut={iDef} data-axes={JSON.stringify(AX)}>
+      <figure>
+        <figcaption>{t('Courbes ROC', 'ROC curves')}</figcaption>
+        <svg viewBox="0 0 420 424" role="img" aria-label={ROCS.map((r) => `${nom(r.m.nom)}: AUC ${n(r.m.auc, 3)}`).join('. ')}>
+          {[0, 0.5, 1].map((v) => <g><line class="br-grid" x1={AX.x0} x2={AX.x0 + AX.cote} y1={AX.y0 - v * AX.cote} y2={AX.y0 - v * AX.cote} /><text class="br-ax" x={AX.x0 - 8} y={AX.y0 - v * AX.cote + 4} text-anchor="end">{n(v, v % 1 ? 1 : 0)}</text><text class="br-ax" x={AX.x0 + v * AX.cote} y={AX.y0 + 18} text-anchor="middle">{n(v, v % 1 ? 1 : 0)}</text></g>)}
+          <path class="br-hasard" d={`M${AX.x0},${AX.y0}l${AX.cote},${-AX.cote}`} />
+          {ROCS.map((r) => <path class={`br-roc br-roc--${r.c}`} d={roc(r.m.roc)} />)}
+          <circle class="br-point" data-point r="7" cx={AX.x0 + (N.fp / (N.coupes - N.tumeur)) * AX.cote} cy={AX.y0 - N.rappel * AX.cote} />
+          <text class="br-ax" x={AX.x0 + AX.cote / 2} y={AX.y0 + 40} text-anchor="middle">{t('Taux de fausses alertes', 'False positive rate')}</text>
+          <text class="br-ax" x={AX.x0} y="14">{t('Rappel', 'Recall')}</text>
+          {[...ROCS].reverse().map((r, i) => <g><line class={`br-roc br-roc--${r.c}`} x1="196" x2="220" y1={296 + i * 22} y2={296 + i * 22} /><text class="br-leg" x="228" y={300 + i * 22}>{nom(r.m.nom)} · {n(r.m.auc, 3)}</text></g>)}
+        </svg>
+      </figure>
+      <div class="br-seuil__d">
+        <label class="br-seuil__r"><span>{t('Seuil', 'Threshold')} <strong data-v="seuil">{n(d.seuil, 3)}</strong></span>
+          <input type="range" min="0" max={d.courbe.length - 1} value={iDef} /></label>
+        <button type="button" data-raz class="link">{t('Revenir au seuil du projet', 'Back to the project’s threshold')}</button>
+        <table class="br-conf">
+          <thead><tr><td></td><th scope="col">{t(`Prédite avec lésion`, `Predicted lesion`)}</th><th scope="col">{t('Prédite saine', 'Predicted healthy')}</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">{t(`Avec lésion`, `Lesion`)}</th><td class="ok" data-v="vp"></td><td class="ko" data-v="fn"></td></tr>
+            <tr><th scope="row">{t('Saine', 'Healthy')}</th><td class="ko" data-v="fp"></td><td class="ok" data-v="vn"></td></tr>
+          </tbody>
+        </table>
+        <dl>
+          <div><dt>{t('Rappel', 'Recall')}</dt><dd data-v="rappel"></dd></div>
+          <div><dt>{t('Spécificité', 'Specificity')}</dt><dd data-v="spec"></dd></div>
+          <div><dt>{t('Précision', 'Precision')}</dt><dd data-v="prec"></dd></div>
+          <div><dt>F1</dt><dd data-v="f1"></dd></div>
+          <div><dt>{t(`Coupes sélectionnées`, `Slices selected`)}</dt><dd data-v="envoyees"></dd></div>
+          <div><dt>{t(`Surface de lésion manquée`, `Lesion area missed`)}</dt><dd data-v="perdus"></dd></div>
+        </dl>
+      </div>
+    </div>
+    <p>{t(`Avec ce seuil, le modèle manque ${N.fn} coupes, qui contiennent très peu de lésion : ${n(N.fn_px_median)} pixels en médiane. La sélection évite de traiter ${pc(1 - N.envoyees)} des coupes. Elle réduit donc les calculs, mais n’améliore pas la segmentation.`, `With this threshold, the model misses ${N.fn} slices, which contain very little lesion: a median of ${n(N.fn_px_median)} pixels. The selection avoids processing ${pc(1 - N.envoyees)} of the slices. It therefore reduces computation, but does not improve the segmentation.`)}</p>
+    <table class="br-tab">
+      <caption class="small muted">{t(`Comparaison des modèles de sélection. La spécificité et le F1 sont calculés au seuil fixé sur la validation`, `Comparison of the selection models. Specificity and F1 are computed at the threshold set on the validation set`)}</caption>
+      <thead><tr><th scope="col">{t('Modèle', 'Model')}</th><th scope="col">{t('AUC entraînement', 'Training AUC')}</th><th scope="col">{t('AUC test', 'Test AUC')}</th><th scope="col">{t('Spécificité', 'Specificity')}</th><th scope="col">F1</th></tr></thead>
+      <tbody>{cl.modeles.map((m) => <tr><th scope="row">{nom(m.nom)}</th><td>{m.auc_train ? n(m.auc_train, 3) : '–'}</td><td>{n(m.auc, 3)}</td><td>{pc(m.specificite)}</td><td>{n(m.f1, 2)}</td></tr>)}</tbody>
+    </table>
+    <p>{t(`Le ResNet-18 obtient les meilleurs résultats : pour un rappel proche, il produit ${n(rn.fp)} fausses alertes, contre ${n(svm.fp)} pour le SVM, le meilleur des modèles classiques. Le Random Forest est un exemple de sur-apprentissage : son AUC est de ${n(rf.auc_train, 2)} sur l’entraînement et de ${n(rf.auc, 2)} sur le test. Avant le retrait des doublons, elle atteignait ${n(rf.auc72, 2)}. Le Naive Bayes, lui, est trop simple : il suppose que les mesures sont indépendantes, ce qui n’est pas le cas ici, et ses résultats sont déjà les plus faibles sur l’entraînement.`, `The ResNet-18 gives the best results: for a similar recall, it produces ${n(rn.fp)} false alarms, against ${n(svm.fp)} for the SVM, the best of the classical models. The Random Forest is an example of overfitting: its AUC is ${n(rf.auc_train, 2)} on the training set and ${n(rf.auc, 2)} on the test set. Before the duplicates were removed, it reached ${n(rf.auc72, 2)}. Naive Bayes, on the other hand, is too simple: it assumes that the measurements are independent, which is not the case here, and its results are already the weakest on the training set.`)}</p>
+    <p class="br-sous">{t(`Segmentation de la tumeur`, `Tumour segmentation`)}</p>
+    <p>{t(`Pour la segmentation, j’utilise le Dice : deux fois le volume commun à la prédiction et à l’annotation, divisé par la somme des deux volumes. Il équivaut au score F1 calculé sur les pixels.`, `For segmentation, I use the Dice score: twice the volume shared by the prediction and the annotation, divided by the sum of the two volumes. It is equivalent to the F1 score computed on pixels.`)}</p>
+    <Brain3D lang={lang} />
+    <figure class="br-fig">
+      <figcaption>{t('Dice de chaque patient, par région (40 patients)', 'Dice of each patient, by region (40 patients)')}</figcaption>
+      <div class="br-scroll" tabindex="0" role="group" aria-label={t('Graphique, défilement horizontal possible', 'Chart, may scroll horizontally')}>
+      <svg viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={points.map((p) => `${p.l}: ${t('moyenne', 'mean')} ${n(p.moy, 2)}, ${t('médiane', 'median')} ${n(p.med, 2)}`).join('. ')}>
+        {[0, 0.25, 0.5, 0.75, 1].map((v) => <g><line class="br-grid" x1={fx(v)} x2={fx(v)} y1={TOP} y2={FH - 28} /><text class="br-ax" x={fx(v)} y={FH - 8} text-anchor="middle">{n(v, v % 0.5 ? 2 : v % 1 ? 1 : 0)}</text></g>)}
+        {points.map((p, k) => (
+          <g>
+            <text class="br-reg" x="0" y={p.cy + 5}>{p.l}</text>
+            {p.poses.map((q) => <circle class="br-pt" cx={q.x} cy={q.y} r="5" />)}
+            <line class="br-med" x1={fx(p.med)} x2={fx(p.med)} y1={p.cy - 34} y2={p.cy + 34} />
+            <line class="br-moy" x1={fx(p.moy)} x2={fx(p.moy)} y1={p.cy - 34} y2={p.cy + 34} />
+            {k === 1 && <><text class="br-lab" x={fx(p.moy) - 7} y={p.cy - 27} text-anchor="end">{t('moyenne', 'mean')}</text><text class="br-lab br-lab--med" x={fx(p.med) + 7} y={p.cy - 27}>{t('médiane', 'median')}</text></>}
+          </g>
+        ))}
+      </svg>
+      </div>
+    </figure>
+    <p>{t(`Pour le cœur tumoral, le Dice médian est de ${n(N.dice.TC.med, 2)}, mais ${sousMoitie(1)} patients sur 40 sont en dessous de 0,5. Pour la partie rehaussée, ils sont ${sousMoitie(2)}. La taille de la région joue un rôle important : le Dice moyen est de ${n(d.petits.et, 2)} lorsque la partie rehaussée est absente ou inférieure à 1 cm³, contre ${n(d.petits.et_autres, 2)} au-delà.`, `For the tumour core, the median Dice is ${n(N.dice.TC.med, 2)}, but ${sousMoitie(1)} patients out of 40 are below 0.5. For the enhancing part, there are ${sousMoitie(2)}. The size of the region plays an important role: the mean Dice is ${n(d.petits.et, 2)} when the enhancing part is absent or smaller than 1 cm³, against ${n(d.petits.et_autres, 2)} above that.`)}</p>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t(`En dessous de 1 cm³, la partie rehaussée est souvent manquée`, `Below 1 cm³, the enhancing part is often missed`)}</figcaption>
+      <svg viewBox={`0 0 ${NW} ${NH}`} role="img" aria-label={t('Dice de la partie rehaussée selon son volume : les scores sont dispersés et souvent nuls sous 1 cm³, élevés au-dessus.', 'Dice of the enhancing part by volume: scores are scattered and often zero below 1 cm³, high above.')}>
+        {[0, 0.25, 0.5, 0.75, 1].map((v) => <g><line class="br-grid" x1={NB.l} x2={NW - NB.r} y1={ny(v)} y2={ny(v)} /><text class="br-ax" x={NB.l - 8} y={ny(v) + 4} text-anchor="end">{n(v, v % 0.5 ? 2 : v % 1 ? 1 : 0)}</text></g>)}
+        {[0.1, 1, 10, 100].map((v) => <text class="br-ax" x={lg(v)} y={NH - 30} text-anchor="middle">{n(v, v < 1 ? 1 : 0)}</text>)}
+        <text class="br-ax" x={(NB.l + NW - NB.r) / 2} y={NH - 6} text-anchor="middle">{t('Volume annoté de la partie rehaussée (cm³, échelle logarithmique)', 'Annotated volume of the enhancing part (cm³, log scale)')}</text>
+        <line class="br-hasard" x1={lg(1)} x2={lg(1)} y1={ny(1)} y2={ny(0)} />
+        {avecET.map((p) => <circle class="br-pt" cx={lg(p[0])} cy={ny(p[1])} r="5"><title>{`${n(p[0], 1)} cm³ · Dice ${n(p[1], 2)}`}</title></circle>)}
+      </svg>
+      <p class="small muted">{t(`Un point par patient, avec le Dice en ordonnée. Le trait vertical marque 1 cm³. Les ${sansET} patients sans partie rehaussée annotée ne sont pas représentés.`, `One dot per patient, with the Dice on the vertical axis. The vertical line marks 1 cm³. The ${sansET} patients with no annotated enhancing part are not shown.`)}</p>
+    </figure>
+  </CaseSection>
+
+  <CaseSection n="05" title={`5. ${ETAPES[4][1]}`} id="utilisation">
+    <h3>{t(`Une application pour consulter les résultats et comprendre leurs limites.`, `An application to explore the results and understand their limits.`)}</h3>
+    <p>{t(`J’ai développé une application Streamlit qui présente chaque étape du projet. Elle permet aussi d’importer une IRM au format NIfTI, de l’analyser et de générer un rapport PDF. Un Dockerfile facilite son installation sur une autre machine.`, `I built a Streamlit application that presents each step of the project. It can also import an MRI in NIfTI format, analyse it and generate a PDF report. A Dockerfile makes it easier to install on another machine.`)}</p>
+    <p>{t(`Pour savoir quelles mesures comptent le plus dans le Random Forest, j’ai mélangé les valeurs de chaque mesure, une par une, et observé la baisse de l’AUC. La surface du cerveau arrive en première position. Elle renseigne sur la hauteur de la coupe, or les coupes du sommet et de la base du cerveau contiennent plus rarement de la lésion. Viennent ensuite les zones brillantes en FLAIR et l’asymétrie entre les deux hémisphères.`, `To find out which measurements matter most in the Random Forest, I shuffled the values of each one in turn and observed the drop in AUC. Brain area comes first. It reflects the height of the slice, and slices at the top and base of the brain contain lesion less often. Bright FLAIR areas and the asymmetry between the two hemispheres come next.`)}</p>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t('Les six mesures les plus utiles au Random Forest', 'The six measurements most useful to the Random Forest')}</figcaption>
+      <dl class="br-imp">{d.importance.map(([k, v]) => <div><dt>{MES[k as string]}</dt><dd><i style={`width:${(Number(v) / Number(d.importance[0][1])) * 100}%`} /><span>{n(Number(v), 3)}</span></dd></div>)}</dl>
+      <p class="small muted">{t('Baisse de l’AUC quand on mélange les valeurs d’une mesure, sur les patients de validation, doublons compris.', 'Drop in AUC when a measurement’s values are shuffled, on the validation patients, duplicates included.')}</p>
+    </figure>
+    <p>{t(`Pour interpréter le U-Net, j’ai masqué une séquence à la fois. Sans la FLAIR, la lésion entière est mal délimitée. Sans le T1 avec contraste, la partie rehaussée n’est presque plus détectée, ce qui est cohérent, puisque c’est le produit de contraste qui la fait apparaître.`, `To interpret the U-Net, I hid one sequence at a time. Without FLAIR, the whole lesion is poorly outlined. Without contrast T1, the enhancing part is hardly detected any more, which is consistent, since it is the contrast agent that makes it visible.`)}</p>
+    <table class="br-tab">
+      <caption class="small muted">{t(`Dice moyen sur les 73 patients de validation, doublons compris. Ces valeurs servent à comparer les séquences entre elles`, `Mean Dice on the 73 validation patients, duplicates included. These values are meant to compare the sequences with one another`)}</caption>
+      <thead><tr><th scope="col">{t('Entrée du réseau', 'Network input')}</th>{REG.map((r) => <th scope="col">{r.l}</th>)}</tr></thead>
+      <tbody>{SEQ.map((s) => <tr><th scope="row">{s.l}</th>{REG.map((r) => <td class:list={{ 'br-bas': ab[s.k][r.k] < 0.5 }}>{n(ab[s.k][r.k], 2)}</td>)}</tr>)}</tbody>
+    </table>
+    <p>{t(`J’ai aussi mesuré l’incertitude du modèle, à partir des écarts entre ses quatre passages. Plus elle est élevée, plus le Dice du patient a tendance à être faible (corrélation de Spearman de ${n(d.rho, 2).replace('-', '−')}). Elle pourrait donc servir à signaler les cas à vérifier en priorité.`, `I also measured the model’s uncertainty, based on the differences between its four passes. The higher it is, the lower the patient’s Dice tends to be (Spearman correlation of ${n(d.rho, 2).replace('-', '−')}). It could therefore be used to flag the cases to check first.`)}</p>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t(`Le modèle est plus incertain là où il se trompe`, `The model is less certain where it is wrong`)}</figcaption>
+      <ul class="br-imgs">{INC.map((q) => <li><img src={`/images/brain/${q.f}.webp`} width="176" height="192" loading="lazy" decoding="async" alt="" /><span>{q.l}</span></li>)}</ul>
+      <p class="small muted">{t(`Dans la lésion, l’incertitude moyenne est de ${n(d.doute.faux, 2)} sur les pixels mal classés, contre ${n(d.doute.juste, 2)} sur les pixels bien classés. Cet écart s’observe chez ${d.doute.n} patients sur 40.`, `Within the lesion, mean uncertainty is ${n(d.doute.faux, 2)} on misclassified pixels, against ${n(d.doute.juste, 2)} on correctly classified ones. This gap is found in ${d.doute.n} patients out of 40.`)}</p>
+    </figure>
+    <figure class="br-fig br-fig--col">
+      <figcaption>{t(`Une incertitude élevée accompagne souvent un Dice plus faible`, `High uncertainty often goes with a lower Dice`)}</figcaption>
+      <svg viewBox={`0 0 ${NW} ${NH}`} role="img" aria-label={t('Dice moyen du patient selon l’incertitude du modèle : la tendance est à la baisse.', 'Mean Dice per patient by model uncertainty: the trend is downward.')}>
+        {[0, 0.25, 0.5, 0.75, 1].map((v) => <g><line class="br-grid" x1={NB.l} x2={NW - NB.r} y1={ny(v)} y2={ny(v)} /><text class="br-ax" x={NB.l - 8} y={ny(v) + 4} text-anchor="end">{n(v, v % 0.5 ? 2 : v % 1 ? 1 : 0)}</text></g>)}
+        {[0, 0.05, 0.1, 0.15, 0.2, 0.25].map((v) => <text class="br-ax" x={iu(v)} y={NH - 30} text-anchor="middle">{n(v, v ? 2 : 0)}</text>)}
+        <text class="br-ax" x={(NB.l + NW - NB.r) / 2} y={NH - 6} text-anchor="middle">{t('Incertitude moyenne dans la lésion prédite', 'Mean uncertainty within the predicted lesion')}</text>
+        {d.nuage.map((p) => <circle class="br-pt" cx={iu(p[2])} cy={ny(p[3])} r="5"><title>{`${t('Incertitude', 'Uncertainty')} ${n(p[2], 2)} · Dice ${n(p[3], 2)}`}</title></circle>)}
+      </svg>
+      <p class="small muted">{t('Un point par patient. En ordonnée, la moyenne des Dice des trois régions.', 'One dot per patient. Vertical axis: mean Dice of the three regions.')}</p>
+    </figure>
+    <p class="br-sous">{t(`Limites et améliorations possibles`, `Limitations and possible improvements`)}</p>
+    <ul class="bul">
+      <li>{t(`Je n’ai pas réentraîné les réseaux après la correction du test. Les scores restent valables, car les 40 patients n’ont servi ni à l’entraînement ni aux réglages, mais les intervalles de confiance sont larges. L’étape suivante serait de regrouper les doublons avant la répartition, puis de réentraîner les modèles.`, `I did not retrain the networks after correcting the test set. The scores remain valid, because the 40 patients were used neither for training nor for tuning, but the confidence intervals are wide. The next step would be to group the duplicates before the split, then retrain the models.`)}</li>
+      <li>{t(`Le U-Net analyse une coupe à la fois. J’ai essayé de lui fournir aussi les coupes voisines, sans amélioration mesurable. Un modèle entièrement en 3D reste à tester.`, `The U-Net analyses one slice at a time. I tried giving it the neighbouring slices as well, with no measurable improvement. A fully 3D model remains to be tested.`)}</li>
+      <li>{t(`Toutes les IRM proviennent du même jeu de données. Le code d’évaluation sur des données externes est prêt, mais je n’ai pas encore réalisé ce test.`, `All the scans come from the same dataset. The code to evaluate the model on external data is ready, but I have not run this test yet.`)}</li>
+      <li>{t(`Le projet n’a fait l’objet d’aucune validation clinique. C’est un projet d’apprentissage, pas un outil de diagnostic.`, `The project has not been clinically validated. It is a learning project, not a diagnostic tool.`)}</li>
+    </ul>
+    <p><a class="link link-arrow" href="http://medicaldecathlon.com/" rel="noopener">{t('Jeu de données', 'Dataset')} <span class="arr" aria-hidden="true">↗</span></a></p>
+  </CaseSection>
+</CaseStudy>
+
+<script>
+  import { mountSeuil } from '../viz/brain';
+  document.querySelectorAll<HTMLElement>('[data-seuil-fig]').forEach(mountSeuil);
+</script>
+
+<style>
+  .br-src { padding-block: 12px; }
+  .br-tab { width: 100%; max-width: 44rem; margin-inline: auto; border-collapse: collapse; font-size: 15px; font-variant-numeric: tabular-nums; }
+  .br-tab caption { text-align: left; padding-bottom: 8px; }
+  .br-tab th { text-align: left; font-weight: 400; }
+  .br-tab thead th { color: var(--ink-2); font-size: 13px; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+  .br-tab th, .br-tab td { padding: 8px 0 8px 12px; border-bottom: 1px solid var(--rule); }
+  .br-tab th:first-child { padding-left: 0; }
+  .br-tab td, .br-tab thead th + th { text-align: right; }
+  .br-bas { color: var(--accent-ink); font-weight: 600; }
+
+  .br-plan { margin-bottom: var(--s-7); }
+  .br-plan ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gutter); counter-reset: e; }
+  .br-plan li { counter-increment: e; }
+  .br-plan a { display: block; height: 100%; border-top: 3px solid var(--ink); padding: 10px 0; text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.3; }
+  .br-plan a::before { content: counter(e); display: block; font-size: 13px; font-weight: 400; color: var(--ink-2); margin-bottom: 2px; }
+  .br-plan a:hover { color: var(--accent-ink); }
+  .br-sous { font-family: var(--f-display); font-size: var(--t-lead); font-weight: 600; margin-top: var(--s-3); }
+
+  .br-seuil { width: 100%; background: var(--paper-2); padding: var(--s-4); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: var(--s-5); align-items: center; }
+  .br-seuil figcaption { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .br-seuil svg { display: block; width: 100%; max-width: 460px; height: auto; overflow: visible; }
+  .br-seuil__d { display: grid; gap: 16px; justify-items: start; min-width: 0; }
+  .br-seuil__r { width: 100%; display: grid; gap: 8px; font-variant-numeric: tabular-nums; }
+  .br-seuil input { width: 100%; min-height: 28px; accent-color: var(--accent); cursor: pointer; }
+  .br-seuil button { background: none; border-width: 0 0 1px; padding: 4px 0; color: inherit; font: inherit; font-size: 14px; cursor: pointer; }
+  .br-seuil dl { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .br-seuil dt { font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+  .br-seuil dd { font-family: var(--f-display); font-size: var(--t-lead); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .br-conf { width: 100%; table-layout: fixed; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .br-conf th { font-size: 13px; font-weight: 400; color: var(--ink-2); text-align: left; padding: 6px 8px 6px 0; }
+  .br-conf thead th { text-align: center; padding: 6px; }
+  .br-conf tbody td { text-align: center; font-size: var(--t-lead); font-weight: 600; padding: 12px 6px; border: 1px solid var(--ink-3); }
+  .br-conf .ko { color: var(--accent-ink); }
+  .br-roc { fill: none; stroke-width: 2.5; stroke: var(--accent); }
+  .br-roc--rf { stroke: var(--blue); }
+  .br-roc--nb { stroke: var(--ink-3); }
+  .br-hasard { stroke: var(--ink-3); stroke-dasharray: 3 4; fill: none; }
+  .br-point { fill: var(--accent); stroke: var(--paper-2); stroke-width: 2; }
+  .br-leg { font-size: 13px; fill: var(--ink); }
+  .br-h { stroke-width: 2; stroke: var(--blue); fill: var(--blue); fill-opacity: 0.14; }
+  .br-h--l { stroke: var(--accent); fill: var(--accent); }
+  .br-base { stroke: var(--ink-3); }
+  .br-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .br-imgs--5 { grid-template-columns: repeat(5, 1fr); }
+  .br-imgs li { font-size: 13px; line-height: 1.4; }
+  .br-imgs img { display: block; width: 100%; height: auto; background: #000; margin-bottom: 8px; }
+  .br-imgs strong { display: block; font-size: 14px; }
+  .br-imgs span { color: var(--ink-2); }
+  .br-part { display: flex; gap: 2px; height: 44px; }
+  .br-part i, .br-partleg i { display: block; background: var(--rule); }
+  .br-partleg { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; font-size: 14px; }
+  .br-partleg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+  .br-part .br-c1, .br-partleg .br-c1 { background: var(--yellow); }
+  .br-part .br-c2, .br-partleg .br-c2 { background: var(--blue); }
+  .br-part .br-c3, .br-partleg .br-c3 { background: var(--accent); }
+  .br-imp { display: grid; gap: 10px; font-size: 14px; }
+  .br-imp dd { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; margin-top: 3px; padding-right: 5ch; }
+  .br-imp i { display: block; height: 14px; background: var(--blue); }
+  .br-imp span { color: var(--ink-2); margin-right: -5ch; }
+  .br-fig--col { max-width: 44rem; margin-inline: auto; }
+  .br-fig.br-fig--col svg { min-width: 0; }
+  .br-fig > p { margin-top: 12px; max-width: 80ch; }
+  .br-l { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .br-l--b { stroke: var(--blue); }
+  .br-garde { fill: var(--paper); stroke: var(--accent); stroke-width: 2.5; }
+
+  .br-fig { width: 100%; }
+  .br-fig figcaption { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .br-scroll { overflow-x: auto; }
+  .br-fig svg { display: block; width: 100%; min-width: 640px; height: auto; }
+  .br-grid { stroke: var(--rule); }
+  .br-ax { font-size: 13px; fill: var(--ink-2); }
+  .br-reg { font-size: 16px; font-weight: 600; fill: var(--ink); }
+  .br-pt { fill: var(--ink); fill-opacity: 0.55; }
+  .br-moy, .br-med { stroke-width: 2.5; stroke: var(--accent); }
+  .br-med { stroke: var(--blue); }
+  .br-lab { font-size: 14px; fill: var(--accent-ink); }
+  .br-lab--med { fill: var(--blue); }
+  @media (max-width: 1024px) {
+    .br-seuil { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+    .br-plan ol { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .br-plan ol { grid-template-columns: 1fr 1fr; }
+    .br-imgs--5 { grid-template-columns: 1fr 1fr; row-gap: 12px; }
+    .br-seuil { padding: var(--s-2); }
+    .br-tab th, .br-tab td { padding-left: 6px; }
+    .br-tab { font-size: 14px; }
+  }
+</style>

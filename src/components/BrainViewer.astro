@@ -1,0 +1,107 @@
+---
+/** Lecteur de coupes de l'étude de cas « Tumeurs cérébrales » (logique : src/viz/brain.ts). Fond toujours noir, comme une IRM. */
+import d from '../data/brain.json';
+import type { Lang } from '../i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const nb = (s: string) => s.replace(/ ([:;?!%»])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+const t = (fr: string, en: string) => (lang === 'fr' ? nb(fr) : en);
+const PAT = [
+  { k: 'median', l: t('Cas médian', 'Median case'), n: t('Ce patient a un score situé au milieu des 40. Le cœur de la tumeur est bien délimité ; l’œdème, plus diffus, l’est moins.', 'This patient’s score lies in the middle of the 40. The tumour core is well outlined; the oedema, which is more diffuse, less so.') },
+  { k: 'reussi', l: t('Meilleur cas', 'Best case'), n: t('La lésion est étendue et sa partie rehaussée bien visible : la prédiction est très proche de l’annotation.', 'The lesion is large and its enhancing part clearly visible: the prediction is very close to the annotation.') },
+  { k: 'echec', l: t('Pire cas', 'Worst case'), n: t('La lésion est repérée, mais sa partie rehaussée ne mesure que 0,3 cm³. Le réseau en avait détecté une petite partie, supprimée ensuite par le traitement en 3D. Le Dice de cette région est donc nul.', 'The lesion is spotted, but its enhancing part measures only 0.3 cm³. The network had detected a small part of it, which the 3D processing step then removed. The Dice of this region is therefore zero.') },
+];
+const REG = [
+  { k: 'WT', l: t('Lésion entière', 'Whole lesion') },
+  { k: 'TC', l: t('Cœur tumoral', 'Tumour core') },
+  { k: 'ET', l: t('Partie rehaussée', 'Enhancing part') },
+];
+---
+<div class="bv" data-brain data-lang={lang} data-seuil={d.seuil} data-cas={JSON.stringify(d.cas)}>
+  <div class="bv__vues">
+    <figure><canvas data-vue="0" width="176" height="192" role="img" aria-label={t('Coupe IRM avec l’annotation des experts', 'MRI slice with the expert annotation')}></canvas><figcaption>{t('Annotation des experts', 'Expert annotation')}</figcaption></figure>
+    <figure><canvas data-vue="1" width="176" height="192" role="img" aria-label={t('Même coupe avec la prédiction du modèle', 'Same slice with the model’s prediction')}></canvas><figcaption>{t('Prédiction du modèle', 'Model prediction')}</figcaption></figure>
+    <p class="bv__etat" data-etat role="status"></p>
+  </div>
+
+  <div class="bv__cote">
+    <div class="bv__grp" role="group" aria-label={t('Patient', 'Patient')}>
+      {PAT.map((p, i) => <button type="button" data-patient={p.k} aria-pressed={i === 0 ? 'true' : 'false'}>{p.l}</button>)}
+    </div>
+    {PAT.map((p, i) => <p class="bv__note" data-note={p.k} hidden={i !== 0}>{p.n}</p>)}
+    <table>
+      <thead><tr><th scope="col">{t('Région', 'Region')}</th><th scope="col">Volume</th><th scope="col">Dice</th></tr></thead>
+      <tbody>{REG.map((r) => <tr><th scope="row">{r.l}</th><td data-vol={r.k}></td><td data-dice={r.k}></td></tr>)}</tbody>
+    </table>
+    <ul class="bv__leg">
+      <li><i style="background:#e8c86a"></i>{t('Œdème', 'Oedema')}</li>
+      <li><i style="background:#6ea0e6"></i>{t('Tumeur non rehaussée', 'Non-enhancing tumour')}</li>
+      <li><i style="background:#e0301f"></i>{t('Tumeur rehaussée', 'Enhancing tumour')}</li>
+    </ul>
+    <div class="bv__opts">
+      <div class="bv__grp" role="group" aria-label={t('Séquence IRM', 'MRI sequence')}>
+        <button type="button" data-mod="flair" aria-pressed="true">FLAIR</button><button type="button" data-mod="t1c" aria-pressed="false">{t('T1 avec contraste', 'T1 with contrast')}</button>
+      </div>
+      <label><input type="checkbox" data-calque checked /> {t('Afficher les régions', 'Show regions')}</label>
+    </div>
+  </div>
+
+  <div class="bv__bas">
+    <div class="bv__piste">
+      <svg data-bande viewBox="0 0 68 50" preserveAspectRatio="none" aria-hidden="true">
+        <path data-aire class="bv-aire" /><path data-aire-pred class="bv-pred" vector-effect="non-scaling-stroke" /><g data-envois class="bv-env"></g>
+        <line data-repere class="bv-rep" y1="0" y2="50" vector-effect="non-scaling-stroke" />
+      </svg>
+      <input type="range" min="0" max="67" value="0" data-coupe aria-label={t('Coupe, du bas vers le haut du cerveau', 'Slice, from the bottom to the top of the brain')} />
+      <p class="bv__cle">{t('Aplat : surface annotée par coupe. Trait : surface prédite. Barre du bas : coupes sélectionnées pour le U-Net.', 'Fill: annotated area per slice. Line: predicted area. Bottom bar: slices selected for the U-Net.')}</p>
+    </div>
+    <p class="bv__dec"><strong data-num></strong><br />{t('Probabilité de lésion', 'Lesion probability')} <span data-proba></span>{t(' : ', ': ')}<span data-decision></span>.<br /><span data-verite></span></p>
+  </div>
+</div>
+
+<script>
+  import { mountViewer } from '../viz/brain';
+  document.querySelectorAll<HTMLElement>('[data-brain]').forEach(mountViewer);
+</script>
+
+<style>
+  .bv { background: #000; color: #ecebe5; color-scheme: dark; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 0 var(--s-4); padding: var(--s-3) var(--margin); }
+  .bv__vues { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-width: 0; }
+  .bv figure { min-width: 0; }
+  .bv canvas { display: block; width: 100%; height: auto; max-height: 62vh; object-fit: contain; }
+  .bv figcaption { text-align: center; font-size: 13px; color: #a8a59d; padding-top: 6px; }
+  .bv__etat { position: absolute; inset: 40% 0 auto; text-align: center; font-size: 14px; }
+  .bv__cote { display: flex; flex-direction: column; gap: 16px; align-self: center; }
+  .bv__grp { display: flex; border: 1px solid #6b6962; }
+  .bv button { flex: 1; min-height: 40px; padding: 6px 10px; background: none; border: 0; color: inherit; font: inherit; font-size: 13px; cursor: pointer; }
+  .bv button + button { border-left: 1px solid #6b6962; }
+  .bv button:hover { background: #26251f; }
+  .bv button[aria-pressed='true'] { background: #ecebe5; color: #151513; }
+  .bv__note { font-size: 15px; line-height: 1.5; min-height: 6em; }
+  .bv table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+  .bv th { text-align: left; font-weight: 400; }
+  .bv thead th { color: #a8a59d; font-size: 13px; }
+  .bv th, .bv td { padding: 6px 0; border-bottom: 1px solid #363530; }
+  .bv td, .bv thead th + th { text-align: right; }
+  .bv__leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; }
+  .bv__leg i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+  .bv__opts { display: grid; gap: 10px; font-size: 14px; }
+  .bv__opts label { display: flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+  .bv input { accent-color: #e0301f; }
+  .bv__bas { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s-4); margin-top: var(--s-3); align-items: start; }
+  .bv__piste svg { display: block; width: 100%; height: 64px; }
+  .bv__piste input { display: block; width: calc(100% + 16px); margin: 4px -8px 0; min-height: 28px; cursor: pointer; }
+  .bv-aire { fill: #4a4841; }
+  .bv-pred { fill: none; stroke: #ecebe5; stroke-width: 1.5; }
+  .bv__piste :global(.bv-env rect) { fill: #a8a59d; }
+  .bv-rep { stroke: #ff5a48; stroke-width: 2; }
+  .bv__cle { font-size: 13px; color: #a8a59d; margin-top: 4px; }
+  .bv__dec { font-size: 14px; line-height: 1.55; font-variant-numeric: tabular-nums; min-height: 5em; }
+  .bv :focus-visible { outline: 2px solid #ff5a48; outline-offset: 2px; }
+  @media (max-width: 1024px) {
+    .bv, .bv__bas { grid-template-columns: minmax(0, 1fr); }
+    .bv { gap: var(--s-3); }
+    .bv__vues { order: 0; } .bv__bas { order: 1; margin-top: 0; gap: var(--s-2); } .bv__cote { order: 2; align-self: stretch; }
+    .bv__note { min-height: 0; }
+  }
+</style>
