@@ -3,6 +3,7 @@
  * Fig. 0 — Parcours (chronogramme).
  * Rendu en HTML positionné en % (net à toutes les tailles, sans JS).
  * Le script ajoute : règle de lecture qui suit le curseur + infobulles.
+ * Sous 860 px, la frise laisse place à une liste, du plus récent au plus ancien.
  */
 import { timeline, timelineRange, type TimelineItem } from '../data/timeline';
 import { pick, type Lang } from '../i18n';
@@ -50,6 +51,9 @@ const item = (t: TimelineItem) => {
     future: t.end && t.end !== 'now' && toM(t.end) > nowM ? pct(nowM) : null,
   };
 };
+// Liste mobile : du plus récent au plus ancien, l'emploi en cours d'abord
+const recent = [...timeline].sort((a, b) => toM(b.start) - toM(a.start) || Number(!!b.current) - Number(!!a.current)).map(item);
+const VISIBLES = 5;
 const monthNames = lang === 'fr'
   ? ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.']
   : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -116,6 +120,22 @@ const monthNames = lang === 'fr'
     </div>
   </div>
 
+  <div class="chrono__list">
+    {[recent.slice(0, VISIBLES), recent.slice(VISIBLES)].map((part, k) => {
+      const liste = (
+        <ul>
+          {part.map((t) => (
+            <li class:list={[{ 'is-current': t.current }]}>
+              <span class="chrono__when tnum">{t.label}</span>
+              <span><strong>{t.title}</strong><br />{t.org}</span>
+            </li>
+          ))}
+        </ul>
+      );
+      return k === 0 ? liste : <details><summary>{tr('Voir le début du parcours', 'Show earlier steps')}</summary>{liste}</details>;
+    })}
+  </div>
+
   <figcaption class="fig-source">
     {lang === 'fr' ? (
       <><strong>Source :</strong> CV de Mattéo Louet. Les périodes indiquées à l’année sont placées de septembre à juin (année scolaire) ; la partie hachurée du cycle ingénieur est à venir.</>
@@ -172,16 +192,10 @@ const monthNames = lang === 'fr'
 </script>
 
 <style>
-  .chrono__scroll {
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: thin;
-  }
   .chrono__plot {
     position: relative;
-    min-width: 760px;
     padding-top: 28px;
-    padding-bottom: 6px;
+    padding-bottom: 24px;
     cursor: crosshair;
   }
   .chrono__axis { position: absolute; inset: 0 0 auto 0; height: 20px; }
@@ -207,10 +221,12 @@ const monthNames = lang === 'fr'
   }
   .chrono__now .meta {
     position: absolute;
-    bottom: -18px;
+    bottom: 0;
     left: -1px;
     transform: translateX(-50%);
-    color: var(--accent);
+    color: var(--accent-ink);
+    background: var(--paper);
+    padding: 3px 4px 0;
     white-space: nowrap;
     font-size: 10px;
   }
@@ -228,11 +244,13 @@ const monthNames = lang === 'fr'
     padding-left: 6px;
     z-index: 2;
   }
-  .chrono__row { position: relative; height: 50px; }
+  .chrono__row { position: relative; height: 54px; }
   .chrono__item {
     position: absolute;
     top: 6px;
-    height: 40px;
+    height: 44px;
+    display: flex; /* un bouton centre son contenu : sans cela, le texte touche la barre */
+    align-items: flex-start;
     min-width: 10px;
     padding: 0;
     border: 0;
@@ -297,8 +315,16 @@ const monthNames = lang === 'fr'
   .lg--pt { width: 7px; }
   .lg--cur { width: 18px; background: var(--accent); }
 
+  .chrono__list { display: none; }
+  .chrono__list li { display: grid; grid-template-columns: 7.2rem 1fr; gap: 12px; padding-block: 9px; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.35; }
+  .chrono__list strong { font-weight: 600; }
+  .chrono__when { font-size: 13px; color: var(--ink-2); padding-top: 1px; }
+  .chrono__list .is-current .chrono__when { color: var(--accent-ink); }
+  .chrono__list summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+
   @media (hover: none) { .chrono__hint { display: none; } }
-  @media (max-width: 760px) {
-    .chrono__scroll { margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); }
+  @media (max-width: 860px) {
+    .chrono__scroll, .chrono__hint, .chrono .fig-source { display: none; }
+    .chrono__list { display: block; }
   }
 </style>
