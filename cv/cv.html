@@ -68,6 +68,7 @@
   h4:not(:first-of-type) { margin-top: 8pt; }
   .skills-grid { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 6pt; }
   .skills-grid li, .soft li, .langs li, .acts li { font-size: 9pt; line-height: 1.65; font-weight: 500; }
+  .langs li { letter-spacing: -.012em; } /* la ligne « Anglais » tient sur une seule ligne */
 
   /* projets : grille 3 × 2, colonnes de largeur égale */
   .projects { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 16pt; row-gap: 5pt; }
@@ -111,8 +112,8 @@ const education = [
 const hard = [['Python', 'pandas', 'scikit-learn', 'PyTorch', 'Java', 'Scala', 'C'], ['Qlik Sense', 'Talend', 'PowerBI', 'Streamlit', 'MySQL', 'Postman', 'Matlab']];
 const soft = T(['Méthode 5S', 'Méthode agile', 'Travail en équipe', 'Autonomie', 'Communication'],
                ['5S method', 'Agile methods', 'Teamwork', 'Autonomy', 'Communication']);
-const langs = T(['Français : langue maternelle', 'Anglais : B2 (certification Cambridge FCE)', 'Espagnol : B1'],
-                ['French: native language', 'English: B2 (Cambridge FCE certificate)', 'Spanish: B1']);
+const langs = T(['Français : langue maternelle', 'Anglais : B2, Cambridge FCE, TOEIC 940/990', 'Espagnol : B1'],
+                ['French: native language', 'English: B2, Cambridge FCE, TOEIC 940/990', 'Spanish: B1']);
 const acts = T(['Professeur de danse', 'Boxe', 'Œnologie'], ['Dance teacher', 'Boxing', 'Oenology']);
 
 const exp = [
