@@ -42,7 +42,7 @@ function Dumbbell() {
       {[0.86, 0.88, 0.9, 0.92, 0.94, 0.96].map((v) => (
         <g key={v}>
           <line x1={sx(v)} x2={sx(v)} y1={TOP - 8} y2={VH - 22} stroke="var(--hair)" strokeDasharray="2 4" />
-          <text x={sx(v)} y={VH - 6} textAnchor="middle" fontSize="10" fill="#888" className="mono">
+          <text x={sx(v)} y={VH - 6} textAnchor="middle" fontSize="10" fill="var(--g-888888)" className="mono">
             {fmt(v, 2)}
           </text>
         </g>
@@ -65,7 +65,7 @@ function Dumbbell() {
             {gain > 0.004 && (
               <line x1={sx(m.default.ap) + 5} x2={sx(m.tuned.ap) - 7} y1={y} y2={y} stroke="var(--ink-2)" strokeWidth="1.4" markerEnd="url(#arrow)" />
             )}
-            <circle cx={sx(m.default.ap)} cy={y} r="4.5" fill="var(--paper)" stroke="#9a9a96" strokeWidth="1.3" />
+            <circle cx={sx(m.default.ap)} cy={y} r="4.5" fill="var(--paper)" stroke="var(--g-9a9a96)" strokeWidth="1.3" />
             <circle cx={sx(m.tuned.ap)} cy={y} r="6" fill={ink} stroke="var(--paper)" strokeWidth="2" />
             <text x={RIGHT + 18} y={y + 4} fontSize="11.5" fill={ink} className="mono" fontWeight={m.chosen ? 600 : 400}>
               {fmt(m.tuned.ap)}
@@ -122,7 +122,7 @@ function Table() {
                     key={c.key}
                     className="mono rounded-cell px-2 py-1.5 text-[11.5px]"
                     style={{
-                      background: m.chosen ? `rgba(42,120,214,${0.08 + t * 0.22})` : `rgba(23,23,23,${0.03 + t * 0.14})`,
+                      background: `color-mix(in srgb, var(${m.chosen ? "--blue" : "--ink"}) ${((m.chosen ? 0.08 + t * 0.22 : 0.03 + t * 0.14) * 100).toFixed(1)}%, transparent)`,
                       color: m.chosen ? "var(--blue)" : "var(--ink)",
                     }}
                   >
@@ -155,7 +155,7 @@ export function Models() {
     >
       <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-dim">
         <span className="inline-flex items-center gap-2">
-          <span className="size-2.5 rounded-full border-[1.3px] border-[#9a9a96]" /> {tr("default settings", "réglages par défaut")}
+          <span className="size-2.5 rounded-full border-[1.3px] border-[var(--g-9a9a96)]" /> {tr("default settings", "réglages par défaut")}
         </span>
         <span className="inline-flex items-center gap-2">
           <span className="size-2.5 rounded-full bg-ink-2" /> {tr("after tuning (grid search)", "après optimisation (recherche en grille)")}
@@ -170,7 +170,7 @@ export function Models() {
 
       <h3 className="mt-14 text-[14px] font-[540] text-ink">{tr("All scores after tuning", "Tous les scores après optimisation")}</h3>
       <p className="mt-1 mb-4 max-w-[580px] text-[12px] text-dim">
-        {tr("Darker = better in that column. Recall and precision depend on each model’s default threshold; we set our own in step 07.", "Plus foncé = meilleur dans la colonne. Rappel et précision dépendent du seuil par défaut de chaque modèle ; nous fixons le nôtre à l’étape 07.")}
+        {tr("Stronger shade = better in that column. Recall and precision depend on each model’s default threshold; we set our own in step 07.", "Teinte plus marquée = meilleur dans la colonne. Rappel et précision dépendent du seuil par défaut de chaque modèle ; nous fixons le nôtre à l’étape 07.")}
       </p>
       <Table />
 
@@ -185,7 +185,7 @@ export function Models() {
 
 function Fact({ value, note }: { value: string; note: string }) {
   return (
-    <div className="bg-white p-4">
+    <div className="bg-sheet p-4">
       <div className="mono text-[22px] text-ink">{value}</div>
       <div className="mt-1 text-[12px] leading-snug text-dim">{note}</div>
     </div>

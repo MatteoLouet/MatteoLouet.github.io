@@ -36,8 +36,8 @@ const BANDS: [string, number, number][] = [
 
 const makeBandConfig = (tr: <T,>(en: T, fr: T) => T) =>
   ({
-    imminent: { label: tr("Alarm is right", "Alarme justifiée"), colors: { light: ["#e5484d"] } },
-    healthy: { label: tr("Alarm is early", "Alarme prématurée"), colors: { light: ["#2a78d6"] } },
+    imminent: { label: tr("Alarm is right", "Alarme justifiée"), colors: { light: ["var(--red)"] } },
+    healthy: { label: tr("Alarm is early", "Alarme prématurée"), colors: { light: ["var(--blue)"] } },
   }) satisfies ChartConfig;
 
 function firstRing(e: (typeof engines)[number], threshold: number) {
@@ -53,7 +53,7 @@ function BandTip({ active, payload }: { active?: boolean; payload?: { payload: B
   const b = payload[0].payload;
   const share = b.imminent ?? b.healthy ?? 0;
   return (
-    <div className="rounded-tile border border-hair bg-white px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="rounded-tile border border-hair bg-sheet px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium text-ink">{b.band} {tr("flights left", "vols restants")}</div>
       <div className="num text-dim">
         {tr("alarm on", "alarme active sur")} <span className="text-ink">{(share * 100).toFixed(1)}%</span> {tr("of", "de")} {b.rows.toLocaleString("en-US")} {tr("flights", "vols")}
@@ -158,13 +158,13 @@ export function Aging() {
         {[0, 0.25, 0.5, 0.75, 1].map((v) => (
           <g key={v}>
             <line x1={PAD.l} x2={VW - PAD.r} y1={sy(v)} y2={sy(v)} stroke="var(--hair)" strokeDasharray="2 4" />
-            <text x={PAD.l - 8} y={sy(v) + 4} textAnchor="end" fontSize="11" fill="#666" className="num">
+            <text x={PAD.l - 8} y={sy(v) + 4} textAnchor="end" fontSize="11" fill="var(--g-666666)" className="num">
               {v === 0 ? "0" : v === 1 ? "1" : String(v).replace(/^0/, "")}
             </text>
           </g>
         ))}
         {[150, 100, 50, WIN, 0].map((r) => (
-          <text key={r} x={sx(r)} y={VH - 8} textAnchor="middle" fontSize="11" fill="#666" className="num">
+          <text key={r} x={sx(r)} y={VH - 8} textAnchor="middle" fontSize="11" fill="var(--g-666666)" className="num">
             {r === 0 ? "fail" : r}
           </text>
         ))}
@@ -172,7 +172,7 @@ export function Aging() {
 
         <g fill="none" strokeLinejoin="round">
           {engines.map((e) => (
-            <path key={e.unit} d={e.path} stroke={e.imminent ? "#f2bcbe" : "#dcdcd9"} strokeWidth="0.7" opacity="0.85" />
+            <path key={e.unit} d={e.path} stroke={e.imminent ? "var(--rose)" : "var(--g-dcdcd9)"} strokeWidth="0.7" opacity="0.85" />
           ))}
         </g>
 
@@ -197,8 +197,8 @@ export function Aging() {
       <div className="mt-2 flex flex-wrap items-center justify-between gap-4">
         <Legend
           items={[
-            { swatch: <Swatch color="#f0b3b5" />, label: tr("engines that were about to fail", "moteurs en fin de vie") },
-            { swatch: <Swatch color="#d6d6d3" />, label: tr("healthy engines", "moteurs sains") },
+            { swatch: <Swatch color="var(--rose)" />, label: tr("engines that were about to fail", "moteurs en fin de vie") },
+            { swatch: <Swatch color="var(--g-d6d6d3)" />, label: tr("healthy engines", "moteurs sains") },
           ]}
         />
         <span className="text-[12px] text-dim">{tr("flights left before failure →", "vols restants avant la panne →")}</span>

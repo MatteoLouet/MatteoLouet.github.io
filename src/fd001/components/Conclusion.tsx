@@ -33,7 +33,7 @@ export function Conclusion() {
 
 function Big({ value, label, tone = "text-ink" }: { value: string; label: string; tone?: string }) {
   return (
-    <div className="bg-white p-5">
+    <div className="bg-sheet p-5">
       <div className={`mono text-[30px] leading-none ${tone}`}>{value}</div>
       <div className="mt-2 text-[12px] leading-snug text-dim">{label}</div>
     </div>

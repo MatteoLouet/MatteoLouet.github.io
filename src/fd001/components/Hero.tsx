@@ -6,10 +6,28 @@ import { useLang, useTr } from "@/i18n";
 const Turbofan = lazy(() => import("anatomy-figures/turbofan"));
 
 const TOKENS = {
-  "--anatomy-card": "#fafafa",
-  "--anatomy-paper": "#fafafa",
-  "--anatomy-lit": "#e5484d",
+  light: { "--anatomy-card": "#fafafa", "--anatomy-paper": "#fafafa", "--anatomy-lit": "#e5484d" },
+  dark: { "--anatomy-card": "#151513", "--anatomy-paper": "#151513", "--anatomy-lit": "#ee5d61" },
 } as const;
+
+/** Thème du portfolio : le choix du visiteur (data-theme), sinon le réglage du système. */
+function useTheme(): "light" | "dark" {
+  const [dark, setDark] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const sync = () => setDark(root.dataset.theme ? root.dataset.theme === "dark" : mq.matches);
+    const mo = new MutationObserver(sync);
+    mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+    mq.addEventListener("change", sync);
+    sync();
+    return () => {
+      mo.disconnect();
+      mq.removeEventListener("change", sync);
+    };
+  }, []);
+  return dark ? "dark" : "light";
+}
 
 const SHADOW_CSS = `
 .iso-plate{padding:0!important;box-shadow:none!important;border:none!important;background:transparent!important;margin:0!important;width:100%!important}
@@ -29,7 +47,7 @@ type Readout = { status: string; n1: number; thrust: number; tgt: number };
 
 const PARSE = /^(.+?) · N1 ([\d.]+)% · (\d+) kN · TGT (-?\d+)°C/;
 
-function useTurbofan() {
+function useTurbofan(theme: "light" | "dark") {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLElement | null>(null);
   const [lever, setLeverState] = useState(0);
@@ -75,7 +93,7 @@ function useTurbofan() {
       window.clearInterval(timer);
       stop();
     };
-  }, []);
+  }, [theme]);
 
   const setLever = useCallback((target: number) => {
     const st = stage.current;
@@ -130,7 +148,7 @@ function Lever({ value, onChange }: { value: number; onChange: (v: number) => vo
             onChange(Math.round(Math.min(1, Math.max(0, map[e.key])) * 10) / 10);
           }
         }}
-        className="relative h-[232px] w-[46px] shrink-0 cursor-ns-resize touch-none rounded-[13px] border border-hair bg-white outline-none focus-visible:ring-2 focus-visible:ring-ink/15"
+        className="relative h-[232px] w-[46px] shrink-0 cursor-ns-resize touch-none rounded-[13px] border border-hair bg-sheet outline-none focus-visible:ring-2 focus-visible:ring-ink/15"
       >
         <span className="absolute inset-y-[12px] left-1/2 w-[3px] -translate-x-1/2 rounded-full bg-track" />
         <span
@@ -141,7 +159,7 @@ function Lever({ value, onChange }: { value: number; onChange: (v: number) => vo
           <span key={d.at} className="absolute left-[7px] h-px w-[6px] bg-faint" style={{ top: top(d.at) }} />
         ))}
         <span
-          className="absolute left-1/2 grid h-[18px] w-[38px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-ink bg-white shadow-[0_2px_6px_-1px_rgba(0,0,0,0.18)] transition-[top] duration-200 ease-out"
+          className="absolute left-1/2 grid h-[18px] w-[38px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-ink bg-sheet shadow-[0_2px_6px_-1px_rgba(0,0,0,0.18)] transition-[top] duration-200 ease-out"
           style={{ top: top(value) }}
         >
           <span className="grid gap-[2px]">
@@ -206,7 +224,8 @@ const FACTS = [
 const STATUS_FR: Record<string, string> = { idle: "ralenti", "spooling up": "montée en régime", "spooling down": "baisse de régime", running: "en marche", stable: "stable" };
 
 export function Hero() {
-  const { host, lever, readout, setLever } = useTurbofan();
+  const theme = useTheme();
+  const { host, lever, readout, setLever } = useTurbofan(theme);
   const moving = readout.status.startsWith("spooling");
   const lang = useLang();
   const tr = useTr();
@@ -230,7 +249,7 @@ export function Hero() {
       <div className="mt-6 grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_196px] md:gap-10">
         <div ref={host} className="mx-auto w-full max-w-[540px]">
           <Suspense fallback={<div className="aspect-[600/560] w-full" />}>
-            <Turbofan theme="light" tokens={TOKENS} className="w-full" />
+            <Turbofan key={theme} theme={theme} tokens={TOKENS[theme]} className="w-full" />
           </Suspense>
         </div>
 

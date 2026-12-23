@@ -14,8 +14,8 @@ const median = Math.round((sorted[sorted.length / 2 - 1] + sorted[sorted.length 
 
 const makeConfig = (tr: <T,>(en: T, fr: T) => T) =>
   ({
-    healthy: { label: tr("Healthy (y = 0)", "Sain (y = 0)"), colors: { light: ["#d4d4d4"] } },
-    warning: { label: tr(`Last ${W} cycles (y = 1)`, `${W} derniers cycles (y = 1)`), colors: { light: ["#e5484d"] } },
+    healthy: { label: tr("Healthy (y = 0)", "Sain (y = 0)"), colors: { light: ["var(--g-d4d4d4)"] } },
+    warning: { label: tr(`Last ${W} cycles (y = 1)`, `${W} derniers cycles (y = 1)`), colors: { light: ["var(--red)"] } },
   }) satisfies ChartConfig;
 
 type Row = (typeof rows)[number];
@@ -25,7 +25,7 @@ function LifeTip({ active, payload }: { active?: boolean; payload?: { payload: R
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-tile border border-hair bg-white px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="rounded-tile border border-hair bg-sheet px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium text-ink">{tr("Engine", "Moteur")} {row.unit}</div>
       <div className="num text-dim">{row.life} {tr("flights until it broke", "vols avant la panne")}</div>
     </div>
@@ -80,7 +80,7 @@ export function Lives() {
       <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
         <Legend
           items={[
-            { swatch: <Swatch color="#d4d4d4" />, label: tr("healthy", "sain") },
+            { swatch: <Swatch color="var(--g-d4d4d4)" />, label: tr("healthy", "sain") },
             { swatch: <Swatch color="var(--red)" />, label: tr(`last ${W} flights: about to fail`, `${W} derniers vols : sur le point de lâcher`) },
           ]}
         />

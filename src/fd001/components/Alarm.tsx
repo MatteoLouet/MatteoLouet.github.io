@@ -8,9 +8,9 @@ import { useStore } from "@/state";
 import { useTr } from "@/i18n";
 
 const config = {
-  recall: { label: "Recall", colors: { light: ["#e5484d"] } },
-  precision: { label: "Precision", colors: { light: ["#2a78d6"] } },
-  f2: { label: "F2", colors: { light: ["#4a3aa7"] } },
+  recall: { label: "Recall", colors: { light: ["var(--red)"] } },
+  precision: { label: "Precision", colors: { light: ["var(--blue)"] } },
+  f2: { label: "F2", colors: { light: ["var(--violet)"] } },
 } satisfies ChartConfig;
 const FR_LABEL = { recall: "Rappel", precision: "Précision", f2: "F2" } as const;
 
@@ -21,7 +21,7 @@ function CurveTip({ active, payload }: { active?: boolean; payload?: { payload: 
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="num grid min-w-32 gap-1 rounded-tile border border-hair bg-white px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="num grid min-w-32 gap-1 rounded-tile border border-hair bg-sheet px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium text-ink">{tr("threshold", "seuil")} {fmt(row.t, 2)}</div>
       {(["recall", "precision", "f2"] as const).map((k) => (
         <div key={k} className="flex items-center justify-between gap-4">

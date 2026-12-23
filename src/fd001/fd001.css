@@ -23,6 +23,42 @@
   --blue: #2a78d6;
   --violet: #4a3aa7;
   --healthy: #d4d4d4;
+  --rose: #f1b8ba;
+
+  /* Gris des schémas et des courbes : chacun a son équivalent en mode sombre, plus bas */
+  --g-3a3a3a: #3a3a3a;
+  --g-666666: #666666;
+  --g-888888: #888888;
+  --g-8a8a86: #8a8a86;
+  --g-9a9a96: #9a9a96;
+  --g-a6a6a3: #a6a6a3;
+  --g-b9b9b6: #b9b9b6;
+  --g-bdbdba: #bdbdba;
+  --g-c6c6c2: #c6c6c2;
+  --g-c9c9c4: #c9c9c4;
+  --g-c9c9c6: #c9c9c6;
+  --g-cdcdc8: #cdcdc8;
+  --g-cfcfca: #cfcfca;
+  --g-cfcfcb: #cfcfcb;
+  --g-cfcfcf: #cfcfcf;
+  --g-d3d3cf: #d3d3cf;
+  --g-d4d4d4: #d4d4d4;
+  --g-d6d6d2: #d6d6d2;
+  --g-d6d6d3: #d6d6d3;
+  --g-d9d9d4: #d9d9d4;
+  --g-dcdcd8: #dcdcd8;
+  --g-dcdcd9: #dcdcd9;
+  --g-e2e2de: #e2e2de;
+  --g-e2e2df: #e2e2df;
+  --g-e6e6e3: #e6e6e3;
+  --g-e9e9e5: #e9e9e5;
+  --g-eeeeeb: #eeeeeb;
+  --g-efefec: #efefec;
+  --g-f2f2f0: #f2f2f0;
+  --g-f3f3f1: #f3f3f1;
+  --g-f4f4f2: #f4f4f2;
+  --g-f7f7f5: #f7f7f5;
+  --g-ffffff: #ffffff;
 
   --background: var(--sheet);
   --foreground: var(--ink);
@@ -30,6 +66,115 @@
   --border: var(--hair);
   --primary: var(--ink);
   --muted-fill: var(--track);
+}
+
+/* Mode sombre : mêmes règles que src/styles/tokens.css (choix du visiteur, sinon réglage du système) */
+:root[data-theme="dark"] .fd001 {
+  color-scheme: dark;
+  --paper: #151513;
+  --sheet: #1e1d1a;
+  --ink: #ecebe5;
+  --ink-2: #c4c1b8;
+  --muted: #a8a59d;
+  --faint: #8a877f;
+  --hair: #363530;
+  --track: #2c2b27;
+  --red: #ee5d61;
+  --red-wash: rgba(238, 93, 97, 0.14);
+  --blue: #6ea8f0;
+  --violet: #a99bf2;
+  --healthy: #55534c;
+  --rose: #7a3a3c;
+  --g-3a3a3a: #e2e1dd;
+  --g-666666: #b6b5b1;
+  --g-888888: #94938f;
+  --g-8a8a86: #93928e;
+  --g-9a9a96: #83827e;
+  --g-a6a6a3: #777672;
+  --g-b9b9b6: #64635f;
+  --g-bdbdba: #605f5b;
+  --g-c6c6c2: #575652;
+  --g-c9c9c4: #555450;
+  --g-c9c9c6: #54534f;
+  --g-cdcdc8: #51504c;
+  --g-cfcfca: #4f4e4a;
+  --g-cfcfcb: #4e4d49;
+  --g-cfcfcf: #4d4c48;
+  --g-d3d3cf: #4a4945;
+  --g-d4d4d4: #484743;
+  --g-d6d6d2: #474642;
+  --g-d6d6d3: #474642;
+  --g-d9d9d4: #454440;
+  --g-dcdcd8: #41403c;
+  --g-dcdcd9: #41403c;
+  --g-e2e2de: #3b3a36;
+  --g-e2e2df: #3b3a36;
+  --g-e6e6e3: #373632;
+  --g-e9e9e5: #34332f;
+  --g-eeeeeb: #2f2e2a;
+  --g-efefec: #2e2d29;
+  --g-f2f2f0: #2b2a26;
+  --g-f3f3f1: #2a2925;
+  --g-f4f4f2: #292824;
+  --g-f7f7f5: #262521;
+  --g-ffffff: #1d1c18;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fd001 {
+    color-scheme: dark;
+    --paper: #151513;
+    --sheet: #1e1d1a;
+    --ink: #ecebe5;
+    --ink-2: #c4c1b8;
+    --muted: #a8a59d;
+    --faint: #8a877f;
+    --hair: #363530;
+    --track: #2c2b27;
+    --red: #ee5d61;
+    --red-wash: rgba(238, 93, 97, 0.14);
+    --blue: #6ea8f0;
+    --violet: #a99bf2;
+    --healthy: #55534c;
+    --rose: #7a3a3c;
+    --g-3a3a3a: #e2e1dd;
+    --g-666666: #b6b5b1;
+    --g-888888: #94938f;
+    --g-8a8a86: #93928e;
+    --g-9a9a96: #83827e;
+    --g-a6a6a3: #777672;
+    --g-b9b9b6: #64635f;
+    --g-bdbdba: #605f5b;
+    --g-c6c6c2: #575652;
+    --g-c9c9c4: #555450;
+    --g-c9c9c6: #54534f;
+    --g-cdcdc8: #51504c;
+    --g-cfcfca: #4f4e4a;
+    --g-cfcfcb: #4e4d49;
+    --g-cfcfcf: #4d4c48;
+    --g-d3d3cf: #4a4945;
+    --g-d4d4d4: #484743;
+    --g-d6d6d2: #474642;
+    --g-d6d6d3: #474642;
+    --g-d9d9d4: #454440;
+    --g-dcdcd8: #41403c;
+    --g-dcdcd9: #41403c;
+    --g-e2e2de: #3b3a36;
+    --g-e2e2df: #3b3a36;
+    --g-e6e6e3: #373632;
+    --g-e9e9e5: #34332f;
+    --g-eeeeeb: #2f2e2a;
+    --g-efefec: #2e2d29;
+    --g-f2f2f0: #2b2a26;
+    --g-f3f3f1: #2a2925;
+    --g-f4f4f2: #292824;
+    --g-f7f7f5: #262521;
+    --g-ffffff: #1d1c18;
+  }
+}
+
+@custom-variant dark {
+  :root[data-theme="dark"] & { @slot; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) & { @slot; } }
 }
 
 @theme inline {
@@ -47,6 +192,7 @@
   --color-border: var(--border);
   --color-primary: var(--primary);
   --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-dim: var(--muted);
@@ -177,7 +323,7 @@
 .fd001 input[type="range"].dial:active::-webkit-slider-thumb,
 .fd001 input[type="range"].dial:focus-visible::-webkit-slider-thumb {
   transform: scale(1.15);
-  box-shadow: 0 0 0 4px rgba(23, 23, 23, 0.06);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

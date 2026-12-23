@@ -122,11 +122,3 @@
     color-scheme: dark;
   }
 }
-/* Zones qui restent toujours claires (le site C-MAPSS intégré, conçu en clair) */
-.theme-light {
-  --paper: #f5f3ee; --paper-2: #edeae3; --paper-3: #e9e5dc;
-  --ink: #181818; --ink-2: #66645f; --ink-3: #77746c; --rule: #d8d5ce;
-  --accent: #cc1505; --accent-ink: #cc1505; --tip-sub: #b9b6ae;
-  color: var(--ink);
-  color-scheme: light;
-}

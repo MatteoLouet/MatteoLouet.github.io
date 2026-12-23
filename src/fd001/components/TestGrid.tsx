@@ -11,13 +11,13 @@ const STYLE: Record<Verdict, { fill: string; stroke: string; label: string; fr: 
   detected: { fill: "var(--red)", stroke: "var(--red)", label: "failure caught", fr: "panne détectée" },
   missed: { fill: "var(--paper)", stroke: "var(--red)", label: "failure missed", fr: "panne manquée" },
   "false alarm": { fill: "var(--ink-2)", stroke: "var(--ink-2)", label: "false alarm", fr: "fausse alarme" },
-  quiet: { fill: "var(--paper)", stroke: "#cfcfcf", label: "healthy, quiet", fr: "sain, silencieux" },
+  quiet: { fill: "var(--paper)", stroke: "var(--g-cfcfcf)", label: "healthy, quiet", fr: "sain, silencieux" },
 };
 
 function Glyph({ verdict, size = 26 }: { verdict: Verdict; size?: number }) {
   const s = STYLE[verdict];
   const filled = verdict === "detected" || verdict === "false alarm";
-  const inner = filled ? "rgba(255,255,255,0.75)" : s.stroke;
+  const inner = filled ? (s.fill === "var(--red)" ? "rgba(255,255,255,0.75)" : "color-mix(in srgb, var(--paper) 75%, transparent)") : s.stroke;
   return (
     <svg viewBox="0 0 26 26" width={size} height={size} aria-hidden className="block">
       <circle cx="13" cy="13" r="11" fill={s.fill} stroke={s.stroke} strokeWidth="1.4" />
@@ -148,7 +148,7 @@ function Stat({ label, hint, value, color, ci }: { label: string; hint: string; 
             style={{ left: `${ci[0] * 100}%`, width: `${(ci[1] - ci[0]) * 100}%` }}
           />
         )}
-        <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-ink" style={{ left: `${value * 100}%` }} />
+        <span className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-sheet bg-ink" style={{ left: `${value * 100}%` }} />
       </dd>
       {ci && (
         <dd className="mono text-[10.5px] text-faint">
@@ -176,10 +176,10 @@ function Matrix({ counts }: { counts: Record<Verdict, number> }) {
         <span className="px-1 text-dim">{tr("no alarm", "pas d’alarme")}</span>
         <span className="self-center text-right text-dim">{tr("about to fail", "fin de vie")}</span>
         {cell("detected", "bg-red text-white", tr("caught", "détectées"))}
-        {cell("missed", "bg-white text-red shadow-[inset_0_0_0_1.5px_var(--red)]", tr("missed", "manquées"))}
+        {cell("missed", "bg-sheet text-red shadow-[inset_0_0_0_1.5px_var(--red)]", tr("missed", "manquées"))}
         <span className="self-center text-right text-dim">{tr("healthy", "sain")}</span>
-        {cell("false alarm", "bg-ink-2 text-white", tr("false alarm", "fausses alarmes"))}
-        {cell("quiet", "bg-white text-ink shadow-[inset_0_0_0_1px_var(--hair)]", tr("quiet", "silences"))}
+        {cell("false alarm", "bg-ink-2 text-paper", tr("false alarm", "fausses alarmes"))}
+        {cell("quiet", "bg-sheet text-ink shadow-[inset_0_0_0_1px_var(--hair)]", tr("quiet", "silences"))}
       </div>
     </div>
   );
@@ -222,7 +222,7 @@ function Roc({ threshold }: { threshold: number }) {
         <rect x={sx(0)} y={sy(1)} width={sx(1) - sx(0)} height={sy(0) - sy(1)} fill="none" stroke="var(--hair)" />
         <line x1={sx(0)} y1={sy(0)} x2={sx(1)} y2={sy(1)} stroke="var(--faint)" strokeDasharray="3 3" strokeWidth="0.8" />
         {CURVES.filter((c) => !c.chosen).map((c) => (
-          <path key={c.name} d={path(c.pts)} fill="none" stroke="#cfcfcb" strokeWidth="1" />
+          <path key={c.name} d={path(c.pts)} fill="none" stroke="var(--g-cfcfcb)" strokeWidth="1" />
         ))}
         {CURVES.filter((c) => c.chosen).map((c) => (
           <path key={c.name} d={path(c.pts)} fill="none" stroke="var(--blue)" strokeWidth="2" strokeLinejoin="round" />
@@ -233,10 +233,10 @@ function Roc({ threshold }: { threshold: number }) {
         </text>
         {[0, 0.5, 1].map((v) => (
           <g key={v}>
-            <text x={sx(v)} y={S - pad + 14} textAnchor="middle" fontSize="9" className="mono" fill="#888">
+            <text x={sx(v)} y={S - pad + 14} textAnchor="middle" fontSize="9" className="mono" fill="var(--g-888888)">
               {v}
             </text>
-            <text x={pad - 6} y={sy(v) + 3} textAnchor="end" fontSize="9" className="mono" fill="#888">
+            <text x={pad - 6} y={sy(v) + 3} textAnchor="end" fontSize="9" className="mono" fill="var(--g-888888)">
               {v}
             </text>
           </g>
@@ -253,7 +253,7 @@ function Roc({ threshold }: { threshold: number }) {
           <span className="h-0.5 w-4 bg-blue" /> {tr("logistic regression", "régression logistique")} · AUC {fmt(data.testMetrics.auc)}
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-px w-4 bg-[#cfcfcb]" /> {tr("the 6 others", "les 6 autres")}
+          <span className="h-px w-4 bg-[var(--g-cfcfcb)]" /> {tr("the 6 others", "les 6 autres")}
         </span>
       </div>
     </div>
