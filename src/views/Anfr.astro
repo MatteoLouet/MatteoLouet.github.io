@@ -43,6 +43,11 @@ const FW = 1100, FH = 420, m = { l: 52, r: 190, t: 20, b: 34 };
 const fx = (i: number) => m.l + (i / (A.length - 1)) * (FW - m.l - m.r);
 const fy = (v: number) => m.t + (1 - v / 0.6) * (FH - m.t - m.b);
 const path = (vs: number[]) => 'M' + vs.map((v, i) => `${fx(i).toFixed(1)},${fy(v).toFixed(1)}`).join('L');
+// Version téléphone : dessinée à la largeur de l'écran, donc avec des textes à taille normale
+const SW = 350, SH = 300, sm = { l: 38, r: 14, t: 26, b: 28 };
+const sx = (i: number) => sm.l + (i / (A.length - 1)) * (SW - sm.l - sm.r);
+const sy = (v: number) => sm.t + (1 - v / 0.6) * (SH - sm.t - sm.b);
+const spath = (vs: number[]) => 'M' + vs.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join('L');
 const series = [
   { k: 'tc', v: h.part_towerco, l: t('TowerCos', 'TowerCos') },
   { k: 'op', v: h.part_operateur, l: t('Opérateurs', 'Operators') },
@@ -144,7 +149,7 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
         <span class="meta"><span class="accent">Fig. 1</span>&nbsp;&nbsp;<span id="an-f1">{t('Part des supports, France métropolitaine, export d’octobre', 'Share of sites, metropolitan France, October export')}</span></span>
         <span class="meta meta--ink2">ANFR</span>
       </div>
-      <svg viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t(`Part TowerCo de ${pc(h.part_towerco[i0])} à ${pc(h.part_towerco[i1])}, part opérateurs de ${pc(h.part_operateur[i0])} à ${pc(h.part_operateur[i1])}, de ${A[i0]} à ${A[i1]}.`, `TowerCo share from ${pc(h.part_towerco[i0])} to ${pc(h.part_towerco[i1])}, operator share from ${pc(h.part_operateur[i0])} to ${pc(h.part_operateur[i1])}, ${A[i0]} to ${A[i1]}.`)}>
+      <svg class="grand" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t(`Part TowerCo de ${pc(h.part_towerco[i0])} à ${pc(h.part_towerco[i1])}, part opérateurs de ${pc(h.part_operateur[i0])} à ${pc(h.part_operateur[i1])}, de ${A[i0]} à ${A[i1]}.`, `TowerCo share from ${pc(h.part_towerco[i0])} to ${pc(h.part_towerco[i1])}, operator share from ${pc(h.part_operateur[i0])} to ${pc(h.part_operateur[i1])}, ${A[i0]} to ${A[i1]}.`)}>
         {[0, 0.2, 0.4, 0.6].map((v) => (
           <g><line class="an-grid" x1={m.l} x2={FW - m.r} y1={fy(v)} y2={fy(v)} /><text class="an-ax" x={m.l - 8} y={fy(v) + 4} text-anchor="end">{pc(v)}</text></g>
         ))}
@@ -160,6 +165,26 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
           </g>
         ))}
       </svg>
+      <div class="petit">
+        <ul class="an-leg">
+          {series.map((s) => <li><i class={`an-leg__${s.k}`}></i>{s.l} <strong>{pc(s.v[i1])}</strong></li>)}
+        </ul>
+        <svg viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
+          {[0, 0.2, 0.4, 0.6].map((v) => (
+            <g><line class="an-grid" x1={sm.l} x2={SW - sm.r} y1={sy(v)} y2={sy(v)} /><text class="an-ax" x={sm.l - 6} y={sy(v) + 4} text-anchor="end">{pc(v)}</text></g>
+          ))}
+          {A.map((y, i) => (i % 2 === 0 ? <text class="an-ax" x={sx(i)} y={SH - 8} text-anchor="middle">{y}</text> : null))}
+          {ev.map((e, i) => (
+            <g><line class="an-ev" x1={sx(yr(e.y))} x2={sx(yr(e.y))} y1={sm.t - 6} y2={SH - sm.b} /><text class="an-ax an-ax--ev" x={sx(yr(e.y))} y={sm.t - 12} text-anchor={i ? 'start' : 'middle'}>{e.l}</text></g>
+          ))}
+          {series.map((s) => (
+            <g>
+              <path class={`an-l an-l--${s.k}`} d={spath(s.v)} />
+              {s.v.map((v, i) => <circle class={`an-p an-p--${s.k}`} cx={sx(i)} cy={sy(v)} r="3" />)}
+            </g>
+          ))}
+        </svg>
+      </div>
       <figcaption class="small muted">{t(
         `Les deux sauts sont visibles dans le registre : en 2020, SFR passe de ${pc(P.SFR[yr(2019)], 1)} à ${pc(P.SFR[yr(2020)], 1)} des supports et Hivory apparaît à ${pc(P.HIVORY[yr(2020)], 1)} ; en 2022, Orange passe de ${pc(P.ORANGE[yr(2021)], 1)} à ${pc(P.ORANGE[yr(2022)], 1)} et TOTEM apparaît à ${pc(P.TOTEM[yr(2022)], 1)}.`,
         `Both jumps are visible in the register: in 2020, SFR drops from ${pc(P.SFR[yr(2019)], 1)} to ${pc(P.SFR[yr(2020)], 1)} of sites and Hivory appears at ${pc(P.HIVORY[yr(2020)], 1)}; in 2022, Orange drops from ${pc(P.ORANGE[yr(2021)], 1)} to ${pc(P.ORANGE[yr(2022)], 1)} and TOTEM appears at ${pc(P.TOTEM[yr(2022)], 1)}.`
@@ -240,6 +265,10 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
   .an-lab--tc { fill: var(--blue); }
   .an-lab--op { fill: var(--accent-ink); }
   .an-lab--q4 { fill: var(--ink); font-weight: 400; }
+  .an-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; margin-top: var(--s-2); }
+  .an-leg i { display: inline-block; width: 14px; height: 0; border-top: 3px solid var(--blue); vertical-align: middle; margin-right: 6px; }
+  .an-leg .an-leg__op { border-color: var(--accent); }
+  .an-leg .an-leg__q4 { border-top: 2px dashed var(--ink); }
 
   .an-reco { list-style: decimal; padding-left: 1.4em; display: grid; gap: 8px; max-width: 44rem; margin-inline: auto; }
   @media (max-width: 640px) {

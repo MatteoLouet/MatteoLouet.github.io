@@ -45,6 +45,18 @@ const points = REG.map((r, k) => {
   });
   return { ...r, cy, poses, moy: N.dice[r.k].moy, med: N.dice[r.k].med };
 });
+// Version téléphone : le nom de la région passe au-dessus de sa rangée
+const SW = 350, SROW = 104, STOP = 34, SH = 3 * SROW + 24;
+const sx = (v: number) => 10 + v * (SW - 24);
+const petits = REG.map((r, k) => {
+  const poses: { x: number; y: number }[] = [], cy = STOP + SROW * k + 30;
+  [...d.patients].map((p) => p[k]).sort((a, b) => a - b).forEach((v) => {
+    const x = sx(v); let j = 0, y = cy;
+    while (poses.some((q) => Math.hypot(q.x - x, q.y - y) < 6.2)) { j++; y = cy + (j % 2 ? 1 : -1) * Math.ceil(j / 2) * 3.2; }
+    poses.push({ x, y });
+  });
+  return { ...r, cy, poses, moy: N.dice[r.k].moy, med: N.dice[r.k].med };
+});
 const sousMoitie = (k: number) => d.patients.filter((p) => p[k] < 0.5).length;
 
 const SEQ = [
@@ -234,7 +246,7 @@ const ETAPES = [
     <Brain3D lang={lang} />
     <figure class="br-fig">
       <figcaption>{t('Dice de chaque patient, par région (40 patients)', 'Dice of each patient, by region (40 patients)')}</figcaption>
-      <div class="br-scroll" tabindex="0" role="group" aria-label={t('Graphique, défilement horizontal possible', 'Chart, may scroll horizontally')}>
+      <div class="br-scroll grand" tabindex="0" role="group" aria-label={t('Graphique, défilement horizontal possible', 'Chart, may scroll horizontally')}>
       <svg viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={points.map((p) => `${p.l}: ${t('moyenne', 'mean')} ${n(p.moy, 2)}, ${t('médiane', 'median')} ${n(p.med, 2)}`).join('. ')}>
         {[0, 0.25, 0.5, 0.75, 1].map((v) => <g><line class="br-grid" x1={fx(v)} x2={fx(v)} y1={TOP} y2={FH - 28} /><text class="br-ax" x={fx(v)} y={FH - 8} text-anchor="middle">{n(v, v % 0.5 ? 2 : v % 1 ? 1 : 0)}</text></g>)}
         {points.map((p, k) => (
@@ -247,6 +259,20 @@ const ETAPES = [
           </g>
         ))}
       </svg>
+      </div>
+      <div class="petit">
+        <p class="br-legm"><span class="br-legm__moy">{t('moyenne', 'mean')}</span> <span class="br-legm__med">{t('médiane', 'median')}</span></p>
+        <svg viewBox={`0 0 ${SW} ${SH}`} aria-hidden="true">
+          {[0, 0.25, 0.5, 0.75, 1].map((v) => <g><line class="br-grid" x1={sx(v)} x2={sx(v)} y1="0" y2={SH - 22} /><text class="br-ax" x={sx(v)} y={SH - 5} text-anchor={v === 1 ? 'end' : v === 0 ? 'start' : 'middle'}>{n(v, v % 0.5 ? 2 : v % 1 ? 1 : 0)}</text></g>)}
+          {petits.map((p) => (
+            <g>
+              <text class="br-reg br-reg--m" x="10" y={p.cy - 32}>{p.l}</text>
+              {p.poses.map((q) => <circle class="br-pt" cx={q.x} cy={q.y} r="3" />)}
+              <line class="br-med" x1={sx(p.med)} x2={sx(p.med)} y1={p.cy - 24} y2={p.cy + 24} />
+              <line class="br-moy" x1={sx(p.moy)} x2={sx(p.moy)} y1={p.cy - 24} y2={p.cy + 24} />
+            </g>
+          ))}
+        </svg>
       </div>
     </figure>
     <p>{t(`Pour le cœur tumoral, le Dice médian est de ${n(N.dice.TC.med, 2)}, mais ${sousMoitie(1)} patients sur 40 sont en dessous de 0,5. Pour la partie rehaussée, ils sont ${sousMoitie(2)}. La taille de la région joue un rôle important : le Dice moyen est de ${n(d.petits.et, 2)} lorsque la partie rehaussée est absente ou inférieure à 1 cm³, contre ${n(d.petits.et_autres, 2)} au-delà.`, `For the tumour core, the median Dice is ${n(N.dice.TC.med, 2)}, but ${sousMoitie(1)} patients out of 40 are below 0.5. For the enhancing part, there are ${sousMoitie(2)}. The size of the region plays an important role: the mean Dice is ${n(d.petits.et, 2)} when the enhancing part is absent or smaller than 1 cm³, against ${n(d.petits.et_autres, 2)} above that.`)}</p>
@@ -389,6 +415,11 @@ const ETAPES = [
   .br-med { stroke: var(--blue); }
   .br-lab { font-size: 14px; fill: var(--accent-ink); }
   .br-lab--med { fill: var(--blue); }
+  .br-fig .petit svg { min-width: 0; }
+  .br-reg--m { font-size: 14px; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; }
+  .br-legm { display: flex; gap: 18px; font-size: 14px; margin-bottom: 8px; }
+  .br-legm span::before { content: ''; display: inline-block; width: 3px; height: 14px; margin-right: 7px; vertical-align: -2px; background: var(--accent); }
+  .br-legm .br-legm__med::before { background: var(--blue); }
   @media (max-width: 1024px) {
     .br-seuil { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
     .br-plan ol { grid-template-columns: repeat(3, 1fr); }
@@ -399,5 +430,10 @@ const ETAPES = [
     .br-seuil { padding: var(--s-2); }
     .br-tab th, .br-tab td { padding-left: 6px; }
     .br-tab { font-size: 14px; }
+    .br-fig--col svg { min-width: 0; }
+    .br-fig--col .br-ax { font-size: 17px; }
+    .br-fig--col svg { overflow: visible; }
+    .br-fig--col .br-lab { font-size: 20px; }
+    .br-scroll .br-ax, .br-scroll .br-lab { font-size: 18px; }
   }
 </style>

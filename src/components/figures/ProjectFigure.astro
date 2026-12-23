@@ -455,4 +455,10 @@ const seq = kind === 'sequence' ? {
   .msg--hi { stroke: var(--accent); stroke-width: 2; }
   .arrhead { fill: var(--ink); }
   .arrhead--hi { fill: var(--accent); }
+
+  /* Téléphone : la vignette est trop petite pour ses graduations ; la légende sous l'image dit ce qu'elle montre */
+  @media (max-width: 640px) {
+    .pf :global(.ax-label) { display: none; }
+    .tw-lab-tc, .tw-lab-op { font-size: 27px; text-anchor: end; transform: translate(112px, -20px); }
+  }
 </style>
