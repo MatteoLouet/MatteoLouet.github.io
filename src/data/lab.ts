@@ -16,7 +16,7 @@ export const corpus: L<Doc[]> = {
     { id: 'chatbot', title: 'Chatbot TF-IDF', text: "Chatbot qui génère une réponse à l'aide d'une matrice TF-IDF : les mots de la question sont pondérés par leur rareté puis comparés aux documents du corpus." },
     { id: 'rover', title: 'RoverRun', text: "Programme en langage C qui optimise les déplacements d'un véhicule : structures de données, algorithmes d'optimisation et recherche de chemin." },
     { id: 'messagerie', title: 'Messagerie instantanée', text: 'Application de messagerie instantanée permettant la communication entre plusieurs appareils.' },
-    { id: 'langues', title: 'Langues et loisirs', text: 'Français langue maternelle, anglais niveau B2 certification Cambridge FCE, espagnol B1. Professeur de danse, boxe et œnologie.' },
+    { id: 'langues', title: 'Langues et loisirs', text: 'Français langue maternelle, anglais niveau B2, certification Cambridge FCE et TOEIC 940/990, espagnol B1. Professeur de danse, boxe et œnologie.' },
     { id: 'competences', title: 'Outils', text: 'Python, pandas, scikit-learn, Plotly, TypeScript, React, SQL et MySQL, Java, C, Matlab, Postman, Qlik Sense, Talend, Power BI. Méthode agile et méthode 5S.' },
   ],
   en: [
@@ -28,7 +28,7 @@ export const corpus: L<Doc[]> = {
     { id: 'chatbot', title: 'TF-IDF chatbot', text: 'Chatbot that generates an answer using a TF-IDF matrix: the words of the question are weighted by their rarity, then compared with the documents of the corpus.' },
     { id: 'rover', title: 'RoverRun', text: 'Program written in the C language that optimises the moves of a vehicle: data structures, optimisation algorithms and path search.' },
     { id: 'messagerie', title: 'Instant messenger', text: 'Instant messaging application enabling communication between several devices.' },
-    { id: 'langues', title: 'Languages and hobbies', text: 'French native speaker, English B2 level with the Cambridge FCE certificate, Spanish B1. Dance teacher, boxing and wine tasting.' },
+    { id: 'langues', title: 'Languages and hobbies', text: 'French native speaker, English B2 level with the Cambridge FCE certificate and a TOEIC score of 940/990, Spanish B1. Dance teacher, boxing and wine tasting.' },
     { id: 'competences', title: 'Tools', text: 'Python, pandas, scikit-learn, Plotly, TypeScript, React, SQL and MySQL, Java, C, Matlab, Postman, Qlik Sense, Talend, Power BI. Agile method and 5S method.' },
   ],
 };
