@@ -1,0 +1,32 @@
+---
+/** Page introuvable. GitHub Pages sert ce fichier unique pour toute adresse inconnue : le texte est donc bilingue. */
+import Base from '../layouts/Base.astro';
+import { href } from '../i18n';
+---
+<Base lang="fr" title="Page introuvable · Mattéo Louet" description="Cette page n’existe pas ou a été retirée." noindex>
+  <section class="wrap nf">
+    <p class="meta accent">404</p>
+    <div class="g12 nf__cols">
+      <div class="nf__col" data-nf="fr">
+        <h1 class="nf__t">Page introuvable</h1>
+        <p class="lead">Cette page n’existe pas ou a été retirée.</p>
+        <p class="nf__l"><a class="link" href={href('home', 'fr', 'travaux')}>Voir les projets</a><a class="link" href={href('home', 'fr')}>Retour à l’accueil</a></p>
+      </div>
+      <div class="nf__col" data-nf="en" lang="en">
+        <h2 class="nf__t">Page not found</h2>
+        <p class="lead">This page does not exist or has been removed.</p>
+        <p class="nf__l"><a class="link" href={href('home', 'en', 'travaux')}>See the projects</a><a class="link" href={href('home', 'en')}>Back to the home page</a></p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-block: var(--s-7) var(--s-8); min-height: 70vh; }
+  .nf__cols { margin-top: var(--s-3); row-gap: var(--s-6); }
+  .nf__col { grid-column: span 6; border-top: 1px solid var(--ink); padding-top: var(--s-3); }
+  .nf__t { font-family: var(--f-display); font-size: clamp(36px, 4.4vw, 64px); font-weight: 650; letter-spacing: -0.035em; line-height: 1; }
+  .nf .lead { margin-top: var(--s-2); }
+  .nf__l { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: var(--s-4); }
+  @media (max-width: 640px) { .nf__col { grid-column: 1 / -1; } }
+</style>
