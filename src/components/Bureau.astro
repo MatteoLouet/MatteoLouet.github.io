@@ -92,7 +92,7 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
     const racine = document.documentElement;
     const charger = async () => {
       try {
-        const [{ monter }] = await Promise.all([import('../lib/bureau'), document.fonts.ready]);
+        const { monter } = await import('../lib/bureau');
         let vue = '';
         const s = await monter(scene, $<HTMLCanvasElement>('canvas'), {
           modele: '/models/matteo.glb', ecran: JSON.parse(el.dataset.ecran!), couts: JSON.parse(el.dataset.couts!), slugs: JSON.parse(el.dataset.slugs!),

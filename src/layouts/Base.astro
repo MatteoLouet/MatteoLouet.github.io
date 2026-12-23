@@ -77,6 +77,8 @@ const altEn = new URL(switchPath(Astro.url.pathname, 'en'), Astro.site);
           } catch (e) { return; }
           r.classList.add('ouv');
           var l = document.createElement('link'); l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = '/models/matteo.glb'; document.head.appendChild(l);
+          // code de la scène demandé tout de suite ; l'adresse est écrite au build par astro.config.mjs
+          '%SCENE%'.split(' ').forEach(function (u) { if (u[0] !== '/') return; var m = document.createElement('link'); m.rel = 'modulepreload'; m.href = u; document.head.appendChild(m); });
           var fin = function () { if (!r.classList.contains('ouv-scene')) r.classList.remove('ouv'); };
           setTimeout(fin, 3000);
           var gestes = ['pointerdown', 'keydown', 'wheel', 'touchmove'];

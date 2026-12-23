@@ -337,6 +337,7 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     while (o && !o.name) o = o.parent; return { nom: o?.name ?? '', ligne: l };
   }
   function aller(v: string) { if (v === vue || !(v in vues)) return; depart = copie(cam); k = 0; vue = v; survol = ''; eclairer(-1); opt.onSurvol?.('', 0, 0); opt.onVue?.(v); demande(); }
+  document.fonts.ready.then(() => { affichage.peindre(ligne); demande(); }); // la scène n'attend pas les polices : l'écran est repeint à leur arrivée
   function eclairer(l: number) { if (l !== ligne) { ligne = l; affichage.peindre(l); demande(); } }
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && visible) { const r = hote.getBoundingClientRect(); souris.set(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))); } }, { passive: true });
   canvas.addEventListener('pointermove', (e) => {
