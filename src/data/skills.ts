@@ -58,9 +58,11 @@ export const skills: SkillGroup[] = [
     n: 'E',
     domain: { fr: 'Machine learning', en: 'Machine learning' },
     items: [
-      { name: 'Classification', ctx: ['aca'], detail: 'C-MAPSS' },
+      { name: 'Classification', ctx: ['aca'], detail: 'scikit-learn, C-MAPSS' },
+      { name: { fr: 'Deep learning', en: 'Deep learning' }, ctx: ['aca'], detail: 'PyTorch' },
+      { name: { fr: 'Segmentation d’images', en: 'Image segmentation' }, ctx: ['aca'], detail: { fr: 'U-Net, IRM cérébrales', en: 'U-Net, brain MRI' } },
       { name: { fr: 'Validation croisée groupée', en: 'Grouped cross-validation' }, ctx: ['aca'] },
-      { name: { fr: 'Régression / prédiction', en: 'Regression / prediction' }, ctx: ['aca'] },
+      { name: { fr: 'Régression / prédiction', en: 'Regression / prediction' }, ctx: ['aca'], detail: { fr: 'consommation électrique', en: 'electricity demand' } },
       { name: 'TF-IDF', ctx: ['aca'], detail: 'NLP' },
     ],
   },
