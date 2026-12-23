@@ -26,7 +26,7 @@ export const site = {
       en: ['Exploring data.', 'Building systems.'],
     },
     intro: {
-      fr: "Je conçois des flux de données, de l'ETL au tableau de bord, et je transforme des jeux de données en figures qu'on peut lire et interroger.",
+      fr: "Je conçois des flux de données, de l'ETL au tableau de bord, et je transforme des jeux de données en indicateurs qu'on peut lire et interroger.",
       en: 'I build data pipelines, from ETL to dashboard, and turn datasets into figures people can read and question.',
     },
   },
