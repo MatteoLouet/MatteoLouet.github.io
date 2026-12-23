@@ -22,7 +22,7 @@ const next = projects.slice(i + 1).concat(projects.slice(0, i)).find((x) => x.ca
 const title = pick(p.title, lang);
 const study = t('Étude de cas', 'Case study');
 ---
-<Base lang={lang} title={`${title} · Mattéo Louet`} description={pick(p.dek, lang)} section={`${study} ${p.n}`}>
+<Base lang={lang} title={`${title} · Mattéo Louet`} description={pick(p.dek, lang)} section={`${study} ${p.n}`} image={{ src: `/og/${slug}-${lang}.png`, alt: `${title} · ${pick(p.figCaption, lang)}` }}>
   <article class="cs">
     <header class="wrap cs__head">
       <nav class="cs__crumbs meta meta--ink2" aria-label={t('Fil d’Ariane', 'Breadcrumb')}>
