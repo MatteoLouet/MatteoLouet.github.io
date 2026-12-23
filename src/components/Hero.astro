@@ -1,107 +1,107 @@
 ---
+/* Ouverture de l'accueil : titre et présentation à gauche, bureau 3D à droite. */
 import { site } from '../data/site';
-import { href, pick, type Lang } from '../i18n';
+import { pick, type Lang } from '../i18n';
+import Bureau from './Bureau.astro';
 import Chronogram from './Chronogram.astro';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 ---
 <section class="hero" id="sommaire" data-section={t('Sommaire', 'Contents')} aria-labelledby="hero-title">
-  <div class="wrap">
-    <p class="meta meta--ink2 hero__kicker enter">{pick(site.hero.kicker, lang)}</p>
-    <h1 class="display hero__title" id="hero-title">
-      {pick(site.hero.headline, lang).map((line, i) => (
-        <span class:list={['hero__line enter', { 'hero__line--indent': i === 1 }]} style={`--delay:${60 + i * 80}ms`}>{line}</span>
-      ))}
-    </h1>
-
-    <div class="g12 hero__body enter" style="--delay:220ms">
-      <dl class="hero__facts">
-        <div><dt class="meta meta--ink2">{t('Poste', 'Role')}</dt><dd>{t('Data Analyst en alternance, Ministère des Armées', 'Apprentice Data Analyst, French Ministry of the Armed Forces')}</dd></div>
-        <div><dt class="meta meta--ink2">{t('Formation', 'Education')}</dt><dd>{t('Cycle ingénieur Big Data & ML, Efrei Paris', 'Big Data & ML engineering degree, Efrei Paris')}</dd></div>
-      </dl>
-      <div class="hero__intro">
+  <div class="wrap hero__top">
+    <div class="hero__texte">
+      <p class="meta meta--ink2 hero__kicker enter">{pick(site.hero.kicker, lang)}</p>
+      <h1 class="display hero__title" id="hero-title">
+        {pick(site.hero.headline, lang).map((line, i) => (
+          <span class="hero__line enter" style={`--delay:${60 + i * 80}ms`}>{line}</span>
+        ))}
+      </h1>
+      <div class="hero__intro enter" style="--delay:220ms">
         <p class="lead">{pick(site.hero.intro, lang)}</p>
         <p class="hero__links">
           <a class="link link-arrow" href={pick(site.contact.cv, lang)} download>{t('Télécharger le CV', 'Download the CV')} <span class="muted small">(PDF)</span> <span class="arr" aria-hidden="true">↓</span></a>
           <a class="link" href="#travaux">{t('Voir les projets', 'See the projects')}</a>
         </p>
-        <ul class="hero__cas" aria-label={t('Deux études de cas', 'Two case studies')}>
-          <li>
-            <a class="link" href={href('cmapss', lang)}>{t('Prédire la panne d’un moteur d’avion', 'Predicting an aircraft engine failure')}</a>
-            <span>scikit-learn · {t('21 pannes détectées sur 25', '21 of 25 failures detected')}</span>
-          </li>
-          <li>
-            <a class="link" href={href('brain', lang)}>{t('Délimiter une tumeur cérébrale sur une IRM', 'Outlining a brain tumour on an MRI scan')}</a>
-            <span>PyTorch · {t('Dice de 0,87 sur la lésion entière', 'Dice of 0.87 on the whole lesion')}</span>
-          </li>
-        </ul>
       </div>
     </div>
+    <div class="hero__bureau"><Bureau lang={lang} /></div>
+  </div>
 
-    <div class="hero__fig enter" style="--delay:300ms">
-      <Chronogram lang={lang} />
-    </div>
+  <a class="suite" href="#parcours" data-suite>
+    <span class="wrap"><span class="meta">{t('Parcours, profil et projets', 'Background, profile and projects')}</span><span class="suite__fl" aria-hidden="true">↓</span></span>
+  </a>
+
+  <div class="wrap hero__suite" id="parcours">
+    <dl class="hero__facts reveal">
+      <div><dt class="meta meta--ink2">{t('Poste', 'Role')}</dt><dd>{t('Data Analyst en alternance, Ministère des Armées', 'Apprentice Data Analyst, French Ministry of the Armed Forces')}</dd></div>
+      <div><dt class="meta meta--ink2">{t('Formation', 'Education')}</dt><dd>{t('Cycle ingénieur Big Data & ML, Efrei Paris', 'Big Data & ML engineering degree, Efrei Paris')}</dd></div>
+    </dl>
+    <div class="hero__fig reveal"><Chronogram lang={lang} /></div>
   </div>
 </section>
 
-<style>
-  .hero { padding-top: var(--s-5); }
-  .hero__top { align-items: baseline; }
-  .hero__kicker { max-width: none; }
-  .hero__ed { grid-column: 7 / -1; text-align: right; }
+<script>
+  /* Repère de défilement : il laisse d'abord regarder le bureau. Il arrive 8 s après l'affichage de la scène,
+     ou dès qu'on revient d'un objet, et disparaît pour de bon au premier défilement. */
+  const repere = document.querySelector<HTMLElement>('[data-suite]');
+  if (repere) {
+    let minuteur = 0, ouvert = false, fini = false;
+    const montrer = () => { if (!fini && !ouvert) repere.classList.add('est-la'); };
+    const dans = (ms: number) => { clearTimeout(minuteur); minuteur = window.setTimeout(montrer, ms); };
+    dans(14000); // si la scène 3D ne se charge pas
+    document.addEventListener('bureau:pret', () => dans(8000));
+    document.addEventListener('bureau:vue', (e) => {
+      ouvert = !!(e as CustomEvent<string>).detail;
+      if (ouvert) { clearTimeout(minuteur); repere.classList.remove('est-la'); } else dans(1500);
+    });
+    const defile = () => {
+      if (scrollY < 40) return;
+      fini = true; clearTimeout(minuteur); repere.classList.remove('est-la'); removeEventListener('scroll', defile);
+    };
+    addEventListener('scroll', defile, { passive: true }); defile();
+  }
+</script>
 
+<style>
+  .hero__top {
+    display: grid;
+    grid-template-columns: calc(4.8 * var(--t-display)) minmax(0, 1fr); /* la ligne la plus longue du titre, à sa taille d'origine */
+    column-gap: clamp(16px, 2.5vw, 40px);
+    align-items: start;
+    min-height: min(calc(100svh - 48px), 900px);
+    padding-block: var(--s-4);
+  }
   .hero__title {
-    margin-top: var(--s-5);
+    margin-top: var(--s-3);
     margin-left: -0.04em; /* compensation optique de l'approche */
   }
-  .hero__line { display: block; }
-  .hero__line--indent { padding-left: calc((100% + var(--gutter)) / 12 * 2); }
-
-  .hero__body {
-    margin-top: var(--s-6);
-    row-gap: var(--s-4);
-    align-items: start;
-  }
-  .hero__facts {
-    grid-column: 1 / span 4;
-    border-top: 1px solid var(--ink);
-  }
-  .hero__facts > div {
-    display: grid;
-    grid-template-columns: 9ch 1fr;
-    gap: 12px;
-    padding-block: 9px 10px;
-    border-bottom: 1px solid var(--rule);
-    font-size: 14px;
-    line-height: 1.35;
-  }
+  .hero__line { display: block; text-wrap: balance; }
+  .hero__intro { margin-top: var(--s-4); }
+  .hero__intro .lead { max-width: 27em; }
+  .hero__links { margin-top: var(--s-3); display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; }
+  .hero__bureau { min-width: 0; margin-right: calc(-0.5 * var(--margin)); }
+  .hero__suite { margin-top: var(--s-5); scroll-margin-top: 72px; }
+  .suite { position: fixed; inset: auto 0 0; z-index: 40; background: var(--paper); border-top: 1px solid var(--rule); text-decoration: none; color: var(--ink-2); opacity: 0; visibility: hidden; transform: translateY(100%); transition: opacity var(--dur-in) var(--ease-in), transform var(--dur-in) var(--ease-in), visibility 0s var(--dur-in), color var(--dur); }
+  .suite.est-la { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .suite:hover { color: var(--accent-ink); }
+  .suite:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+  .suite .wrap { display: flex; justify-content: center; align-items: center; gap: 10px; height: 34px; }
+  .suite__fl { font-size: 15px; line-height: 1; }
+  .hero__facts { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--gutter); border-top: 1px solid var(--ink); }
+  .hero__facts > div { display: grid; grid-template-columns: 9ch 1fr; gap: 12px; padding-block: 9px 10px; border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.35; }
   .hero__facts dt { padding-top: 2px; }
-  .hero__intro { grid-column: 7 / span 6; }
-  .hero__intro .lead { max-width: 30em; }
-  .hero__links {
-    margin-top: var(--s-3);
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 28px;
-    font-size: 15px;
-  }
-  .hero__cas { margin-top: var(--s-3); border-top: 1px solid var(--rule); }
-  .hero__cas li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 20px; padding-block: 9px; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.4; }
-  .hero__cas span { color: var(--ink-2); font-size: 14px; }
-  .hero__fig { margin-top: var(--s-7); }
+  .hero__fig { margin-top: var(--s-6); }
 
-  @media (max-width: 1024px) {
-    .hero__ed { grid-column: 5 / -1; }
-    .hero__line--indent { padding-left: 0; }
-    .hero__facts { grid-column: 1 / -1; order: 2; }
-    .hero__intro { grid-column: 1 / -1; }
+  @media (prefers-reduced-motion: reduce) { .suite { transform: none; transition: none; } }
+  @media (max-width: 900px) {
+    .suite { display: none; } /* la scène dépasse déjà de l'écran : on descend naturellement */
+    .hero__top { grid-template-columns: minmax(0, 1fr); min-height: 0; row-gap: var(--s-3); padding-bottom: 0; }
+    .hero__intro { margin-top: var(--s-4); }
+    .hero__bureau { margin-inline: calc(-1 * var(--margin)); }
   }
   @media (max-width: 640px) {
-    .hero { padding-top: var(--s-4); }
-    .hero__ed { display: none; }
-    .hero__title { margin-top: var(--s-4); font-size: clamp(44px, 13.4vw, 64px); }
-    .hero__body { margin-top: var(--s-4); }
-    .hero__fig { margin-top: var(--s-6); }
+    .hero__title { font-size: clamp(44px, 13.4vw, 64px); }
+    .hero__facts { grid-template-columns: 1fr; }
   }
 </style>

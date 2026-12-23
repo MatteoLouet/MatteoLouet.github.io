@@ -1,0 +1,124 @@
+---
+/* Bureau 3D : une sélection de projets, un objet chacun ; l'ordinateur liste toutes les études de cas.
+   Le script et le modèle ne se chargent que lorsque la scène approche de l'écran. */
+import { projects } from '../data/projects';
+import rover from '../data/rover.json';
+import { href, pick, type L, type Lang } from '../i18n';
+const { lang } = Astro.props as { lang: Lang };
+const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
+/* Projets présents sur le bureau, MAX_OBJETS au plus. Pour en remplacer un : changer sa ligne ici,
+   et son objet dans src/lib/bureau-objets.ts. Un projet absent d'ici reste sur l'écran et dans la section Projets. */
+const MAX_OBJETS = 8, MAX_LIGNES = 10;
+const noms: Record<string, L> = {
+  cmapss: { fr: 'Moteurs d’avion', en: 'Jet engines' }, brain: { fr: 'IRM cérébrale', en: 'Brain MRI' }, pathfinding: { fr: 'Rues de Paris', en: 'Streets of Paris' },
+  anfr: { fr: 'Antennes-relais', en: 'Mobile masts' }, consommation: { fr: 'Électricité', en: 'Electricity' }, roverrun: { fr: 'RoverRun', en: 'RoverRun' }, cdataframe: { fr: 'CDataframe', en: 'CDataframe' },
+};
+const etudes = projects.filter((p) => p.caseStudy).map((p) => ({
+  slug: p.slug, n: p.n, titre: pick(p.title, lang), genre: pick(p.category, lang), url: href(p.caseStudy!, lang),
+}));
+const choisis = etudes.filter((p) => noms[p.slug]);
+if (choisis.length > MAX_OBJETS) console.warn(`[bureau] ${choisis.length} projets choisis pour ${MAX_OBJETS} places : ${choisis.slice(MAX_OBJETS).map((p) => p.slug).join(', ')} ne sera pas sur le bureau.`);
+const liste = choisis.slice(0, MAX_OBJETS).map((p) => ({ ...p, nom: pick(noms[p.slug], lang) }));
+
+// Écran : toutes les études de cas, dans l'ordre du site ; au-delà de MAX_LIGNES, un lien vers la section Projets
+const lignes = etudes.slice(0, MAX_LIGNES).map((p) => ({ n: p.n, texte: p.titre.split(/\s?: /)[0], url: p.url }));
+if (etudes.length > MAX_LIGNES) lignes.push({ n: '→', texte: t(`Voir les ${etudes.length} études de cas`, `See all ${etudes.length} case studies`), url: href('home', lang, 'travaux') });
+const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
+---
+<div class="bureau" data-bureau data-profil={href('home', lang, 'profil')} data-slugs={JSON.stringify(liste.map((p) => p.slug))} data-ecran={JSON.stringify(ecran)} data-couts={JSON.stringify(rover.map.costs)} data-noms={JSON.stringify({ ordinateur: t('Voir l’écran', 'See the screen'), personnage: t('Mon profil', 'About me'), ...Object.fromEntries(liste.map((p) => [p.slug, p.nom])) })}>
+  <div class="scene">
+    <canvas role="img" aria-label={t('Mattéo Louet en personnage 3D à son bureau. Autour de son ordinateur, des objets qui représentent des projets.', 'Mattéo Louet as a 3D character at a desk. Around the laptop, objects that represent the projects.')}></canvas>
+    <p class="etat" data-etat>{t('Chargement de la scène…', 'Loading the scene…')}</p>
+    <span class="bulle" data-bulle aria-hidden="true"></span>
+    <p class="meta meta--ink2 invite" data-invite>{t('Chaque objet ouvre un projet', 'Each object opens a project')}</p>
+    <button class="retour" type="button" data-retour hidden>← {t('Tout le bureau', 'Whole desk')}</button>
+    {liste.map((p) => (
+      <div class="fiche" data-fiche={p.slug} hidden>
+        <p class="meta meta--ink2">{p.genre}</p>
+        <p class="h3 fiche__titre">{p.titre}</p>
+        <a class="fiche__lien" href={p.url}>{t('Lire l’étude de cas', 'Read the case study')} →</a>
+      </div>
+    ))}
+  </div>
+  <ul class="choix" aria-label={t('Objets du bureau', 'Objects on the desk')}>
+    {liste.map((p) => <li><button type="button" data-aller={p.slug} aria-pressed="false" disabled><span class="meta">{p.n}</span> {p.nom}</button></li>)}
+  </ul>
+</div>
+<style>
+  .scene { position: relative; container-type: inline-size; height: min(calc(100svh - 252px), 680px); min-height: 400px; overflow: hidden; }
+  canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--dur-in) var(--ease-in); touch-action: pan-y; }
+  .est-pret canvas { opacity: 1; }
+  .etat { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--ink-2); font-size: var(--t-small); }
+  .est-pret .etat { display: none; }
+  .invite { position: absolute; inset: auto 0 6px; margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity var(--dur-in) var(--ease-in); }
+  .est-pret .invite:not(.est-cachee) { opacity: 1; transition-delay: 0.9s; }
+  .est-pret .invite.est-cachee { transition-delay: 0s; }
+  .bulle { position: absolute; left: 0; top: 0; padding: 5px 10px; background: var(--ink); color: var(--paper); font: 400 13px var(--f-text); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur); }
+  .bulle.on { opacity: 1; }
+  button { font: 400 15px var(--f-text); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); cursor: pointer; min-height: 44px; padding: 0 14px; transition: background var(--dur), color var(--dur), border-color var(--dur); }
+  button:hover:not(:disabled), button[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  button:focus-visible, .fiche__lien:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  button:disabled { cursor: default; color: var(--ink-3); }
+  .retour { position: absolute; left: 0; top: 12px; }
+  .fiche { position: absolute; left: 0; bottom: 16px; width: min(340px, 100%); padding: 22px 24px; background: var(--paper); border-top: 3px solid var(--accent); animation: fiche var(--dur-in) var(--ease-in) both; }
+  .fiche[hidden], .retour[hidden] { display: none; }
+  .fiche p { margin: 0; }
+  .fiche .fiche__titre { margin: 10px 0 14px; text-wrap: balance; }
+  .fiche__lien { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+  @keyframes fiche { from { opacity: 0; transform: translateY(16px); } }
+  .choix { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 8px 0 0; list-style: none; }
+  .choix button { padding: 0 11px; font-size: 14px; }
+  .choix span { margin-right: 4px; opacity: 0.7; }
+  @container (max-width: 700px) {
+    .fiche { left: 8px; right: 8px; bottom: 0; width: auto; padding: 14px 16px; }
+    .fiche .fiche__titre { margin: 6px 0; font-size: 22px; }
+    .retour { left: 8px; }
+  }
+  @media (max-width: 900px) {
+    .scene { height: min(64svh, 480px); min-height: 360px; }
+    .choix { padding-inline: var(--margin); }
+  }
+</style>
+<script>
+  for (const el of document.querySelectorAll<HTMLElement>('[data-bureau]')) {
+    const $ = <T extends HTMLElement>(s: string) => el.querySelector<T>(s)!;
+    const retour = $<HTMLButtonElement>('[data-retour]'), bulle = $('[data-bulle]'), scene = $('.scene');
+    const choix = [...el.querySelectorAll<HTMLButtonElement>('[data-aller]')], fiches = [...el.querySelectorAll<HTMLElement>('[data-fiche]')];
+    const noms = JSON.parse(el.dataset.noms!) as Record<string, string>;
+    const io = new IntersectionObserver(async ([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      try {
+        const [{ monter }] = await Promise.all([import('../lib/bureau'), document.fonts.ready]);
+        let vue = '';
+        const s = await monter(scene, $<HTMLCanvasElement>('canvas'), {
+          modele: '/models/matteo.glb', ecran: JSON.parse(el.dataset.ecran!), couts: JSON.parse(el.dataset.couts!), slugs: JSON.parse(el.dataset.slugs!),
+          onVue: (v) => {
+            vue = v; retour.hidden = !v; $('[data-invite]').classList.toggle('est-cachee', !!v);
+            el.dispatchEvent(new CustomEvent('bureau:vue', { detail: v, bubbles: true }));
+            for (const f of fiches) f.hidden = f.dataset.fiche !== v;
+            for (const b of choix) b.setAttribute('aria-pressed', String(b.dataset.aller === v));
+          },
+          onPerso: () => location.assign(el.dataset.profil!),
+          onSurvol: (n, x, y) => {
+            bulle.classList.toggle('on', !!noms[n]); if (!noms[n]) return;
+            bulle.textContent = noms[n]; bulle.style.transform = `translate(${Math.min(x + 14, scene.clientWidth - bulle.offsetWidth - 8)}px, ${Math.max(8, y - 40)}px)`;
+          },
+          onPret: () => { el.classList.add('est-pret'); el.dispatchEvent(new CustomEvent('bureau:pret', { bubbles: true })); for (const b of choix) b.disabled = false; },
+        });
+        for (const b of choix) {
+          if (!s.a(b.dataset.aller!)) b.parentElement!.hidden = true; // pas encore d'objet 3D pour ce projet
+          b.addEventListener('click', () => s.aller(vue === b.dataset.aller ? '' : b.dataset.aller!));
+          for (const ev of ['pointerenter', 'focus']) b.addEventListener(ev, () => s.montrer(b.dataset.aller!));
+          for (const ev of ['pointerleave', 'blur']) b.addEventListener(ev, () => s.montrer(''));
+        }
+        const fermer = () => { const b = choix.find((c) => c.dataset.aller === vue); s.aller(''); return b; };
+        retour.addEventListener('click', () => (fermer() ?? choix[0]).focus({ preventScroll: true }));
+        document.addEventListener('keydown', (k) => { if (k.key === 'Escape' && vue) (fermer() ?? choix[0]).focus({ preventScroll: true }); });
+      } catch (err) {
+        console.error(err);
+        $('[data-etat]').textContent = document.documentElement.lang === 'fr' ? 'La scène 3D ne peut pas s’afficher sur ce navigateur.' : 'This browser cannot display the 3D scene.';
+      }
+    }, { rootMargin: '300px' });
+    io.observe(el);
+  }
+</script>
