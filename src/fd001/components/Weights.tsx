@@ -51,7 +51,7 @@ export function Weights() {
             const star = STAR.has(e.id);
             const on = hover === e.id;
             const dim = hover !== null && !on;
-            const color = on ? "var(--ink)" : star ? "var(--red)" : "#c9c9c6";
+            const color = on ? "var(--ink)" : star ? "var(--red)" : "var(--g-c9c9c6)";
             const barL = (e.alone / maxAlone) * 150;
             const barR = (e.drop / maxDrop) * 170;
             return (
@@ -67,7 +67,7 @@ export function Weights() {
                   stroke={color}
                   strokeWidth={star || on ? 1.6 : 1}
                 />
-                <rect x={LEFT - 6 - barL} y={yl - 4} width={barL} height={8} rx={3} fill={star ? "var(--red)" : "#d4d4d4"} opacity={star ? 0.35 : 1} />
+                <rect x={LEFT - 6 - barL} y={yl - 4} width={barL} height={8} rx={3} fill={star ? "var(--red)" : "var(--g-d4d4d4)"} opacity={star ? 0.35 : 1} />
                 <circle cx={LEFT} cy={yl} r={3.2} fill={color} />
                 <text x={LEFT - 14 - barL} y={yl + 4} textAnchor="end" fontSize="12" fill={star || on ? "var(--ink)" : "var(--ink-2)"} fontWeight={star ? 600 : 450}>
                   {e.symbol}
@@ -76,7 +76,7 @@ export function Weights() {
                   </tspan>
                 </text>
 
-                <rect x={RIGHT + 6} y={yr - 4} width={barR} height={8} rx={3} fill={star ? "var(--red)" : "#404040"} opacity={star ? 1 : 0.75} />
+                <rect x={RIGHT + 6} y={yr - 4} width={barR} height={8} rx={3} fill={star ? "var(--red)" : "var(--ink-2)"} opacity={star ? 1 : 0.75} />
                 <circle cx={RIGHT} cy={yr} r={3.2} fill={color} />
                 <text x={RIGHT + 14 + barR} y={yr + 4} fontSize="12" fill={star || on ? "var(--ink)" : "var(--ink-2)"} fontWeight={star ? 600 : 450}>
                   {e.symbol}

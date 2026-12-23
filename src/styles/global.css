@@ -22,7 +22,8 @@ body {
 h1, h2, h3, h4, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 img, svg { display: block; max-width: 100%; }
-button { font: inherit; color: inherit; }
+button { font: inherit; }
+:where(button:not(.fd001 button)) { color: inherit; } /* le module C-MAPSS gère ses propres couleurs de boutons */
 a { color: inherit; }
 ::selection { background: var(--accent); color: var(--paper); }
 html { caret-color: var(--accent); scrollbar-color: var(--ink-3) var(--paper); accent-color: var(--accent); }

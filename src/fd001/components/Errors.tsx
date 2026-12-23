@@ -10,8 +10,8 @@ const W = data.meta.window;
 
 const makeScatterConfig = (tr: <T,>(en: T, fr: T) => T) =>
   ({
-    imminent: { label: tr("Truly imminent", "Panne réellement imminente"), colors: { light: ["#e5484d"] } },
-    healthy: { label: tr("Truly healthy", "Réellement sain"), colors: { light: ["#2a78d6"] } },
+    imminent: { label: tr("Truly imminent", "Panne réellement imminente"), colors: { light: ["var(--red)"] } },
+    healthy: { label: tr("Truly healthy", "Réellement sain"), colors: { light: ["var(--blue)"] } },
   }) satisfies ChartConfig;
 
 type Point = TestEngine & { wrong: boolean; alarm: boolean };
@@ -49,7 +49,7 @@ function PointTip({ active, payload }: { active?: boolean; payload?: { payload: 
   const p = payload[0].payload;
   const verdict = verdictOf(p, data.threshold.chosen);
   return (
-    <div className="rounded-tile border border-hair bg-white px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="rounded-tile border border-hair bg-sheet px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium text-ink">{tr("Engine", "Moteur")} {p.unit}</div>
       <div className="num text-dim">
         {p.rul} {tr("flights left", "vols restants")} · score <span className="text-ink">{p.score.toFixed(3)}</span>

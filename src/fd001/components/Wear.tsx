@@ -19,7 +19,7 @@ function WearTip({ active, payload }: { active?: boolean; payload?: { payload: R
   if (!active || !payload?.length) return null;
   const row = payload[0].payload;
   return (
-    <div className="rounded-tile border border-hair bg-white px-2.5 py-1.5 text-xs shadow-xl">
+    <div className="rounded-tile border border-hair bg-sheet px-2.5 py-1.5 text-xs shadow-xl">
       <div className="font-medium text-ink">{row.t === 0 ? tr("the flight it broke", "le vol de la panne") : tr(`${-row.t} flights before failure`, `${-row.t} vols avant la panne`)}</div>
       <div className="mono text-dim">
         {tr("average", "moyenne")} <span className="text-ink">{row.mean.toFixed(2)}</span>
@@ -48,13 +48,13 @@ function Mini({ sensor, on, onPick }: { sensor: Sensor; on: boolean; onPick: () 
       aria-label={`${sensor.symbol}: ${sname(sensor)}`}
       className={cn(
         "group relative flex flex-col gap-1 rounded-tile px-2.5 pt-2 pb-1.5 text-left transition-all duration-200",
-        on ? "bg-white shadow-[0_0_0_1px_var(--ink),0_6px_16px_-8px_rgba(0,0,0,0.3)]" : "hover:bg-white hover:shadow-[0_0_0_1px_var(--hair)]",
+        on ? "bg-sheet shadow-[0_0_0_1px_var(--ink),0_6px_16px_-8px_rgba(0,0,0,0.3)]" : "hover:bg-sheet hover:shadow-[0_0_0_1px_var(--hair)]",
       )}
     >
       <span className={cn("mono text-[10.5px] transition-colors", on ? "text-ink" : "text-dim group-hover:text-ink")}>{sensor.symbol}</span>
       <svg viewBox="0 0 100 30" preserveAspectRatio="none" className="h-7 w-full" aria-hidden>
         <rect x={x(values.length - 7)} y="0" width={100 - x(values.length - 7)} height="30" fill="var(--red-wash)" />
-        <path d={d} fill="none" stroke={on ? color : "#9a9a96"} strokeWidth={on ? 1.8 : 1.2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+        <path d={d} fill="none" stroke={on ? color : "var(--g-9a9a96)"} strokeWidth={on ? 1.8 : 1.2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       </svg>
     </button>
   );
@@ -82,12 +82,12 @@ function Split({ id }: { id: string }) {
       <div className="text-[12px] text-ink">{tr("Healthy vs. about to fail", "Sain vs. sur le point de lâcher")}</div>
       <div className="mt-0.5 text-[11px] text-dim">{tr(`all ${sensor.symbol} readings, split in two groups`, `toutes les mesures de ${sensor.symbol}, en deux groupes`)}</div>
       <svg viewBox={`0 0 ${VW} ${VH}`} className="mt-3 w-full" aria-label={tr(`Distribution of ${sensor.symbol} for healthy and failing flights`, `Distribution de ${sensor.symbol} pour les vols sains et les vols avant panne`)}>
-        <path d={area(hist.healthy)} fill="#bdbdba" fillOpacity="0.55" />
+        <path d={area(hist.healthy)} fill="var(--g-bdbdba)" fillOpacity="0.55" />
         <path d={area(hist.imminent)} fill={color} fillOpacity="0.55" />
         <line x1="0" x2={VW} y1={VH - 18} y2={VH - 18} stroke="var(--faint)" strokeWidth="0.8" />
         <line x1={zero} x2={zero} y1={8} y2={VH - 18} stroke="var(--hair)" strokeDasharray="2 3" />
         {[-4, -2, 0, 2, 4].map((v) => (
-          <text key={v} x={x(edges.indexOf(v))} y={VH - 4} textAnchor="middle" fontSize="9" fill="#888" className="mono">
+          <text key={v} x={x(edges.indexOf(v))} y={VH - 4} textAnchor="middle" fontSize="9" fill="var(--g-888888)" className="mono">
             {v > 0 ? `+${v}` : v}
           </text>
         ))}
@@ -95,7 +95,7 @@ function Split({ id }: { id: string }) {
       <div className="mt-2">
         <Legend
           items={[
-            { swatch: <Swatch color="#bdbdba" />, label: tr("healthy", "sain") },
+            { swatch: <Swatch color="var(--g-bdbdba)" />, label: tr("healthy", "sain") },
             { swatch: <Swatch color={color} />, label: tr("last 30 flights", "30 derniers vols") },
           ]}
         />
@@ -115,7 +115,7 @@ export function Wear() {
   const sname = useSensorName();
   const { sensor: id, setSensor } = useStore();
   const sensor = KEPT.find((s) => s.id === id) ?? KEPT[0];
-  const color = sensor.rises ? "#e5484d" : "#2a78d6";
+  const color = sensor.rises ? "var(--red)" : "var(--blue)";
 
   const rows = useMemo<Row[]>(
     () => data.trajectories[sensor.id].map((p) => ({ t: p.t, mean: p.mean, band: [p.lo, p.hi] })),

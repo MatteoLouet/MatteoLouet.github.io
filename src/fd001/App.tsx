@@ -29,10 +29,10 @@ function Version() {
   const tr = useTr();
   const { full, setFull } = useStore();
   const item = (on: boolean) =>
-    `min-h-[44px] cursor-pointer rounded-full px-4 text-[13px] transition-colors ${on ? "bg-ink text-white!" : "text-ink-2 hover:text-ink"}`;
+    `min-h-[44px] cursor-pointer rounded-full px-4 text-[13px] transition-colors ${on ? "bg-ink text-paper!" : "text-ink-2 hover:text-ink"}`;
   return (
     <div className="mt-16 flex flex-wrap items-center gap-x-5 gap-y-3">
-      <div role="group" aria-label={tr("Length of the analysis", "Longueur de l’analyse")} className="inline-flex rounded-full border border-hair bg-white p-1">
+      <div role="group" aria-label={tr("Length of the analysis", "Longueur de l’analyse")} className="inline-flex rounded-full border border-hair bg-sheet p-1">
         <button type="button" aria-pressed={!full} onClick={() => setFull(false)} className={item(!full)}>{tr("Key steps", "L’essentiel")}</button>
         <button type="button" aria-pressed={full} onClick={() => setFull(true)} className={item(full)}>{tr("Full analysis", "Analyse complète")}</button>
       </div>

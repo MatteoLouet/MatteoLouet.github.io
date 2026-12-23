@@ -89,7 +89,7 @@ function Blade({ x, w, rotor, skew = 1.6 }: { x: number; w: number; rotor: boole
     <path
       d={`M${x},${b} L${x + s},${t} Q${x + s + w / 2},${t - 0.8} ${x + s + w},${t} L${x + w},${b} Q${x + w / 2},${b + 0.8} ${x},${b} Z`}
       fill={rotor ? "var(--ink-2)" : "var(--sheet)"}
-      stroke={rotor ? "none" : "#bdbdba"}
+      stroke={rotor ? "none" : "var(--g-bdbdba)"}
       strokeWidth={0.7}
       opacity={rotor ? 0.86 : 1}
     />
@@ -101,7 +101,7 @@ function Disk({ x, to }: { x: number; to: number }) {
   return (
     <path
       d={`M${x + 0.6},${up(hub)} L${x + 1.3},${up(to)} M${x + 3.4},${up(hub)} L${x + 2.7},${up(to)}`}
-      stroke="#d6d6d2"
+      stroke="var(--g-d6d6d2)"
       strokeWidth={0.8}
     />
   );
@@ -158,28 +158,28 @@ function EngineArt({ module }: { module: string }) {
       <defs>
         <pattern id="cut" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="4" height="4" fill="var(--sheet)" />
-          <line x1="0" y1="0" x2="0" y2="4" stroke="#d3d3cf" strokeWidth="0.7" />
+          <line x1="0" y1="0" x2="0" y2="4" stroke="var(--g-d3d3cf)" strokeWidth="0.7" />
         </pattern>
         <pattern id="fault" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
           <rect width="4" height="4" fill="rgba(229,72,77,0.06)" />
           <line x1="0" y1="0" x2="0" y2="4" stroke="var(--red)" strokeWidth="0.7" opacity="0.4" />
         </pattern>
         <linearGradient id="skin" x1="0" y1={CY} x2="0" y2={down(204)} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#f4f4f2" />
-          <stop offset="0.16" stopColor="#ffffff" />
-          <stop offset="0.5" stopColor="#f3f3f1" />
-          <stop offset="0.82" stopColor="#e2e2de" />
-          <stop offset="1" stopColor="#cfcfca" />
+          <stop offset="0" stopColor="var(--g-f4f4f2)" />
+          <stop offset="0.16" stopColor="var(--g-ffffff)" />
+          <stop offset="0.5" stopColor="var(--g-f3f3f1)" />
+          <stop offset="0.82" stopColor="var(--g-e2e2de)" />
+          <stop offset="1" stopColor="var(--g-cfcfca)" />
         </linearGradient>
         <linearGradient id="lip" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#d9d9d4" />
-          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+          <stop offset="0" stopColor="var(--g-d9d9d4)" />
+          <stop offset="1" stopColor="var(--g-ffffff)" stopOpacity="0" />
         </linearGradient>
         <linearGradient id="core-skin" x1="0" y1={CY} x2="0" y2={down(120)} gradientUnits="userSpaceOnUse">
-          <stop offset="0" stopColor="#e6e6e3" />
-          <stop offset="0.2" stopColor="#f7f7f5" />
-          <stop offset="0.6" stopColor="#e9e9e5" />
-          <stop offset="1" stopColor="#c9c9c4" />
+          <stop offset="0" stopColor="var(--g-e6e6e3)" />
+          <stop offset="0.2" stopColor="var(--g-f7f7f5)" />
+          <stop offset="0.6" stopColor="var(--g-e9e9e5)" />
+          <stop offset="1" stopColor="var(--g-c9c9c4)" />
         </linearGradient>
         <marker id="flow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
           <path d="M0,0 L8,4 L0,8" fill="none" stroke="var(--faint)" strokeWidth="1.2" />
@@ -189,25 +189,25 @@ function EngineArt({ module }: { module: string }) {
       <path d={cowlLower} fill="url(#core-skin)" stroke="var(--ink)" strokeWidth="0.9" />
       <path d={plugLower} fill="url(#core-skin)" stroke="var(--ink)" strokeWidth="0.9" />
       {[560, 640].map((x) => (
-        <line key={x} x1={x} x2={x} y1={CY} y2={down(at(COWL, x)) - 0.6} stroke="#cfcfcb" strokeWidth="0.8" />
+        <line key={x} x1={x} x2={x} y1={CY} y2={down(at(COWL, x)) - 0.6} stroke="var(--g-cfcfcb)" strokeWidth="0.8" />
       ))}
       <path d={nacLower} fill="url(#skin)" stroke="var(--ink)" strokeWidth="0.9" strokeLinejoin="round" />
       <path d={`M34,${CY} C31,${down(70)} 32,${down(160)} 38,${down(184)} L62,${down(196)} L62,${CY} Z`} fill="url(#lip)" opacity="0.8" />
       {[[112, 0.9], [286, 0.9], [292, 0.6], [424, 0.9]].map(([x, o]) => (
-        <line key={x} x1={x} x2={x} y1={CY} y2={down(at(NAC_OUT, x)) - 0.6} stroke="#cdcdc8" strokeWidth="0.8" opacity={o} />
+        <line key={x} x1={x} x2={x} y1={CY} y2={down(at(NAC_OUT, x)) - 0.6} stroke="var(--g-cdcdc8)" strokeWidth="0.8" opacity={o} />
       ))}
 
       <line x1="24" x2={W - 30} y1={CY} y2={CY} stroke="var(--faint)" strokeWidth="0.7" strokeDasharray="14 4 2 4" />
 
-      <path d={gas} fill="#f2f2f0" />
+      <path d={gas} fill="var(--g-f2f2f0)" />
       <polygon points={`306,${up(79)} 446,${up(59)} 446,${up(50)} 306,${up(47)}`} fill="url(#fault)" />
       <path d={casing} fill="var(--sheet)" stroke="var(--ink)" strokeWidth="0.9" strokeLinejoin="round" />
       <path d={lines(map(GP_HUB, up))} fill="none" stroke="var(--ink)" strokeWidth="0.9" strokeLinejoin="round" />
 
-      <rect x="170" y={up(13)} width="498" height="7" fill="#eeeeeb" stroke="#c6c6c2" strokeWidth="0.6" />
-      <rect x="306" y={up(28)} width="252" height="6" fill="#eeeeeb" stroke="#c6c6c2" strokeWidth="0.6" />
+      <rect x="170" y={up(13)} width="498" height="7" fill="var(--g-eeeeeb)" stroke="var(--g-c6c6c2)" strokeWidth="0.6" />
+      <rect x="306" y={up(28)} width="252" height="6" fill="var(--g-eeeeeb)" stroke="var(--g-c6c6c2)" strokeWidth="0.6" />
       {[[198, 16], [302, 16], [560, 31], [664, 16]].map(([x, r]) => (
-        <circle key={x} cx={x} cy={up(r)} r="2.6" fill="var(--sheet)" stroke="#b9b9b6" strokeWidth="0.7" />
+        <circle key={x} cx={x} cy={up(r)} r="2.6" fill="var(--sheet)" stroke="var(--g-b9b9b6)" strokeWidth="0.7" />
       ))}
 
       {[...STAGES.booster, ...STAGES.lpt].map((x) => (
@@ -242,20 +242,20 @@ function EngineArt({ module }: { module: string }) {
         stroke="var(--ink)"
         strokeWidth="0.8"
       />
-      <path d={`M480,${up(55)} L510,${up(53)} M480,${up(66)} L510,${up(65)}`} stroke="#e2e2df" strokeWidth="0.8" />
+      <path d={`M480,${up(55)} L510,${up(53)} M480,${up(66)} L510,${up(65)}`} stroke="var(--g-e2e2df)" strokeWidth="0.8" />
       <path d={`M464,${up(119)} L464,${up(62)}`} stroke="var(--ink-2)" strokeWidth="1" />
       <circle cx="466" cy={up(60)} r="2.4" fill="var(--ink)" />
       {[[400, 66, 120], [540, 67, 116], [594, 74, 110]].map(([x, a, b]) => (
         <line key={x} x1={x} x2={x} y1={up(a)} y2={up(b)} stroke="var(--ink-2)" strokeWidth="0.9" strokeDasharray="2 2" />
       ))}
 
-      <path d={`${plug} L662,${CY} Z`} fill="#efefec" />
+      <path d={`${plug} L662,${CY} Z`} fill="var(--g-efefec)" />
       <path d={plug} fill="none" stroke="var(--ink)" strokeWidth="0.9" />
 
       <path
         d={`M246,${up(115.5)} L254,${up(115.5)} L264,${up(174.5)} L256,${up(174.5)} Z`}
         fill="var(--sheet)"
-        stroke="#b9b9b6"
+        stroke="var(--g-b9b9b6)"
         strokeWidth="0.7"
       />
 
@@ -267,7 +267,7 @@ function EngineArt({ module }: { module: string }) {
         fill="var(--sheet)"
       />
       <path d={`M150,${up(47)} C170,${up(48)} 190,${up(50)} 210,${up(58)}`} fill="none" stroke="var(--ink)" strokeWidth="0.9" />
-      <path d={`M168,${up(47.5)} L170,${up(13)} M180,${up(48.5)} L178,${up(13)}`} stroke="#d6d6d2" strokeWidth="0.8" />
+      <path d={`M168,${up(47.5)} L170,${up(13)} M180,${up(48.5)} L178,${up(13)}`} stroke="var(--g-d6d6d2)" strokeWidth="0.8" />
       <path
         d={`M150,${up(46)} C144,${up(84)} 141,${up(128)} 150,${up(175)} C164,${up(177)} 184,${up(177.5)} 202,${up(176)} C200,${up(128)} 194,${up(86)} 184,${up(46)} C172,${up(44.5)} 160,${up(44.5)} 150,${up(46)} Z`}
         fill="var(--sheet)"
@@ -278,7 +278,7 @@ function EngineArt({ module }: { module: string }) {
       <path
         d={`M160,${up(47)} C155,${up(90)} 154,${up(132)} 162,${up(176)} M174,${up(47)} C171,${up(90)} 172,${up(132)} 180,${up(177)} M150,${up(120)} C166,${up(118)} 184,${up(119)} 198,${up(122)}`}
         fill="none"
-        stroke="#e2e2de"
+        stroke="var(--g-e2e2de)"
         strokeWidth="0.8"
       />
 
@@ -295,7 +295,7 @@ function EngineArt({ module }: { module: string }) {
               x2={m.x}
               y1={30}
               y2={up(m.r)}
-              stroke={m.fault ? "var(--red)" : lit ? "var(--ink-2)" : "#c6c6c2"}
+              stroke={m.fault ? "var(--red)" : lit ? "var(--ink-2)" : "var(--g-c6c6c2)"}
               strokeWidth="0.7"
               strokeDasharray="1 2.5"
             />
@@ -377,7 +377,7 @@ export function SensorMap() {
                 {s.kept ? (
                   <circle cx={cx} cy={cy} r={size} fill={colorOf(s)} stroke="var(--paper)" strokeWidth="1.8" />
                 ) : (
-                  <circle cx={cx} cy={cy} r={size} fill="var(--paper)" stroke="#a6a6a3" strokeWidth="1.1" />
+                  <circle cx={cx} cy={cy} r={size} fill="var(--paper)" stroke="var(--g-a6a6a3)" strokeWidth="1.1" />
                 )}
                 {on && (
                   <text

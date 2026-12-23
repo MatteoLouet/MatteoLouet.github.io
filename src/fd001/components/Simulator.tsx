@@ -27,9 +27,9 @@ function Reading({ i, flight, push, max }: { i: number; flight: Flight; push: nu
     <div className="grid grid-cols-[48px_minmax(0,1fr)_96px_minmax(0,0.9fr)] items-center gap-3 py-[6px] sm:gap-5">
       <span className="mono text-[11px] text-ink">{INFO[id].symbol}</span>
       <span className="relative h-[6px] rounded-full bg-track">
-        <span className="absolute inset-y-0 rounded-full bg-[#dcdcd8]" style={{ left: pos(-1), width: `${(2 / 7) * 100}%` }} />
+        <span className="absolute inset-y-0 rounded-full bg-[var(--g-dcdcd8)]" style={{ left: pos(-1), width: `${(2 / 7) * 100}%` }} />
         <span
-          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] transition-[left] duration-150"
+          className="absolute top-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-sheet shadow-[0_0_0_0.5px_rgba(0,0,0,0.08)] transition-[left] duration-150"
           style={{ left: pos(z), background: color }}
         />
       </span>
@@ -62,18 +62,18 @@ function Log({ log, threshold, first, steady }: { log: LogPoint[]; threshold: nu
       {[0, 0.5, 1].map((v) => (
         <g key={v}>
           <line x1={pad.l} x2={VW - pad.r} y1={sy(v)} y2={sy(v)} stroke="var(--hair)" strokeDasharray="2 4" />
-          <text x={pad.l - 8} y={sy(v) + 3} textAnchor="end" fontSize="9.5" className="mono" fill="#888">
+          <text x={pad.l - 8} y={sy(v) + 3} textAnchor="end" fontSize="9.5" className="mono" fill="var(--g-888888)">
             {v === 0.5 ? ".5" : v}
           </text>
         </g>
       ))}
       {[200, 150, 100, 50, W, 0].map((r) => (
-        <text key={r} x={sx(r)} y={VH - 6} textAnchor={r === 0 ? "end" : "middle"} fontSize="9.5" className="mono" fill="#888">
+        <text key={r} x={sx(r)} y={VH - 6} textAnchor={r === 0 ? "end" : "middle"} fontSize="9.5" className="mono" fill="var(--g-888888)">
           {r === 0 ? tr("broke", "panne") : r}
         </text>
       ))}
       <line x1={pad.l} x2={VW - pad.r} y1={sy(threshold)} y2={sy(threshold)} stroke="var(--ink)" strokeWidth="0.9" />
-      <path d={path} fill="none" stroke="#bdbdba" strokeWidth="1" strokeLinejoin="round" />
+      <path d={path} fill="none" stroke="var(--g-bdbdba)" strokeWidth="1" strokeLinejoin="round" />
       {log.map((p, i) => (
         <circle key={i} cx={sx(p.rul)} cy={sy(p.score)} r={i === log.length - 1 ? 4.5 : 2.4} fill={p.score >= threshold ? "var(--red)" : "var(--ink-2)"} stroke="var(--paper)" strokeWidth={i === log.length - 1 ? 2 : 0.8} />
       ))}
@@ -179,7 +179,7 @@ export function Simulator() {
       }
       caption={tr("A generator creates realistic readings for an engine at any stage of wear, from the averages, spread and correlations of the 100 training engines. The model trained and saved by the notebook scores them, live in your browser.", "Un générateur crée des mesures réalistes pour un moteur à n’importe quel stade d’usure, à partir des moyennes, dispersions et corrélations des 100 moteurs d’entraînement. Le modèle entraîné et sauvegardé par le notebook les note, en direct dans votre navigateur.")}
     >
-      <div className="flex flex-col gap-5 rounded-card border border-hair bg-white p-4 sm:flex-row sm:items-center sm:gap-7 sm:p-5">
+      <div className="flex flex-col gap-5 rounded-card border border-hair bg-sheet p-4 sm:flex-row sm:items-center sm:gap-7 sm:p-5">
         <div className="flex-1">
           <div className="flex items-baseline justify-between text-[12px]">
             <label htmlFor="sim-rul" className="text-dim">
@@ -226,8 +226,8 @@ export function Simulator() {
           <button
             onClick={fly}
             className={cn(
-              "inline-flex h-10 items-center gap-2 rounded-full px-4 text-[12.5px] text-white transition",
-              flying ? "bg-red" : "bg-ink hover:bg-ink-2",
+              "inline-flex h-10 items-center gap-2 rounded-full px-4 text-[12.5px] transition",
+              flying ? "bg-red text-white" : "bg-ink text-paper hover:bg-ink-2",
             )}
           >
             {flying ? (
@@ -284,7 +284,7 @@ export function Simulator() {
             <div
               className={cn(
                 "flex items-center justify-between rounded-tile px-3.5 py-2.5 text-[13px]",
-                alarm ? "bg-red text-white" : "bg-white text-ink shadow-[inset_0_0_0_1px_var(--hair)]",
+                alarm ? "bg-red text-white" : "bg-sheet text-ink shadow-[inset_0_0_0_1px_var(--hair)]",
               )}
             >
               <span className="font-[550]">{alarm ? tr("Alarm: about to fail", "Alarme : fin de vie") : tr("Healthy", "Sain")}</span>

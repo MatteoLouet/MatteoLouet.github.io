@@ -11,7 +11,7 @@ const TOP = 62;
 const SIZE = LEFT + N * CELL + 4;
 
 function fill(v: number, diag: boolean) {
-  if (diag) return "#3a3a3a";
+  if (diag) return "var(--g-3a3a3a)";
   const a = Math.min(1, Math.abs(v) ** 1.3) * 0.92;
   return v >= 0 ? `rgba(229,72,77,${a.toFixed(3)})` : `rgba(42,120,214,${a.toFixed(3)})`;
 }
@@ -44,7 +44,7 @@ export function Correlation() {
                 textAnchor="end"
                 fontSize="10"
                 className="mono"
-                fill={k === i || k === j ? "var(--ink)" : "#8a8a86"}
+                fill={k === i || k === j ? "var(--ink)" : "var(--g-8a8a86)"}
               >
                 {s}
               </text>
@@ -52,7 +52,7 @@ export function Correlation() {
                 transform={`translate(${LEFT + k * CELL + CELL / 2 + 3.5},${TOP - 8}) rotate(-60)`}
                 fontSize="10"
                 className="mono"
-                fill={k === i || k === j ? "var(--ink)" : "#8a8a86"}
+                fill={k === i || k === j ? "var(--ink)" : "var(--g-8a8a86)"}
               >
                 {s}
               </text>
@@ -115,7 +115,7 @@ export function Correlation() {
           </div>
           <div className="flex items-center gap-2 text-[11px] text-dim">
             <span className="mono">−1</span>
-            <span className="h-2 w-40 rounded-full" style={{ background: "linear-gradient(90deg, rgba(42,120,214,0.92), #f3f3f1, rgba(229,72,77,0.92))" }} />
+            <span className="h-2 w-40 rounded-full" style={{ background: "linear-gradient(90deg, rgba(42,120,214,0.92), var(--g-f3f3f1), rgba(229,72,77,0.92))" }} />
             <span className="mono">+1</span>
           </div>
         </div>
