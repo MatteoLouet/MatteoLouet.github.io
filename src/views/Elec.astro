@@ -210,7 +210,7 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
         <span class="meta meta--ink2">MAE, MW</span>
       </div>
       <p class="steps__sub meta meta--ink2">{t('A · Premier tour, variables de base', 'A · First round, base features')}</p>
-      <svg viewBox={`0 0 ${BW} ${first.length * (BH + BG)}`} class="steps__svg" role="img" aria-label={first.map((s) => `${t(s.fr, s.en)} ${n(s.mae, 2)} MW`).join(', ')}>
+      <svg viewBox={`0 0 ${BW} ${first.length * (BH + BG)}`} class="steps__svg grand" role="img" aria-label={first.map((s) => `${t(s.fr, s.en)} ${n(s.mae, 2)} MW`).join(', ')}>
         {first.map((s, i) => (
           <g transform={`translate(0,${i * (BH + BG)})`}>
             <text x={LBL - 10} y={BH / 2 + 4} text-anchor="end" class:list={['steps__l', { 'is-best': s.best }]}>{t(s.fr, s.en)}</text>
@@ -219,8 +219,20 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
           </g>
         ))}
       </svg>
+      <ul class="steps__m petit" aria-hidden="true">
+        {first.map((s, i) => {
+          const d = null as number | null;
+          return (
+            <li class:list={[{ 'is-best': s.best }]}>
+              <span>{t(s.fr, s.en)}</span>
+              <span class="tnum">{n(s.mae)}{d !== null && <em class:list={[{ 'is-up': d > 0 }]}> {d > 0 ? '+' : '−'}{n(Math.abs(d))}</em>}</span>
+              <i style={`width:${(s.mae / MAXE) * 100}%`}></i>
+            </li>
+          );
+        })}
+      </ul>
       <p class="steps__sub meta meta--ink2">{t('B · Ajouts successifs', 'B · Successive additions')}</p>
-      <svg viewBox={`0 0 ${BW} ${steps.length * (BH + BG)}`} class="steps__svg" role="img" aria-label={steps.map((s) => `${t(s.fr, s.en)} ${n(s.mae, 2)} MW`).join(', ')}>
+      <svg viewBox={`0 0 ${BW} ${steps.length * (BH + BG)}`} class="steps__svg grand" role="img" aria-label={steps.map((s) => `${t(s.fr, s.en)} ${n(s.mae, 2)} MW`).join(', ')}>
         {steps.map((s, i) => {
           const prev = i ? steps[i - 1].mae : null;
           const d = prev !== null ? s.mae - prev : null;
@@ -233,6 +245,18 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
           );
         })}
       </svg>
+      <ul class="steps__m petit" aria-hidden="true">
+        {steps.map((s, i) => {
+          const d = i ? s.mae - steps[i - 1].mae : null;
+          return (
+            <li class:list={[{ 'is-best': s.best }]}>
+              <span>{t(s.fr, s.en)}</span>
+              <span class="tnum">{n(s.mae)}{d !== null && <em class:list={[{ 'is-up': d > 0 }]}> {d > 0 ? '+' : '−'}{n(Math.abs(d))}</em>}</span>
+              <i style={`width:${(s.mae / MAXE) * 100}%`}></i>
+            </li>
+          );
+        })}
+      </ul>
       <figcaption class="fig-source">{lang === 'fr' ? (
         <><strong>Source :</strong> tableaux récapitulatifs du notebook (cellules 62, 100 et 105). La série B démarre deux semaines plus tard que la série A (alignement avec les jours fériés), d’où un écart de 3,5 MW entre les deux arbres de base.</>
       ) : (
@@ -353,6 +377,12 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
   .steps__v { font-family: var(--f-mono); font-size: 12px; fill: var(--ink); }
   .steps__d { fill: var(--green); }
   .steps__d.is-up { fill: var(--accent); }
+  .steps__m li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 12px; font-size: 14px; color: var(--ink-2); }
+  .steps__m li.is-best { color: var(--ink); font-weight: 600; }
+  .steps__m i { display: block; height: 12px; background: var(--ink-3); }
+  .steps__m .is-best i { background: var(--accent); }
+  .steps__m em { font-style: normal; color: var(--green); margin-left: 4px; }
+  .steps__m em.is-up { color: var(--accent-ink); }
 
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); border-top: 1px solid var(--ink); }
   .kpis > div { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; }

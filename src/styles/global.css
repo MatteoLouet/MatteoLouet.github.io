@@ -170,11 +170,15 @@ a { text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border: 1px solid var(--accent);
-  color: var(--accent);
+  color: var(--accent-ink);
   padding: 2px 5px 1px;
   line-height: 1.2;
   white-space: nowrap;
 }
+@media (max-width: 640px) {
+  .fig-head { flex-wrap: wrap; row-gap: 6px; }
+}
+
 
 /* Axes SVG partagés */
 .axis text, .ax-label {
@@ -230,3 +234,10 @@ p.todo, li.todo { white-space: normal; display: inline-block; padding: 2px 6px; 
   padding: 8px 12px; z-index: 100; font-size: 13px;
 }
 .skip:focus { top: 8px; }
+
+/* Graphiques dessinés en deux versions : grande, et étroite pour les téléphones */
+.petit { display: none; }
+@media (max-width: 640px) {
+  .grand { display: none !important; }
+  .petit { display: block; }
+}
