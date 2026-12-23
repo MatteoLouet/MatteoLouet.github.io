@@ -48,11 +48,10 @@ L'étiquette « démo » disparaît automatiquement (`meta.demo = false`).
 python3 scripts/prepare_eco2mix.py chemin/vers/eco2mix-regional-cons-def.csv
 ```
 
-## RoverRun, CDataframe, Study Planner
+## RoverRun, CDataframe
 
 - `src/data/rover.json` : sorties réelles du programme C RoverRun, produites par le harnais `scripts/roverrun/` (voir son README) sur une carte de démonstration — la carte du cours n'est pas dans le dépôt.
 - `src/data/cdataframe.json` : suite `rand()` réelle et sortie du programme CDataframe compilé tel quel.
-- Study Planner : captures de l'application lancée en local (`public/images/planner/`). Aucune réponse du modèle n'est simulée sur le site.
 
 ## Plus court chemin dans Paris (étude de cas 09)
 
