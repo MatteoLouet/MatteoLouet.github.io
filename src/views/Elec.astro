@@ -299,7 +299,7 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
           <li><strong>La veille au même créneau</strong> n’est pas toujours connue au moment de prévoir : une prévision émise à midi ignore la consommation de l’après-midi. Le gain réel sera un peu plus faible.</li>
           <li><strong>Un seul découpage de test</strong> : il faudrait valider sur plusieurs périodes (validation glissante), dont des hivers rigoureux.</li>
         </ul>
-        <p><strong>Suite prévue :</strong> se comparer à la prévision publiée par RTE, ajouter des moyennes glissantes, tester un gradient boosting, puis automatiser la mise à jour des données.</p>
+        <p>J’ai repris ces trois points dans une deuxième version du projet, présentée ci-dessous.</p>
       </>
     ) : (
       <>
@@ -309,10 +309,40 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
           <li><strong>The same slot the day before</strong> is not always known at forecast time: a forecast issued at noon cannot see the afternoon. The real gain will be slightly lower.</li>
           <li><strong>A single test split</strong>: it should be validated on several periods (rolling validation), including harsh winters.</li>
         </ul>
-        <p><strong>Next steps:</strong> compare with the forecast published by RTE, add rolling averages, try gradient boosting, then automate the data refresh.</p>
+        <p>I addressed these three points in a second version of the project, presented below.</p>
       </>
     )}
-    <p><a class="link link-arrow" href={REPO} rel="noopener">{t('Code et notebook sur GitHub', 'Code and notebook on GitHub')} <span class="arr" aria-hidden="true">↗</span></a></p>
+  </CaseSection>
+
+  <CaseSection n="07" title={t('Tests et déploiement', 'Testing and deployment')} id="tests">
+    {lang === 'fr' ? (
+      <>
+        <h3>Une deuxième version, vérifiée par des tests automatiques.</h3>
+        <p>Après cette étude, j’ai repris le projet pour corriger ses limites. La prévision est désormais calculée la veille à 10 h, avec les seules informations connues à ce moment-là : la consommation déjà mesurée, le calendrier et la météo prévue. J’ai aussi ajouté un modèle LightGBM et une comparaison avec la prévision de RTE.</p>
+        <ul class="bul">
+          <li><strong>Fuite de données</strong> : un test calcule les variables de consommation deux fois, avec la série complète, puis avec la série coupée à la veille 10 h. Les deux résultats doivent être identiques, sinon le modèle utilise une information qu’il ne devrait pas connaître.</li>
+          <li><strong>Préparation des données</strong> : les tests contrôlent la somme des 12 régions, les doublons et les créneaux manquants.</li>
+          <li><strong>Méthodes de référence</strong> : leurs prévisions sont comparées à des valeurs calculées à la main sur un exemple simple.</li>
+          <li><strong>Intégration continue</strong> : à chaque envoi de code, GitHub Actions vérifie la mise en forme et lance les 14 tests. Deux tests supplémentaires s’exécutent quand les données sont téléchargées.</li>
+        </ul>
+        <p>Sur une année de test, de septembre 2025 à août 2026, LightGBM obtient une erreur moyenne de 971 MW (1,9 %), contre 1 109 MW pour la prévision de RTE corrigée de son biais. En validation croisée, les deux sont au même niveau : cet avantage reste donc à confirmer sur d’autres années. Ces scores ne se comparent pas directement à ceux du début de la page, car la période de test et les informations disponibles sont différentes.</p>
+        <p>Un tableau de bord Streamlit de huit pages présente les données, les modèles et les erreurs. Il fonctionne en local et n’est pas encore en ligne.</p>
+      </>
+    ) : (
+      <>
+        <h3>A second version, checked by automated tests.</h3>
+        <p>After this study, I went back to the project to fix its limits. The forecast is now computed the day before at 10 am, using only what is known at that time: demand already measured, the calendar and the weather forecast. I also added a LightGBM model and a comparison with RTE’s own forecast.</p>
+        <ul class="bul">
+          <li><strong>Data leakage</strong>: one test computes the demand features twice, from the full series and then from the series cut off at 10 am the day before. Both results must be identical; otherwise the model is using information it should not have.</li>
+          <li><strong>Data preparation</strong>: tests check the sum of the 12 regions, duplicates and missing time slots.</li>
+          <li><strong>Baseline methods</strong>: their forecasts are compared with values worked out by hand on a simple example.</li>
+          <li><strong>Continuous integration</strong>: each time code is pushed, GitHub Actions checks the formatting and runs the 14 tests. Two more tests run once the data has been downloaded.</li>
+        </ul>
+        <p>Over one test year, from September 2025 to August 2026, LightGBM reaches a mean error of 971 MW (1.9%), against 1,109 MW for RTE’s forecast corrected for its bias. In cross-validation, the two are at the same level, so this advantage still has to be confirmed on other years. These scores cannot be compared directly with those at the top of the page, because the test period and the available information are different.</p>
+        <p>An eight-page Streamlit dashboard presents the data, the models and the errors. It runs locally and is not online yet.</p>
+      </>
+    )}
+    <p><a class="link link-arrow" href={REPO} rel="noopener">{t('Code et tests sur GitHub', 'Code and tests on GitHub')} <span class="arr" aria-hidden="true">↗</span></a></p>
   </CaseSection>
 </CaseStudy>
 
