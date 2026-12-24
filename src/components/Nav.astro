@@ -59,6 +59,8 @@ const otherPath = switchPath(Astro.url.pathname, other);
   btn?.addEventListener('click', () => {
     const next = isDark() ? 'light' : 'dark';
     root.dataset.theme = next;
+    // Barre du navigateur sur téléphone : même couleur que la page
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = next === 'dark' ? '#151513' : '#F5F3EE'; });
     try { localStorage.setItem('theme', next); } catch (e) {}
     sync();
   });

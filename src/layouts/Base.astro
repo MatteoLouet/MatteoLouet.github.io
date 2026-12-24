@@ -61,7 +61,7 @@ const altEn = new URL(switchPath(Astro.url.pathname, 'en'), Astro.site);
     <script is:inline>
       document.documentElement.classList.remove('no-js');
       // Thème choisi par le visiteur (bouton de la navigation), appliqué avant le premier rendu
-      try { var th = localStorage.getItem('theme'); if (th === 'light' || th === 'dark') document.documentElement.dataset.theme = th; } catch (e) {}
+      try { var th = localStorage.getItem('theme'); if (th === 'light' || th === 'dark') { document.documentElement.dataset.theme = th; document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = th === 'dark' ? '#151513' : '#F5F3EE'; }); } } catch (e) {}
     </script>
     {ouverture && (
       <script is:inline>
