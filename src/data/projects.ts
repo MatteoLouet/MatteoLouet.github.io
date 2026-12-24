@@ -124,7 +124,7 @@ export const projects: Project[] = [
     },
     category: { fr: 'Machine learning · Énergie', en: 'Machine learning · Energy' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'Open-Meteo API']),
-    cle: { v: { fr: '−23 %', en: '−23%' }, l: { fr: 'd’erreur par rapport au modèle de base, pour prévoir la consommation nationale du lendemain', en: 'error compared with the baseline model, when forecasting next-day national demand' } },
+    cle: { v: { fr: '−24 %', en: '−24%' }, l: { fr: 'd’erreur par rapport au modèle de base, pour prévoir la consommation nationale du lendemain', en: 'error compared with the baseline model, when forecasting next-day national demand' } },
     resume: {
       fr: '13 ans de données RTE éCO2mix, 12 régions, la météo et le calendrier. Meilleur modèle : une forêt aléatoire, avec une erreur moyenne de 2,3 %, soit 1 238 MW.',
       en: 'Thirteen years of RTE éCO2mix data, 12 regions, weather and calendar. Best model: a random forest, with a mean error of 2.3%, or 1,238 MW.',
