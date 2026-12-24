@@ -30,7 +30,7 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
     <canvas role="img" aria-label={t('Mattéo Louet en personnage 3D à son bureau. Autour de son ordinateur, des objets qui représentent des projets.', 'Mattéo Louet as a 3D character at a desk. Around the laptop, objects that represent the projects.')}></canvas>
     <p class="etat" data-etat>{t('Chargement de la scène…', 'Loading the scene…')}</p>
     <span class="bulle" data-bulle aria-hidden="true"></span>
-    <p class="meta meta--ink2 invite" data-invite>{t('Chaque objet ouvre un projet', 'Each object opens a project')}</p>
+    <p class="meta meta--ink2 invite" data-invite><span class="invite__souris">{t('Chaque objet ouvre un projet', 'Each object opens a project')}</span><span class="invite__doigt">{t('Touchez un objet pour ouvrir un projet', 'Tap an object to open a project')}</span></p>
     <button class="retour" type="button" data-retour hidden>← {t('Tout le bureau', 'Whole desk')}</button>
     {liste.map((p) => (
       <div class="fiche" data-fiche={p.slug} hidden>
@@ -57,6 +57,7 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
   .invite { position: absolute; inset: auto 0 6px; margin: 0; text-align: center; opacity: 0; pointer-events: none; transition: opacity var(--dur-in) var(--ease-in); }
   .est-pret .invite:not(.est-cachee) { opacity: 1; transition-delay: 0.9s; }
   .est-pret .invite.est-cachee { transition-delay: 0s; }
+  .invite__doigt { display: none; }
   .bulle { position: absolute; left: 0; top: 0; padding: 5px 10px; background: var(--ink); color: var(--paper); font: 400 13px var(--f-text); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity var(--dur); }
   .bulle.on { opacity: 1; }
   button { font: 400 15px var(--f-text); color: var(--ink); background: var(--paper); border: 1px solid var(--rule); cursor: pointer; min-height: 44px; padding: 0 14px; transition: background var(--dur), color var(--dur), border-color var(--dur); }
@@ -80,6 +81,9 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
   }
   @media (max-width: 900px) {
     .scene { height: min(64svh, 480px); min-height: 360px; }
+    .invite { inset: 10px 0 auto; }
+    .invite__souris { display: none; }
+    .invite__doigt { display: inline; }
     .choix { padding-inline: var(--margin); }
   }
 </style>
@@ -94,6 +98,7 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
       try {
         const { monter } = await import('../lib/bureau');
         let vue = '';
+        const force = /[?&]ouverture\b/.test(location.search);
         const s = await monter(scene, $<HTMLCanvasElement>('canvas'), {
           modele: '/models/matteo.glb', ecran: JSON.parse(el.dataset.ecran!), couts: JSON.parse(el.dataset.couts!), slugs: JSON.parse(el.dataset.slugs!),
           onVue: (v) => {
@@ -110,9 +115,15 @@ const ecran = { titre: t('Études de cas', 'Case studies'), lignes };
             onRevele: () => racine.classList.remove('ouv'),
             onFin: () => racine.classList.remove('ouv', 'ouv-scene'),
           },
-          onSurvol: (n, x, y) => {
+          demo: {
+            active: () => { try { return force || !sessionStorage.getItem('demo-bureau'); } catch { return true; } },
+            onFin: () => { try { sessionStorage.setItem('demo-bureau', '1'); } catch {} },
+          },
+          onSurvol: (n, x, y, centre) => {
             bulle.classList.toggle('on', !!noms[n]); if (!noms[n]) return;
-            bulle.textContent = noms[n]; bulle.style.transform = `translate(${Math.min(x + 14, scene.clientWidth - bulle.offsetWidth - 8)}px, ${Math.max(8, y - 40)}px)`;
+            bulle.textContent = noms[n];
+            const l = bulle.offsetWidth, gauche = centre ? x - l / 2 : x + 14;
+            bulle.style.transform = `translate(${Math.max(8, Math.min(gauche, scene.clientWidth - l - 8))}px, ${Math.max(8, y - 40)}px)`;
           },
           onPret: () => { el.classList.add('est-pret'); el.dispatchEvent(new CustomEvent('bureau:pret', { bubbles: true })); for (const b of choix) b.disabled = false; },
         });
