@@ -21,7 +21,10 @@ export interface Options {
   onPerso?: () => void;
   /** Ouverture du site : la scène occupe tout l'écran, part du dos de l'ordinateur et recule jusqu'à sa place. */
   ouverture?: { duree: number; active: () => boolean; onDebut: () => void; onRevele: () => void; onFin: () => void };
-  onSurvol?: (slug: string, x: number, y: number) => void;
+  /** `centre` : (x, y) est le sommet de l'objet, et non la position de la souris. */
+  onSurvol?: (slug: string, x: number, y: number, centre?: boolean) => void;
+  /** Démonstration : au premier affichage, chaque objet se soulève à son tour avec son nom. */
+  demo?: { active: () => boolean; onFin: () => void };
   onPret?: () => void;
 }
 
@@ -282,6 +285,15 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     camera.aspect = w / hh; etroit = w < 700; recul = Math.max(1, 1.16 / camera.aspect); camera.updateProjectionMatrix(); demande();
   }
 
+  // Démonstration : de gauche à droite, une seule fois, coupée dès que le visiteur agit
+  const PAS_DEMO = 0.38, SAUT = 0.62, ordre = [...objets].sort((a, b) => a.groupe.position.x - b.groupe.position.x);
+  let demo = -1, demoFaite = !opt.demo, assezVisible = false; // demo : secondes écoulées, -1 à l'arrêt
+  function finDemo() { if (demoFaite) return; demoFaite = true; demo = -1; for (const ob of objets) ob.groupe.position.y = PLATEAU; opt.onSurvol?.('', 0, 0); opt.demo!.onFin(); }
+  const sommet = (ob: (typeof objets)[number]) => {
+    cible.copy(ob.groupe.position); cible.y += ob.boite[1]; cible.project(camera);
+    return { slug: ob.slug, x: ((cible.x + 1) / 2) * hote.clientWidth, y: ((1 - cible.y) / 2) * hote.clientHeight };
+  };
+
   let avant = performance.now();
   const ecoule = () => { const n = performance.now(), d = (n - avant) / 1000; avant = n; return d; };
   let raf = 0, visible = true, ouverture = calme.matches ? 1 : 0, choc = 0, t = 0, libre = 1, regard = 0;
@@ -307,7 +319,15 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     lum.color.set('#f5f3ee').multiplyScalar(0.25 + 0.75 * smooth(0.5, 1, ouverture));
     lueur.intensity = nuit * smooth(0.5, 1, ouverture) * (survol === 'ordinateur' ? 0.2 : 0.11);
     libre = vers(libre, vue ? 0 : 1, 4);
-    for (const ob of objets) { ob.a = vers(ob.a, survol === ob.slug || vue === ob.slug ? 1 : 0, 8); ob.animer(t, fixe ? 0 : dt, ob.a, nuitOn); }
+    let montre = '';
+    if (!demoFaite && zoom === 1 && !vue && assezVisible && !fixe) {
+      if (demo < 0 && !opt.demo!.active()) { finDemo(); }
+      demo = Math.max(0, demo) + dt; const s = demo - 0.5;
+      ordre.forEach((ob, i) => { const p = Math.min(1, Math.max(0, (s - i * PAS_DEMO) / SAUT)); ob.groupe.position.y = PLATEAU + Math.sin(Math.PI * p) * 0.04; });
+      const i = Math.floor(s / PAS_DEMO); if (s >= 0) montre = ordre[Math.min(i, ordre.length - 1)].slug;
+      if (s > (ordre.length - 1) * PAS_DEMO + SAUT + 0.25) { montre = ''; finDemo(); }
+    }
+    for (const ob of objets) { ob.a = vers(ob.a, survol === ob.slug || vue === ob.slug || montre === ob.slug ? 1 : 0, 8); ob.animer(t, fixe ? 0 : dt, ob.a, nuitOn); }
     if (!fixe) {
       uniforms.uG.value = frappe(t, 0) * o; uniforms.uD.value = frappe(t, 0.47) * o; uniforms.uSouffle.value = Math.sin(t * 1.7) * 0.0022;
       uniforms.uLacet.value = lisse.x * 0.28 * libre + Math.sin(t * 0.6) * 0.025; uniforms.uTangage.value = -lisse.y * 0.1 * libre + 0.05 + Math.sin(t * 0.9) * 0.012;
@@ -321,6 +341,7 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
       poses = zoom === 1;
     }
     if (zoom < 1) cadrerOuverture(); else cadrer();
+    if (montre) { camera.updateMatrixWorld(); const m = sommet(objets.find((ob) => ob.slug === montre)!); opt.onSurvol?.(m.slug, m.x, m.y, true); }
     for (const v of vapeurs) { v.getWorldPosition(cible); v.rotation.y = Math.atan2(camera.position.x - cible.x, camera.position.z - cible.z); }
     renderer.render(scene, camera);
     if (!fixe) demande();
@@ -336,16 +357,17 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
     if (vue === 'ordinateur' && i?.object === ecran && i.uv) { l = Math.floor(((1 - i.uv.y) * 640 - HAUT) / pasLigne(opt.ecran.lignes.length)); if (l < 0 || l >= opt.ecran.lignes.length) l = -1; }
     while (o && !o.name) o = o.parent; return { nom: o?.name ?? '', ligne: l };
   }
-  function aller(v: string) { if (v === vue || !(v in vues)) return; depart = copie(cam); k = 0; vue = v; survol = ''; eclairer(-1); opt.onSurvol?.('', 0, 0); opt.onVue?.(v); demande(); }
+  function aller(v: string) { if (v === vue || !(v in vues)) return; finDemo(); depart = copie(cam); k = 0; vue = v; survol = ''; eclairer(-1); opt.onSurvol?.('', 0, 0); opt.onVue?.(v); demande(); }
   document.fonts.ready.then(() => { affichage.peindre(ligne); demande(); }); // la scène n'attend pas les polices : l'écran est repeint à leur arrivée
   function eclairer(l: number) { if (l !== ligne) { ligne = l; affichage.peindre(l); demande(); } }
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' && visible) { const r = hote.getBoundingClientRect(); souris.set(Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1)), Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1))); } }, { passive: true });
   canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return; const v = viser(e); survol = v.nom; eclairer(v.ligne);
+    if (e.pointerType !== 'mouse') return; const v = viser(e); if (v.nom) finDemo(); else if (!demoFaite) return; survol = v.nom; eclairer(v.ligne);
     canvas.style.cursor = v.ligne >= 0 || (survol && survol !== vue && !(vue === 'ordinateur' && survol === 'ordinateur')) ? 'pointer' : '';
     const r = canvas.getBoundingClientRect(); opt.onSurvol?.(!vue && survol !== 'tasse' ? survol : '', e.clientX - r.left, e.clientY - r.top); demande();
   });
-  canvas.addEventListener('pointerleave', () => { survol = ''; eclairer(-1); opt.onSurvol?.('', 0, 0); demande(); });
+  canvas.addEventListener('pointerdown', finDemo);
+  canvas.addEventListener('pointerleave', () => { if (!demoFaite) return; survol = ''; eclairer(-1); opt.onSurvol?.('', 0, 0); demande(); });
   canvas.addEventListener('click', (e) => {
     const v = viser(e);
     if (v.ligne >= 0) location.assign(opt.ecran.lignes[v.ligne].url);
@@ -357,12 +379,13 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
 
   new ResizeObserver(taille).observe(hote);
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; ecoule(); demande(); }).observe(hote);
+  new IntersectionObserver(([e]) => { assezVisible = e.intersectionRatio >= 0.6; }, { threshold: [0, 0.6] }).observe(hote);
   document.addEventListener('visibilitychange', () => { ecoule(); demande(); });
   new MutationObserver(theme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', theme); calme.addEventListener('change', demande);
   if (opt.ouverture?.active() && !calme.matches) { zoom = 0.1; /* le tout début est presque immobile : on le saute */ ouverture = 1; opt.ouverture.onDebut(); addEventListener('ouverture:passer', () => { vitesse = 5; }, { once: true }); }
   theme(); taille(); renderer.compile(scene, camera); image(); ecoule(); opt.onPret?.();
-  return { a: (slug: string) => slug in vues, aller, montrer: (slug: string) => { survol = slug; demande(); } };
+  return { a: (slug: string) => slug in vues, aller, montrer: (slug: string) => { if (slug) finDemo(); survol = slug; demande(); } };
 }
 let nuit = 0.35;
 const temps = { value: 0 }, force = { value: 0.42 }, teinteVapeur = { value: new Color('#8d8880') };
