@@ -28,6 +28,7 @@ const list = projects.map((p) => ({
   todo: p.todo ? pick(p.todo, lang) : undefined,
   figCaption: pick(p.figCaption, lang),
   team: p.team ? pick(p.team, lang) : undefined,
+  role: p.role ? pick(p.role, lang) : undefined,
   url: p.caseStudy ? route(p.caseStudy, lang) : undefined,
 }));
 ---
@@ -75,6 +76,7 @@ const list = projects.map((p) => ({
                 {p.stack.map((s) => <li>{s}</li>)}
                               </ul>
               {p.team && <p class="e__team small muted">{t('Projet mené', 'Project carried out')} {p.team}</p>}
+              {p.role && <p class="e__role small"><strong>{t('Mon rôle :', 'My role:')}</strong> {p.role}</p>}
               <p class="e__ctas">
                 {href ? (
                   <a class="link link-arrow e__cta" href={href}>{t('Lire l’étude de cas', 'Read the case study')}</a>
@@ -210,6 +212,7 @@ const list = projects.map((p) => ({
   .e__ctas { margin-top: 6px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; }
   .e__repo { font-size: 15px; }
   .e__team { margin-top: -4px; }
+  .e__role { margin-top: -6px; max-width: 46ch; }
 
   .arch-list { margin-top: var(--s-8); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
   .arch-list__h { grid-column: 1 / span 3; border-top: 1px solid var(--ink); padding-top: 10px; }
