@@ -32,7 +32,7 @@ const study = t('Étude de cas', 'Case study');
         <h1 class="cs__title enter">{title}</h1>
         <p class="lead cs__dek enter" style="--delay:80ms">{pick(p.dek, lang)}</p>
         <dl class="cs__facts enter" style="--delay:160ms">
-          {[{ k: t('Domaine', 'Field'), v: kicker }, ...facts].map((f: { k: string; v: string; todo?: boolean }) => (
+          {[{ k: t('Domaine', 'Field'), v: kicker }, ...facts, ...(p.role ? [{ k: t('Mon rôle', 'My role'), v: pick(p.role, lang).replace(/^./, (c) => c.toUpperCase()) }] : [])].map((f: { k: string; v: string; todo?: boolean }) => (
             <div><dt class="meta meta--ink2">{f.k}</dt><dd>{f.todo ? <span class="todo">{f.v}</span> : f.v}</dd></div>
           ))}
         </dl>

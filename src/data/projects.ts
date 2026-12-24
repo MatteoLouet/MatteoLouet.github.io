@@ -22,6 +22,7 @@ export interface Project {
   caseStudy?: RouteKey; // route de l'étude de cas, si publiée
   repo?: string;
   team?: L;
+  role?: L; // part personnelle dans un projet collectif
 }
 
 const GH = 'https://github.com/MatteoLouet/';
@@ -51,6 +52,7 @@ export const projects: Project[] = [
     caseStudy: 'cmapss',
     repo: GH + 'NASA-C-MAPSS-FD001-engine-degradation-ML-Project-',
     team: { fr: 'avec Daniil Hirchyts', en: 'with Daniil Hirchyts' },
+    role: { fr: 'nettoyage des données, entraînement des modèles, comparaison et analyse des résultats', en: 'data cleaning, model training, comparison and analysis of the results' },
   },
   {
     slug: 'brain',
@@ -144,6 +146,7 @@ export const projects: Project[] = [
     stack: { fr: ['C', 'Arbre n-aire', 'Piles & files'], en: ['C', 'N-ary tree', 'Stacks & queues'] },
     repo: GH + 'RoverRun',
     team: { fr: 'avec Anthime L’Herminé et Mathis Petit', en: 'with Anthime L’Herminé and Mathis Petit' },
+    role: { fr: 'conception de l’arbre des mouvements et de la règle qui choisit la meilleure feuille', en: 'design of the move tree and of the rule that picks the best leaf' },
     cle: { v: { fr: '60', en: '60' }, l: { fr: 'suites de mouvements comparées à chaque étape pour choisir la moins coûteuse', en: 'move sequences compared at each step to pick the cheapest' } },
     figure: 'path',
     figCaption: { fr: 'Grille de coûts et chemin retenu', en: 'Cost grid and chosen path' },
@@ -165,6 +168,7 @@ export const projects: Project[] = [
     caseStudy: 'cdataframe',
     repo: GH + 'cdataframe',
     team: { fr: 'avec Anthime L’Herminé', en: 'with Anthime L’Herminé' },
+    role: { fr: 'programme écrit ensemble, sans répartition des tâches', en: 'program written together, without splitting the tasks' },
   },
 ];
 
