@@ -5,6 +5,11 @@ import { site } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
+const alternance = [
+  { k: t('Ce que je construis', 'What I build'), v: t('La cartographie des données et de leur parcours, les flux ETL avec Talend, puis les tableaux de bord dans Qlik Sense.', 'Maps of the data and its lineage, ETL flows with Talend, then dashboards in Qlik Sense.') },
+  { k: t('Pour qui', 'Who it is for'), v: t('Des équipes de plusieurs domaines métiers, qui s’en servent pour leurs décisions stratégiques.', 'Teams from several business areas, who use them for their strategic decisions.') },
+  { k: t('Ce que ça change', 'What it changes'), v: t('Une meilleure vision de la situation, des décisions plus efficaces et du temps gagné.', 'A better view of the situation, more effective decisions and time saved.') },
+];
 ---
 <section class="section about" id="profil" data-section={t('Profil', 'About')} aria-labelledby="about-title">
   <div class="wrap">
@@ -42,6 +47,12 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
       </dl>
     </div>
 
+    <div class="g12 alt reveal">
+      <h3 class="h3 alt__h">{t('Mon alternance au Ministère des Armées', 'My work at the French Ministry of the Armed Forces')}</h3>
+      <dl class="alt__l">
+        {alternance.map((a) => <div><dt class="meta meta--ink2">{a.k}</dt><dd>{a.v}</dd></div>)}
+      </dl>
+    </div>
   </div>
 </section>
 
@@ -51,6 +62,11 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
   .pcard { grid-column: 1 / span 3; }
   .about__text { grid-column: 4 / span 6; padding-left: var(--gutter); }
   .about__text .lead { margin-bottom: 1em; }
+  .alt { margin-top: var(--s-7); row-gap: var(--s-3); align-items: start; }
+  .alt__h { grid-column: 1 / span 3; text-wrap: balance; }
+  .alt__l { grid-column: 4 / -1; padding-left: var(--gutter); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3) var(--gutter); margin: 0; }
+  .alt__l > div { border-top: 1px solid var(--ink); padding-top: 10px; }
+  .alt__l dd { margin: 8px 0 0; line-height: 1.5; }
   .about__sheet { grid-column: 10 / -1; border-top: 1px solid var(--ink); }
   .about__sheet > div { padding-block: 10px 12px; border-bottom: 1px solid var(--rule); }
   .about__sheet dd { display: flex; flex-direction: column; margin-top: 4px; font-size: 14px; line-height: 1.45; }
@@ -60,9 +76,11 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
     .pcard { grid-column: 1 / span 3; }
     .about__text { grid-column: 4 / -1; }
     .about__sheet { grid-column: 4 / -1; }
+    .alt__h, .alt__l { grid-column: 1 / -1; padding-left: 0; }
   }
   @media (max-width: 640px) {
     .pcard { grid-column: 1 / -1; }
+    .alt__l { grid-template-columns: 1fr; gap: var(--s-2); }
     .about__text, .about__sheet { grid-column: 1 / -1; padding-left: 0; }
   }
 </style>
