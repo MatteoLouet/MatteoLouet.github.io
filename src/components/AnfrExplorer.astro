@@ -47,7 +47,7 @@ const deps = [...data.departements].sort((a, b) => a.nom.localeCompare(b.nom, 'f
       <p class="ax__note">{t('Quatre composantes, ramenées de 0 (département le moins exposé) à 1 (le plus exposé), puis moyennées. Réglez leur poids :', 'Four components, scaled from 0 (least exposed département) to 1 (most exposed), then averaged. Set their weights:')}</p>
       <div class="ax__w">
         {W.map((w) => (
-          <label><span>{w.l}</span><output>1</output><input type="range" min="0" max="5" step="1" value="1" data-w={w.k} /></label>
+          <label for={`poids-${w.k}`}><span>{w.l}</span><output>1</output><input id={`poids-${w.k}`} aria-label={w.l} type="range" min="0" max="5" step="1" value="1" data-w={w.k} /></label>
         ))}
       </div>
     </div>
