@@ -1,5 +1,6 @@
 ---
 import { projects, archive } from '../data/projects';
+import { demarches } from '../data/demarche';
 import ProjectFigure from './figures/ProjectFigure.astro';
 import cmapss from '../data/cmapss.json';
 import { href as route, pick, type Lang } from '../i18n';
@@ -23,6 +24,7 @@ const list = projects.map((p) => ({
   title: pick(p.title, lang),
   dek: pick(p.resume ?? p.dek, lang),
   cle: { v: pick(p.cle.v, lang), l: pick(p.cle.l, lang) },
+  defi: { p: pick(demarches[p.slug].court.probleme, lang), s: pick(demarches[p.slug].court.solution, lang) },
   category: pick(p.category, lang),
   stack: pick(p.stack, lang),
   todo: p.todo ? pick(p.todo, lang) : undefined,
@@ -69,8 +71,12 @@ const list = projects.map((p) => ({
               <h3 class="h3 e__title" id={`p-${p.slug}`}>
                 <span class="e__n tnum">{p.n}</span>{href ? <a href={href}>{p.title}</a> : p.title}
               </h3>
-              <p class="e__cle"><strong>{p.cle.v}</strong> <span>{p.cle.l}</span></p>
               <p class="e__dek">{p.dek}</p>
+              <dl class="e__defi">
+                <div><dt>{t('Difficulté', 'Difficulty')}</dt><dd>{p.defi.p.replace(/^./, (c) => c.toUpperCase())}</dd></div>
+                <div><dt>{t('Solution', 'Solution')}</dt><dd>{p.defi.s.replace(/^./, (c) => c.toUpperCase())}</dd></div>
+              </dl>
+              <p class="e__res small"><strong>{t('Résultat :', 'Result:')}</strong> {p.cle.v} {p.cle.l}.</p>
               <p class="e__cat small muted">{p.category}</p>
               <ul class="e__stack meta" aria-label={t('Technologies et méthodes', 'Technologies and methods')}>
                 {p.stack.map((s) => <li>{s}</li>)}
@@ -103,7 +109,7 @@ const list = projects.map((p) => ({
           {list.map((p) => (
             <tr>
               <td class="tnum">{p.n}</td>
-              <th scope="row">{p.url ? <a href={p.url}>{p.title}</a> : p.title}<span class="idx__cle"><strong>{p.cle.v}</strong> {p.cle.l}</span></th>
+              <th scope="row">{p.url ? <a href={p.url}>{p.title}</a> : p.title}<span class="idx__defi"><b>{t('Difficulté :', 'Difficulty:')}</b> {p.defi.p}</span><span class="idx__defi"><b>{t('Solution :', 'Solution:')}</b> {p.defi.s}</span></th>
               <td class="idx__cat">{p.category}</td>
               <td class="idx__stack meta">{p.stack.join(' · ')}</td>
               <td class="idx__st meta">{p.url ? <a class="accent" href={p.url}>{t('Lire →', 'Read →')}</a> : <span class="meta--ink2">{t('À venir', 'Coming')}</span>}</td>
@@ -183,10 +189,12 @@ const list = projects.map((p) => ({
     .work:not([data-vue]) .work__index { display: block; }
     .work:not([data-vue]) .work__edito { display: none; }
   }
-  .e__cle { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; max-width: 40ch; font-size: 15px; line-height: 1.4; }
-  .e__cle strong { font-family: var(--f-display); font-size: clamp(34px, 3.2vw, 46px); font-weight: 600; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; color: var(--accent-ink); }
-  .idx__cle { display: block; margin-top: 6px; font-family: var(--f-text); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
-  .idx__cle strong { color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
+  .e__defi { display: grid; gap: 10px; max-width: 46ch; }
+  .e__defi dt { font-size: 14px; font-weight: 600; color: var(--accent-ink); }
+  .e__defi dd { margin: 0; line-height: 1.45; }
+  .e__res { color: var(--ink-2); max-width: 46ch; }
+  .idx__defi { display: block; margin-top: 6px; max-width: 60ch; font-family: var(--f-text); font-size: 14px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--ink-2); }
+  .idx__defi b { font-weight: 600; color: var(--accent-ink); }
   .e { display: grid; gap: var(--s-3); align-content: start; }
   .e__figlink { display: block; }
   .e__fig :global(.pf) { transition: background var(--dur) var(--ease); }

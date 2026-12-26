@@ -1,0 +1,53 @@
+---
+/** Démarche d'un projet : étapes, puis difficultés et solutions. Textes : src/data/demarche.ts. */
+import CaseSection from './CaseSection.astro';
+import { demarches } from '../data/demarche';
+import { pick, type Lang } from '../i18n';
+interface Props { slug: string; lang: Lang }
+const { slug, lang } = Astro.props;
+const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
+const d = demarches[slug];
+---
+<CaseSection n="00" title={t('Démarche', 'Process')} id="demarche">
+  <ol class="dm-et">
+    {d.etapes.map((e) => <li><strong>{pick(e.nom, lang)}</strong><span>{pick(e.texte, lang)}</span></li>)}
+  </ol>
+</CaseSection>
+<CaseSection n="00" title={t('Difficultés et solutions', 'Difficulties and solutions')} id="difficultes">
+  <div class="dm-l">
+    {d.difficultes.map((x) => (
+      <article class="dm-d">
+        <h3 class="dm-t">{pick(x.titre, lang)}</h3>
+        <dl>
+          <div><dt>{t('Difficulté', 'Difficulty')}</dt><dd>{pick(x.probleme, lang)}</dd></div>
+          <div><dt>{t('Solution', 'Solution')}</dt><dd>{pick(x.solution, lang)}</dd></div>
+          <div><dt>{t('Effet', 'Effect')}</dt><dd>{pick(x.effet, lang)}{x.ancre && <> <a class="link" href={`#${x.ancre}`} aria-label={`${t('Voir le détail :', 'See the details:')} ${pick(x.titre, lang)}`}>{t('Voir le détail', 'See the details')}</a></>}</dd></div>
+        </dl>
+      </article>
+    ))}
+  </div>
+</CaseSection>
+
+<style>
+  .dm-et { list-style: none; padding: 0; counter-reset: et; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s-4) var(--gutter); }
+  /* La colonne de lecture étroite de CaseSection ne convient pas à cette grille */
+  :global(.csec__body) > .dm-et { max-width: none; }
+  .dm-et li { counter-increment: et; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+  .dm-et li::before { content: counter(et); font-size: 13px; color: var(--accent-ink); }
+  .dm-et strong { font-family: var(--f-display); font-size: 18px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
+  .dm-d { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); padding-block: var(--s-4); border-top: 1px solid var(--rule); }
+  .dm-d:first-child { border-top: 0; padding-top: 0; }
+  .dm-d:last-child { padding-bottom: 0; }
+  .dm-t { grid-column: 1 / span 4; }
+  .dm-d dl { grid-column: 5 / -1; display: grid; gap: 12px; max-width: 44rem; }
+  .dm-d dl > div { display: grid; grid-template-columns: 7.5em 1fr; gap: 12px; }
+  .dm-d dt { color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+  .dm-d dd { margin: 0; }
+  @media (max-width: 1024px) { .dm-t, .dm-d dl { grid-column: 1 / -1; } .dm-t { margin-bottom: 12px; } }
+  @media (max-width: 640px) {
+    .dm-et { grid-template-columns: 1fr; gap: 14px; }
+    .dm-et li { display: grid; grid-template-columns: 1.4em 1fr; gap: 2px 0; }
+    .dm-et li::before { grid-row: 1 / span 2; line-height: 1.7; }
+    .dm-d dl > div { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>

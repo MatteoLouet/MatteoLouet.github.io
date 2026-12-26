@@ -5,6 +5,7 @@
  * puis le contenu par défaut (sections <CaseSection>). Métadonnées : src/data/projects.ts.
  */
 import Base from './Base.astro';
+import Demarche from '../components/Demarche.astro';
 import { projects } from '../data/projects';
 import { href, pick, type Lang } from '../i18n';
 
@@ -43,6 +44,7 @@ const study = t('Étude de cas', 'Case study');
     {Astro.slots.has('figure') && <div class="wrap cs__figure enter" style="--delay:240ms"><slot name="figure" /></div>}
 
     <div class="wrap cs__body">
+      <Demarche slug={slug} lang={lang} />
       <slot />
     </div>
 

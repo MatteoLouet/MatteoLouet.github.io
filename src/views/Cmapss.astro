@@ -107,32 +107,6 @@ const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradati
     </figure>
   </CaseSection>
 
-  <CaseSection n="02" title={t('Méthode', 'Method')} id="methode">
-    {lang === 'fr' ? (
-      <>
-        <h3>Valider par moteur, puis choisir le modèle le plus simple.</h3>
-        <ul class="bul">
-          <li><strong>Capteurs</strong> : 14 capteurs sur 21 sont conservés. Les 7 autres sont constants à plus de 95 %.</li>
-          <li><strong>Validation croisée groupée par moteur</strong> (5 plis) : toutes les lignes d’un moteur restent dans le même pli. Sinon, le modèle pourrait reconnaître le moteur au lieu d’apprendre l’usure.</li>
-          <li><strong>Choix du modèle</strong> : sur les sept modèles comparés, cinq sont à moins de 0,005 de la meilleure précision moyenne (AP 0,955). Selon la règle fixée à l’avance, nous avons gardé le plus simple, la régression logistique.</li>
-          <li><strong>Choix du seuil</strong> : 0,592, la valeur qui maximise le F2 en validation croisée. Le F2 donne plus de poids au rappel, car manquer une panne coûte plus cher qu’une fausse alarme.</li>
-          <li><strong>Test</strong> : une seule évaluation, sur la dernière ligne enregistrée de chacun des 100 moteurs de test.</li>
-        </ul>
-      </>
-    ) : (
-      <>
-        <h3>Validate by engine, then choose the simplest model.</h3>
-        <ul class="bul">
-          <li><strong>Sensors</strong>: 14 of the 21 sensors are kept. The other 7 are constant more than 95% of the time.</li>
-          <li><strong>Cross-validation grouped by engine</strong> (5 folds): all rows of an engine stay in the same fold. Otherwise, the model could recognise the engine instead of learning wear.</li>
-          <li><strong>Model choice</strong>: of the seven models compared, five are within 0.005 of the best average precision (AP 0.955). Following the rule set in advance, we kept the simplest one, logistic regression.</li>
-          <li><strong>Threshold choice</strong>: 0.592, the value that maximises F2 in cross-validation. F2 gives more weight to recall, because missing a failure costs more than a false alarm.</li>
-          <li><strong>Test</strong>: a single evaluation, on the last recorded row of each of the 100 test engines.</li>
-        </ul>
-      </>
-    )}
-  </CaseSection>
-
   <CaseSection n="03" title={t('Résultats', 'Results')} id="resultats">
     <h3>{t('21 pannes imminentes détectées sur 25, avec 3 fausses alarmes.', '21 of 25 imminent failures detected, with 3 false alarms.')}</h3>
     <div class="kpis">
