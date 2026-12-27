@@ -2,7 +2,6 @@
 /**
  * Étude de cas — Prévision de charge électrique (FR / EN).
  * Résultats et journées rejouées : dépôt electricity-demand-forecasting, via scripts/elec/journees.py.
- * Effet de l'heure d'émission de la météo : scripts/elec/coupure_meteo.py.
  * Première version (notebook d'origine) : résumée dans la section « Première version ».
  */
 import CaseStudy from '../layouts/CaseStudy.astro';
@@ -66,13 +65,13 @@ const finals: Barre[] = [
 const graphes = [
   { id: 'abl', fig: 'Fig. 7', d: ablation, delta: true, max: 2100,
     titre: t('Ce que chaque information fait gagner', 'What each piece of information brings'),
-    note: t('LightGBM, mêmes réglages à chaque étape, erreur moyenne sur les 4 périodes de validation. Les trois derniers gains sont bien plus petits que l’écart d’une période à l’autre (environ 225 MW).', 'LightGBM, same settings at each step, mean error over the 4 validation periods. The last three gains are much smaller than the variation between periods (about 225 MW).') },
+    note: t('LightGBM, mêmes réglages à chaque étape, erreur moyenne sur les 4 périodes de validation. Après la température, les écarts sont plus petits que la variation d’une période à l’autre (environ 300 MW).', 'LightGBM, same settings at each step, mean error over the 4 validation periods. After the temperature step, the differences are smaller than the variation between periods (about 300 MW).') },
   { id: 'test', fig: 'Fig. 8', d: finals, delta: false, max: 3700,
     titre: t('Erreur moyenne sur l’année de test, septembre 2025 – août 2026', 'Mean error on the test year, September 2025 – August 2026'),
     note: t('8 707 heures, jamais utilisées pour choisir les variables ou les réglages. En gris clair, les méthodes de référence.', '8,707 hours, never used to choose features or settings. Reference methods are in light grey.') },
 ];
 const cvL = v2.cv['LightGBM'].mae, cvR = v2.cv['Prévision RTE J-1 corrigée du biais'].mae;
-const [pub, h10, j2] = v2.coupure;
+const ecart = (avant: number, apres: number) => `${apres > avant ? '+' : '−'}${n(Math.abs(apres - avant))}`;
 const BW = 620, LBL = 240, BH = 26, BG = 12;
 const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
 ---
@@ -157,7 +156,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
           <div><dt class="meta meta--ink2">Valeur aberrante</dt><dd>En préparant la Fig. 1, un pic isolé de 12 354 MW en Centre-Val de Loire le 23 août 2026 à 18 h, plus de trois fois le niveau habituel de la région. Il ne change presque rien à la série nationale, mais il faussait l’échelle de la carte : celle-ci utilise donc le 99,9e centile de chaque région</dd></div>
           <div><dt class="meta meta--ink2">Météo</dt><dd>Open-Meteo, température prévue en 12 points (un par région), pondérée par la consommation de chaque région</dd></div>
           <div><dt class="meta meta--ink2">Référence</dt><dd>La prévision du lendemain publiée par RTE, dans le jeu éCO2mix national</dd></div>
-          <div><dt class="meta meta--ink2">Modélisation</dt><dd>46 939 heures, d’avril 2021 à août 2026 : l’archive de météo prévue ne commence qu’en mars 2021</dd></div>
+          <div><dt class="meta meta--ink2">Modélisation</dt><dd>46 915 heures, d’avril 2021 à août 2026 : l’archive de météo prévue ne commence qu’en mars 2021</dd></div>
         </dl>
       </>
     ) : (
@@ -171,7 +170,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
           <div><dt class="meta meta--ink2">Outlier</dt><dd>While preparing Fig. 1, an isolated 12,354 MW spike in Centre-Val de Loire on 23 August 2026 at 6 pm, over three times the region’s usual level. It barely changes the national series, but it skewed the map’s scale, so the map uses each region’s 99.9th percentile instead</dd></div>
           <div><dt class="meta meta--ink2">Weather</dt><dd>Open-Meteo, forecast temperature at 12 points (one per region), weighted by each region’s demand</dd></div>
           <div><dt class="meta meta--ink2">Reference</dt><dd>The next-day forecast published by RTE, in the national éCO2mix dataset</dd></div>
-          <div><dt class="meta meta--ink2">Modelling</dt><dd>46,939 hours, from April 2021 to August 2026: the archive of weather forecasts only starts in March 2021</dd></div>
+          <div><dt class="meta meta--ink2">Modelling</dt><dd>46,915 hours, from April 2021 to August 2026: the archive of weather forecasts only starts in March 2021</dd></div>
         </dl>
       </>
     )}
@@ -209,6 +208,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
         <h3>Se placer la veille à 10 h, puis vérifier ce que chaque information apporte.</h3>
         <ul class="bul">
           <li><strong>Heure de prévision</strong> : la consommation utilisée s’arrête à la veille 10 h. Pour la même heure, le modèle regarde donc l’avant-veille et les semaines précédentes, pas la veille.</li>
+          <li><strong>Météo</strong> : la température utilisée est celle prévue 48 heures avant. Elle est donc toujours connue à 10 h la veille.</li>
           <li><strong>18 variables</strong> : consommation passée, dates, température prévue, jours fériés, ponts et vacances scolaires.</li>
           <li><strong>Validation croisée</strong> : quatre périodes successives de six mois. Le modèle apprend toujours sur le passé et est évalué sur la suite.</li>
           <li><strong>Test final</strong> : une année entière, mise de côté dès le départ.</li>
@@ -220,6 +220,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
         <h3>Stand at 10 am the day before, then check what each piece of information brings.</h3>
         <ul class="bul">
           <li><strong>Forecast time</strong>: the demand data stops at 10 am the day before. For the same hour, the model therefore looks at two days before and at previous weeks, not at the day before.</li>
+          <li><strong>Weather</strong>: the temperature used is the one forecast 48 hours before. It is therefore always known at 10 am the day before.</li>
           <li><strong>18 features</strong>: past demand, dates, forecast temperature, public holidays, bridge days and school holidays.</li>
           <li><strong>Cross-validation</strong>: four successive six-month periods. The model always learns on the past and is evaluated on what follows.</li>
           <li><strong>Final test</strong>: a full year, set aside from the start.</li>
@@ -238,7 +239,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
             <g transform={`translate(0,${i * (BH + BG)})`}>
               <text x={LBL - 10} y={BH / 2 + 4} text-anchor="end" class:list={['steps__l', { 'is-best': s.best }]}>{t(s.fr, s.en)}</text>
               <rect x={LBL} y="0" width={bx(s.mae, g.max)} height={BH} class:list={['steps__bar', { 'is-best': s.best, 'is-ref': s.ref }]} />
-              <text x={LBL + bx(s.mae, g.max) + 8} y={BH / 2 + 4} class="steps__v tnum">{n(s.mae)}{g.delta && i > 0 && <tspan class="steps__d" dx="8">−{n(g.d[i - 1].mae - s.mae)}</tspan>}</text>
+              <text x={LBL + bx(s.mae, g.max) + 8} y={BH / 2 + 4} class="steps__v tnum">{n(s.mae)}{g.delta && i > 0 && <tspan class="steps__d" dx="8">{ecart(g.d[i - 1].mae, s.mae)}</tspan>}</text>
             </g>
           ))}
         </svg>
@@ -246,7 +247,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
           {g.d.map((s, i) => (
             <li class:list={[{ 'is-best': s.best, 'is-ref': s.ref }]}>
               <span>{t(s.fr, s.en)}</span>
-              <span class="tnum">{n(s.mae)}{g.delta && i > 0 && <em> −{n(g.d[i - 1].mae - s.mae)}</em>}</span>
+              <span class="tnum">{n(s.mae)}{g.delta && i > 0 && <em> {ecart(g.d[i - 1].mae, s.mae)}</em>}</span>
               <i style={`width:${(s.mae / g.max) * 100}%`}></i>
             </li>
           ))}
@@ -257,7 +258,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
   </CaseSection>
 
   <CaseSection n="05" title={t('Résultats', 'Results')} id="resultats">
-    <h3>{t('Une erreur moyenne de 1,9 % sur une année de test.', 'A mean error of 1.9% over a test year.')}</h3>
+    <h3>{t('Une erreur moyenne de 2,0 % sur une année de test.', 'A mean error of 2.0% over a test year.')}</h3>
     <div class="kpis">
       <div><span class="kpi__v tnum">{n(T['LightGBM'].mae)}</span><span class="meta meta--ink2">MAE · MW</span><span class="small muted">{t('erreur moyenne de LightGBM', 'LightGBM’s mean error')}</span></div>
       <div><span class="kpi__v tnum">{n(T['Prévision RTE J-1 corrigée du biais'].mae)}</span><span class="meta meta--ink2">MAE · MW</span><span class="small muted">{t('prévision de RTE, corrigée de son biais', 'RTE’s forecast, corrected for its bias')}</span></div>
@@ -275,7 +276,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
             <g transform={`translate(0,${i * (BH + BG)})`}>
               <text x={LBL - 10} y={BH / 2 + 4} text-anchor="end" class:list={['steps__l', { 'is-best': s.best }]}>{t(s.fr, s.en)}</text>
               <rect x={LBL} y="0" width={bx(s.mae, g.max)} height={BH} class:list={['steps__bar', { 'is-best': s.best, 'is-ref': s.ref }]} />
-              <text x={LBL + bx(s.mae, g.max) + 8} y={BH / 2 + 4} class="steps__v tnum">{n(s.mae)}{g.delta && i > 0 && <tspan class="steps__d" dx="8">−{n(g.d[i - 1].mae - s.mae)}</tspan>}</text>
+              <text x={LBL + bx(s.mae, g.max) + 8} y={BH / 2 + 4} class="steps__v tnum">{n(s.mae)}{g.delta && i > 0 && <tspan class="steps__d" dx="8">{ecart(g.d[i - 1].mae, s.mae)}</tspan>}</text>
             </g>
           ))}
         </svg>
@@ -283,7 +284,7 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
           {g.d.map((s, i) => (
             <li class:list={[{ 'is-best': s.best, 'is-ref': s.ref }]}>
               <span>{t(s.fr, s.en)}</span>
-              <span class="tnum">{n(s.mae)}{g.delta && i > 0 && <em> −{n(g.d[i - 1].mae - s.mae)}</em>}</span>
+              <span class="tnum">{n(s.mae)}{g.delta && i > 0 && <em> {ecart(g.d[i - 1].mae, s.mae)}</em>}</span>
               <i style={`width:${(s.mae / g.max) * 100}%`}></i>
             </li>
           ))}
@@ -293,13 +294,13 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
     ))}
     {lang === 'fr' ? (
       <ul class="bul">
-        <li><strong>L’avance sur RTE reste à confirmer.</strong> En validation croisée, RTE corrigée ({n(cvR)} MW) et LightGBM ({n(cvL)} MW) sont au même niveau.</li>
+        <li><strong>LightGBM est proche de RTE, mais pas clairement meilleur.</strong> Sur l’année de test, les intervalles de confiance des deux erreurs se recoupent. En validation croisée, RTE corrigée ({n(cvR)} MW) fait mieux que LightGBM ({n(cvL)} MW).</li>
         <li><strong>La température prévue</strong> apporte le plus : elle réduit l’erreur d’un tiers en validation croisée. Les jours fériés viennent ensuite.</li>
         <li><strong>En dessous de 16 °C environ</strong>, la consommation prévue augmente presque régulièrement quand il fait plus froid. C’est ce que montre l’analyse SHAP, qui mesure le poids de chaque variable dans les prévisions.</li>
       </ul>
     ) : (
       <ul class="bul">
-        <li><strong>The lead over RTE still has to be confirmed.</strong> In cross-validation, corrected RTE ({n(cvR)} MW) and LightGBM ({n(cvL)} MW) are at the same level.</li>
+        <li><strong>LightGBM is close to RTE, but not clearly better.</strong> On the test year, the confidence intervals of the two errors overlap. In cross-validation, corrected RTE ({n(cvR)} MW) does better than LightGBM ({n(cvL)} MW).</li>
         <li><strong>Forecast temperature</strong> brings the most: it cuts the cross-validation error by a third. Public holidays come next.</li>
         <li><strong>Below about 16 °C</strong>, forecast demand rises almost steadily as it gets colder. This comes from the SHAP analysis, which measures the weight of each feature in the forecasts.</li>
       </ul>
@@ -309,40 +310,20 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
   <CaseSection n="06" title={t('Limites', 'Limitations')} id="limites">
     {lang === 'fr' ? (
       <>
-        <h3>La météo utilisée est encore un peu trop récente.</h3>
-        <p>La température prévue vient d’une archive qui donne, pour chaque heure, la prévision faite 24 heures plus tôt. Pour 20 h, elle date donc de 20 h la veille, après la limite de 10 h. J’ai mesuré l’effet en gardant le même modèle et les mêmes réglages :</p>
-        <table class="cp">
-          <thead><tr><th>Température utilisée</th><th class="num">Test, MW</th><th class="num">Validation croisée, MW</th></tr></thead>
-          <tbody>
-            <tr><td>Prévue 24 h avant (résultat affiché)</td><td class="num">{n(pub.mae)}</td><td class="num">{n(pub.cv)}</td></tr>
-            <tr><td>Prévue 48 h avant pour les heures après 10 h</td><td class="num">{n(h10.mae)}</td><td class="num">{n(h10.cv)}</td></tr>
-            <tr><td>Prévue 48 h avant pour toutes les heures</td><td class="num">{n(j2.mae)}</td><td class="num">{n(j2.cv)}</td></tr>
-            <tr class="cp__r"><td>RTE, biais corrigé</td><td class="num">{n(T['Prévision RTE J-1 corrigée du biais'].mae)}</td><td class="num">{n(cvR)}</td></tr>
-          </tbody>
-        </table>
-        <p>Sur l’année de test, l’erreur reste entre 1,9 et 2,0 %. En validation croisée, en revanche, RTE passe devant. La prochaine étape est d’intégrer cette correction au dépôt et de refaire les réglages.</p>
+        <h3>En hiver, RTE fait encore mieux.</h3>
         <ul class="bul">
-          <li><strong>Les vagues de froid</strong> : les dix pires journées sont des jours d’hiver où le modèle prévoit trop bas.</li>
+          <li><strong>L’hiver</strong> : LightGBM se trompe de {n(v2.hiver.lgbm)} MW en moyenne, contre {n(v2.hiver.rte)} MW pour RTE corrigée. Les dix pires journées tombent toutes entre novembre et février.</li>
+          <li><strong>Une météo simplifiée</strong> : le modèle ne connaît que la température, ni le vent ni les nuages. Pour les premières heures de la journée, une prévision plus récente existe à 10 h, mais je ne l’utilise pas.</li>
           <li><strong>Des données définitives</strong> : le modèle utilise la consommation corrigée après coup par RTE. En temps réel, les chiffres seraient moins fiables.</li>
           <li><strong>Une seule année de test</strong> : il faudra vérifier ces résultats sur d’autres années.</li>
         </ul>
       </>
     ) : (
       <>
-        <h3>The weather data is still slightly too recent.</h3>
-        <p>The forecast temperature comes from an archive that gives, for each hour, the forecast made 24 hours earlier. For 8 pm, it therefore dates from 8 pm the day before, after the 10 am limit. I measured the effect with the same model and the same settings:</p>
-        <table class="cp">
-          <thead><tr><th>Temperature used</th><th class="num">Test, MW</th><th class="num">Cross-validation, MW</th></tr></thead>
-          <tbody>
-            <tr><td>Forecast 24 h before (result shown)</td><td class="num">{n(pub.mae)}</td><td class="num">{n(pub.cv)}</td></tr>
-            <tr><td>Forecast 48 h before for hours after 10 am</td><td class="num">{n(h10.mae)}</td><td class="num">{n(h10.cv)}</td></tr>
-            <tr><td>Forecast 48 h before for every hour</td><td class="num">{n(j2.mae)}</td><td class="num">{n(j2.cv)}</td></tr>
-            <tr class="cp__r"><td>RTE, bias-corrected</td><td class="num">{n(T['Prévision RTE J-1 corrigée du biais'].mae)}</td><td class="num">{n(cvR)}</td></tr>
-          </tbody>
-        </table>
-        <p>On the test year, the error stays between 1.9 and 2.0%. In cross-validation, however, RTE moves ahead. The next step is to add this correction to the repository and tune the model again.</p>
+        <h3>In winter, RTE still does better.</h3>
         <ul class="bul">
-          <li><strong>Cold spells</strong>: the ten worst days are winter days when the forecast is too low.</li>
+          <li><strong>Winter</strong>: LightGBM’s mean error is {n(v2.hiver.lgbm)} MW, against {n(v2.hiver.rte)} MW for corrected RTE. The ten worst days all fall between November and February.</li>
+          <li><strong>Simplified weather</strong>: the model only knows the temperature, not the wind or the clouds. For the first hours of the day, a more recent forecast exists at 10 am, but I do not use it.</li>
           <li><strong>Final data</strong>: the model uses demand figures corrected afterwards by RTE. In real time, the figures would be less reliable.</li>
           <li><strong>A single test year</strong>: these results need to be checked on other years.</li>
         </ul>
@@ -350,18 +331,34 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
     )}
   </CaseSection>
 
-  <CaseSection n="07" title={t('Première version', 'First version')} id="premiere-version">
+  <CaseSection n="07" title={t('Versions précédentes', 'Earlier versions')} id="versions">
     {lang === 'fr' ? (
       <>
-        <h3>Un premier modèle trop optimiste, que j’ai refait.</h3>
-        <p>Ma première version prévoyait la consommation avec une forêt aléatoire et affichait 1 238 MW d’erreur moyenne, soit 2,3 %. Mais elle utilisait la météo réellement observée et la consommation de la veille à la même heure, deux informations en partie inconnues au moment de prévoir. Elle ne reposait aussi que sur un seul découpage de test.</p>
-        <p>J’ai donc repris le projet en fixant l’heure de prévision, en ajoutant une validation sur plusieurs périodes et en comparant le résultat à RTE. Les deux scores ne se comparent pas directement : la période de test et les informations disponibles sont différentes.</p>
+        <h3>Deux versions trop optimistes, que j’ai corrigées.</h3>
+        <p>La première prévoyait la consommation avec une forêt aléatoire et affichait 1 238 MW d’erreur moyenne, soit 2,3 %. Mais elle utilisait la météo réellement observée et la consommation de la veille à la même heure, deux informations en partie inconnues au moment de prévoir. J’ai repris le projet en fixant l’heure de prévision, en ajoutant une validation sur plusieurs périodes et en comparant le résultat à RTE.</p>
+        <p>La deuxième utilisait la température prévue 24 heures avant. Pour 20 h, cette prévision date de 20 h la veille, après la limite de 10 h. Je l’ai remplacée par celle prévue 48 heures avant, puis j’ai refait les 40 essais de réglage :</p>
+        <table class="cp">
+          <thead><tr><th>Température utilisée</th><th class="num">Test, MW</th><th class="num">Validation croisée, MW</th></tr></thead>
+          <tbody>
+            <tr><td>Prévue 24 h avant (deuxième version)</td><td class="num">{n(v2.avant.mae)}</td><td class="num">{n(v2.avant.cv)}</td></tr>
+            <tr><td>Prévue 48 h avant (version actuelle)</td><td class="num">{n(T['LightGBM'].mae)}</td><td class="num">{n(cvL)}</td></tr>
+          </tbody>
+        </table>
+        <p>L’erreur augmente, mais elle correspond à une prévision que l’on pourrait vraiment faire à 10 h.</p>
       </>
     ) : (
       <>
-        <h3>A first model that was too optimistic, so I rebuilt it.</h3>
-        <p>My first version forecast demand with a random forest and showed a mean error of 1,238 MW, or 2.3%. But it used the weather actually observed and the previous day’s demand at the same hour, two pieces of information partly unknown when the forecast is made. It also relied on a single test split.</p>
-        <p>So I went back to the project, set a forecast time, added validation over several periods and compared the result with RTE. The two scores cannot be compared directly: the test period and the available information are different.</p>
+        <h3>Two versions that were too optimistic, which I corrected.</h3>
+        <p>The first one forecast demand with a random forest and showed a mean error of 1,238 MW, or 2.3%. But it used the weather actually observed and the previous day’s demand at the same hour, two pieces of information partly unknown when the forecast is made. I went back to the project, set a forecast time, added validation over several periods and compared the result with RTE.</p>
+        <p>The second one used the temperature forecast 24 hours before. For 8 pm, that forecast dates from 8 pm the day before, after the 10 am limit. I replaced it with the one made 48 hours before, then ran the 40 tuning trials again:</p>
+        <table class="cp">
+          <thead><tr><th>Temperature used</th><th class="num">Test, MW</th><th class="num">Cross-validation, MW</th></tr></thead>
+          <tbody>
+            <tr><td>Forecast 24 h before (second version)</td><td class="num">{n(v2.avant.mae)}</td><td class="num">{n(v2.avant.cv)}</td></tr>
+            <tr><td>Forecast 48 h before (current version)</td><td class="num">{n(T['LightGBM'].mae)}</td><td class="num">{n(cvL)}</td></tr>
+          </tbody>
+        </table>
+        <p>The error is higher, but it matches a forecast that could really be made at 10 am.</p>
       </>
     )}
   </CaseSection>
@@ -371,10 +368,10 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
       <>
         <h3>Un code vérifié par des tests automatiques.</h3>
         <ul class="bul">
-          <li><strong>Fuite de données</strong> : un test calcule les variables de consommation deux fois, avec la série complète, puis avec la série coupée à la veille 10 h. Les deux résultats doivent être identiques. Il ne contrôle pas encore l’heure de la météo prévue.</li>
+          <li><strong>Fuite de données</strong> : un test calcule les variables de consommation deux fois, avec la série complète, puis avec la série coupée à la veille 10 h. Les deux résultats doivent être identiques. D’autres tests vérifient que la température prévue est toujours connue à 10 h.</li>
           <li class="v-longue"><strong>Préparation des données</strong> : les tests contrôlent la somme des 12 régions, les doublons et les créneaux manquants.</li>
           <li class="v-longue"><strong>Méthodes de référence</strong> : leurs prévisions sont comparées à des valeurs calculées à la main sur un exemple simple.</li>
-          <li><strong>Intégration continue</strong> : à chaque envoi de code, GitHub Actions vérifie la mise en forme et lance les 14 tests. Deux tests supplémentaires s’exécutent quand les données sont téléchargées.</li>
+          <li><strong>Intégration continue</strong> : à chaque envoi de code, GitHub Actions vérifie la mise en forme et lance les 16 tests. Deux tests supplémentaires s’exécutent quand les données sont téléchargées.</li>
         </ul>
         <p>Un tableau de bord Streamlit de huit pages présente les données, les modèles et les erreurs. Il fonctionne en local et n’est pas encore en ligne.</p>
       </>
@@ -382,10 +379,10 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
       <>
         <h3>Code checked by automated tests.</h3>
         <ul class="bul">
-          <li><strong>Data leakage</strong>: one test computes the demand features twice, from the full series and then from the series cut off at 10 am the day before. Both results must be identical. It does not check the time of the weather forecast yet.</li>
+          <li><strong>Data leakage</strong>: one test computes the demand features twice, from the full series and then from the series cut off at 10 am the day before. Both results must be identical. Other tests check that the forecast temperature is always known at 10 am.</li>
           <li class="v-longue"><strong>Data preparation</strong>: tests check the sum of the 12 regions, duplicates and missing time slots.</li>
           <li class="v-longue"><strong>Reference methods</strong>: their forecasts are compared with values worked out by hand on a simple example.</li>
-          <li><strong>Continuous integration</strong>: each time code is pushed, GitHub Actions checks the formatting and runs the 14 tests. Two more tests run once the data has been downloaded.</li>
+          <li><strong>Continuous integration</strong>: each time code is pushed, GitHub Actions checks the formatting and runs the 16 tests. Two more tests run once the data has been downloaded.</li>
         </ul>
         <p>An eight-page Streamlit dashboard presents the data, the models and the errors. It runs locally and is not online yet.</p>
       </>
@@ -466,7 +463,6 @@ const bx = (v: number, max: number) => (v / max) * (BW - LBL - 90);
   .cp th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ink); }
   .cp td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
   .cp .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .cp__r td { color: var(--ink-2); }
 
   .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gutter); border-top: 1px solid var(--ink); }
   .kpis > div { display: flex; flex-direction: column; gap: 4px; padding-top: 12px; }

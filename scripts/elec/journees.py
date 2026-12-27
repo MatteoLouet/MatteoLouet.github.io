@@ -3,9 +3,10 @@ Prépare src/data/elec-v2.json : résultats et journées rejouées de l'étude d
 
 Tout vient du dépôt electricity-demand-forecasting (make data, puis make train) :
   reports/*.csv, reports/predictions_test.parquet, data/raw/eco2mix_regional.parquet
-Seul le bloc « coupure » vient de scripts/elec/coupure_meteo.py (fichiers JSON passés en argument).
+Le bloc « avant » garde les résultats obtenus avec la météo prévue 24 h avant (dépôt, commit f21f357),
+remplacée depuis par celle prévue 48 h avant.
 
-Usage : python scripts/elec/journees.py <dépôt> <publie.json> <coupe10h.json> <veille2.json>
+Usage : python scripts/elec/journees.py <dépôt>
 """
 import json
 import sys
@@ -53,7 +54,7 @@ out = {
     "autres": {"lgbm": round(e.loc[~hiver, "LightGBM"].mean()), "rte": round(e.loc[~hiver, RTE_C].mean())},
     "joursGagnes": round(float((parjour["LightGBM"] < parjour[RTE_C]).mean()), 3),
     "moyenne": round(float(p["Réel"].mean())),
-    "coupure": [json.loads(Path(f).read_text()) for f in sys.argv[2:5]],
+    "avant": {"mae": 970.8, "cv": 1050.6},
     # `max` : plus forte heure de l'année de test (repère du graphique)
     "replay": {"meta": {"max": round(float(p["Réel"].max()))}, "regions": REGIONS, "regionMax": v1["regionMax"], "days": days},
 }

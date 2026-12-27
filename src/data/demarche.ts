@@ -172,7 +172,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   consommation: {
-    limite: { fr: 'une partie de la météo utilisée est publiée après l’heure de prévision. En corrigeant ce point, l’erreur reste entre 1,9 et 2,0 % sur l’année de test, mais RTE passe devant en validation croisée.', en: 'part of the weather data used is published after the forecast time. With this corrected, the error stays between 1.9 and 2.0% on the test year, but RTE moves ahead in cross-validation.' },
+    limite: { fr: 'LightGBM n’est pas clairement meilleur que RTE. Ses erreurs sont plus fortes en hiver, et RTE fait mieux en validation croisée.', en: 'LightGBM is not clearly better than RTE. Its errors are larger in winter, and RTE does better in cross-validation.' },
     court: {
       probleme: { fr: 'ma première version utilisait des données inconnues au moment de prévoir.', en: 'my first version used data that is not known when the forecast is made.' },
       solution: { fr: 'arrêter la consommation à la veille 10 h, avec un test qui le vérifie.', en: 'stop the demand data at 10 am the day before, with a test that checks it.' },
@@ -202,9 +202,9 @@ export const demarches: Record<string, Demarche> = {
       {
         titre: { fr: 'Une météo publiée trop tard', en: 'Weather data published too late' },
         probleme: { fr: 'L’archive météo donne, pour chaque heure, la prévision faite 24 heures plus tôt. Pour le soir, elle est donc postérieure à la limite de 10 h.', en: 'The weather archive gives, for each hour, the forecast made 24 hours earlier. For the evening, it therefore comes after the 10 am limit.' },
-        solution: { fr: 'J’ai relancé le même modèle avec la prévision faite 48 heures avant, d’abord pour les heures après 10 h, puis pour toute la journée.', en: 'I ran the same model again with the forecast made 48 hours before, first for the hours after 10 am, then for the whole day.' },
-        effet: { fr: 'L’erreur de test passe de 971 à 986 MW, puis à 1 025 MW. Cette correction reste à intégrer au dépôt.', en: 'The test error goes from 971 to 986 MW, then to 1,025 MW. This correction still has to be added to the repository.' },
-        ancre: 'limites',
+        solution: { fr: 'J’ai pris la prévision faite 48 heures avant, puis refait les 40 essais de réglage. Un test vérifie que la météo est toujours connue à 10 h.', en: 'I switched to the forecast made 48 hours before, then ran the 40 tuning trials again. A test checks that the weather is always known at 10 am.' },
+        effet: { fr: 'L’erreur de test passe de 971 à 1 049 MW. Le score est moins bon, mais la prévision est réalisable.', en: 'The test error goes from 971 to 1,049 MW. The score is worse, but the forecast can really be made.' },
+        ancre: 'versions',
       },
     ],
   },

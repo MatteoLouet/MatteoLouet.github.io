@@ -119,12 +119,12 @@ export const projects: Project[] = [
     n: '05',
     title: { fr: 'Prévoir la consommation électrique française du lendemain', en: 'Forecasting France’s electricity demand for the next day' },
     dek: {
-      fr: 'Prévoir, la veille à 10 h, la consommation nationale de toute la journée suivante, à partir de données ouvertes : RTE éCO2mix, météo prévue et calendrier. LightGBM se trompe en moyenne de 971 MW (1,9 %) sur une année de test, contre 1 109 MW pour la prévision de RTE corrigée de son biais.',
-      en: 'Forecasting national demand for the whole next day, at 10 am the day before, from open data: RTE éCO2mix, weather forecasts and calendar. LightGBM has a mean error of 971 MW (1.9%) over a test year, against 1,109 MW for RTE’s forecast corrected for its bias.',
+      fr: 'Prévoir, la veille à 10 h, la consommation nationale de toute la journée suivante, à partir de données ouvertes : RTE éCO2mix, météo prévue et calendrier. LightGBM se trompe en moyenne de 1 049 MW (2,0 %) sur une année de test, un niveau proche de la prévision de RTE corrigée de son biais (1 109 MW).',
+      en: 'Forecasting national demand for the whole next day, at 10 am the day before, from open data: RTE éCO2mix, weather forecasts and calendar. LightGBM has a mean error of 1,049 MW (2.0%) over a test year, close to RTE’s forecast corrected for its bias (1,109 MW).',
     },
     category: { fr: 'Machine learning · Énergie', en: 'Machine learning · Energy' },
     stack: same(['Python', 'pandas', 'scikit-learn', 'LightGBM', 'Streamlit']),
-    cle: { v: { fr: '1,9 %', en: '1.9%' }, l: { fr: 'd’erreur moyenne sur une année de test, pour prévoir la consommation nationale du lendemain', en: 'mean error over a test year, when forecasting next-day national demand' } },
+    cle: { v: { fr: '2,0 %', en: '2.0%' }, l: { fr: 'd’erreur moyenne sur une année de test, pour prévoir la consommation nationale du lendemain', en: 'mean error over a test year, when forecasting next-day national demand' } },
     resume: {
       fr: 'Prévoir la consommation du lendemain avec la météo prévue et le calendrier, puis comparer le résultat à la prévision de RTE.',
       en: 'Forecasting next-day demand from weather forecasts and the calendar, then comparing the result with RTE’s own forecast.',
