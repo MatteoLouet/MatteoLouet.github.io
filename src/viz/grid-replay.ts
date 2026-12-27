@@ -1,14 +1,14 @@
 /**
  * Fig. 1 — Rejouer une journée du réseau électrique.
- * Données réelles RTE éCO2mix (12 régions, pas de 30 min) et, pour les jours de la
- * période de test, la prévision du modèle de base du notebook (reproduit à l'identique).
+ * Données réelles RTE éCO2mix (12 régions, moyennes horaires) et prévision LightGBM du dépôt,
+ * pour six journées de l'année de test (scripts/elec/journees.py).
  *
- * La prévision J+1 est connue la veille : elle est tracée d'avance (pointillés), puis la
- * consommation réelle se dessine demi-heure par demi-heure et « rattrape » la prévision.
+ * La prévision est tracée d'avance (pointillés), puis la consommation réelle se dessine
+ * heure par heure et « rattrape » la prévision.
  * La carte des régions s'allume selon la part de leur maximum historique.
  */
-type Day = { key: string; date: string; national: (number | null)[]; regions: Record<string, (number | null)[]>; pred: number[] | null };
-type Data = { meta: { testStart: string; max: number }; regions: string[]; regionMax: Record<string, number>; days: Day[] };
+type Day = { key: string; date: string; national: (number | null)[]; regions: Record<string, (number | null)[]>; pred: number[] | null; rteMae?: number };
+type Data = { meta: { max: number }; regions: string[]; regionMax: Record<string, number>; days: Day[] };
 
 // Cartogramme en tuiles : position approximative de chaque région (colonne, ligne)
 const TILES: Record<string, [number, number, string]> = {
@@ -29,18 +29,18 @@ const TILES: Record<string, [number, number, string]> = {
 const T = {
   fr: {
     play: 'Lecture', pause: 'Pause', replay: 'Rejouer',
-    real: 'consommation réelle', pred: 'prévision du modèle (connue la veille)',
+    real: 'consommation réelle', pred: 'prévision du modèle',
     noPred: 'jour hors période de test : pas de prévision',
-    gap: 'écart', of: 'du maximum historique', peak: 'Pic du jour', mae: 'Erreur moyenne de la journée',
+    gap: 'écart', of: 'du maximum historique', peak: 'Pic du jour', mae: 'Erreur moyenne', rte: 'RTE corrigée', record: 'maximum de l’année',
     aria: 'Consommation électrique nationale sur 24 heures',
     mapAria: 'Carte des 12 régions, colorées selon leur consommation',
     loc: 'fr-FR',
   },
   en: {
     play: 'Play', pause: 'Pause', replay: 'Replay',
-    real: 'actual consumption', pred: 'model forecast (known the day before)',
+    real: 'actual consumption', pred: 'model forecast',
     noPred: 'day outside the test period: no forecast',
-    gap: 'gap', of: 'of historic max', peak: 'Daily peak', mae: 'Mean error for the day',
+    gap: 'gap', of: 'of historic max', peak: 'Daily peak', mae: 'Mean error', rte: 'corrected RTE', record: 'highest of the year',
     aria: 'National electricity consumption over 24 hours',
     mapAria: 'Map of the 12 regions, coloured by consumption',
     loc: 'en-GB',
@@ -54,7 +54,8 @@ const el = <K extends keyof SVGElementTagNameMap>(tag: K, a: Record<string, stri
   p?.appendChild(e);
   return e;
 };
-const hhmm = (i: number) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`;
+const hhmm = (i: number) => `${String(i).padStart(2, '0')}:00`;
+const FIN = 23; // dernière heure de la journée
 
 export function mountGridReplay(root: HTMLElement, data: Data) {
   const L = T[root.dataset.lang === 'en' ? 'en' : 'fr'];
@@ -62,7 +63,7 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let day = data.days[0];
-  let step = 47;
+  let step = FIN;
   let timer: number | null = null;
 
   const map = root.querySelector<HTMLElement>('[data-map]')!;
@@ -95,7 +96,7 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
   /* ---------- Courbe nationale ---------- */
   const W = 640, H = 310, m = { l: 46, r: 12, t: 22, b: 26 };
   const Y0 = 25000, Y1 = 100000;
-  const x = (i: number) => m.l + (i / 47) * (W - m.l - m.r);
+  const x = (i: number) => m.l + (i / FIN) * (W - m.l - m.r);
   const y = (v: number) => m.t + (1 - (v - Y0) / (Y1 - Y0)) * (H - m.t - m.b);
   const csvg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': L.aria }, chart);
   for (let v = 30000; v <= Y1; v += 10000) {
@@ -106,13 +107,13 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
   const unit = el('text', { x: m.l - 6, y: 9, 'text-anchor': 'end', class: 'ax-label' }, csvg);
   unit.textContent = 'GW';
   for (let h = 0; h <= 24; h += 3) {
-    const t = el('text', { x: x(Math.min(h * 2, 47)), y: H - 6, 'text-anchor': 'middle', class: 'ax-label' }, csvg);
+    const t = el('text', { x: x(Math.min(h, FIN)), y: H - 6, 'text-anchor': 'middle', class: 'ax-label' }, csvg);
     t.textContent = `${String(h).padStart(2, '0')}h`;
   }
   const record = el('line', { x1: m.l, x2: W - m.r, y1: y(data.meta.max), y2: y(data.meta.max), class: 'gr-record' }, csvg);
   void record;
   const recLabel = el('text', { x: W - m.r, y: y(data.meta.max) - 5, 'text-anchor': 'end', class: 'ax-label gr-reclabel' }, csvg);
-  recLabel.textContent = root.dataset.lang === 'en' ? `record ${fmt(data.meta.max)} MW` : `record ${fmt(data.meta.max)} MW`;
+  recLabel.textContent = `${L.record} ${fmt(data.meta.max)} MW`;
   const area = el('path', { class: 'gr-gaparea' }, csvg);
   const predPath = el('path', { class: 'gr-pred' }, csvg);
   const realPath = el('path', { class: 'gr-real' }, csvg);
@@ -125,7 +126,7 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
   function draw() {
     const real = day.national;
     const pred = day.pred;
-    predPath.setAttribute('d', pred ? line(pred, 47) : '');
+    predPath.setAttribute('d', pred ? line(pred, FIN) : '');
     realPath.setAttribute('d', line(real, step));
     if (pred) {
       const top = real.slice(0, step + 1).map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v ?? pred[i]).toFixed(1)}`).join('');
@@ -159,7 +160,7 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
     });
     scrub.value = String(step);
     scrub.setAttribute('aria-valuetext', `${hhmm(step)} — ${fmt(v)} MW`);
-    if (step === 47) showSummary();
+    if (step === FIN) showSummary();
     else summary.textContent = '';
   }
 
@@ -173,25 +174,26 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
       const pctv = ((mae / (real.reduce((a, b) => a + b, 0) / real.length)) * 100).toLocaleString(L.loc, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
       s += root.dataset.lang === 'en' ? ` — ${L.mae}: ${fmt(mae)} MW (${pctv}%)` : ` — ${L.mae} : ${fmt(mae)} MW (${pctv} %)`;
     }
+    if (day.rteMae) s += ` · ${L.rte}${root.dataset.lang === 'en' ? ':' : ' :'} ${fmt(day.rteMae)} MW`;
     summary.textContent = s;
   }
 
   function stop() {
     if (timer !== null) clearInterval(timer);
     timer = null;
-    playBtn.textContent = step === 47 ? L.replay : L.play;
+    playBtn.textContent = step === FIN ? L.replay : L.play;
     playBtn.setAttribute('aria-pressed', 'false');
   }
   function play() {
-    if (reduce) { step = 47; draw(); return; }
-    if (step === 47) step = 0;
+    if (reduce) { step = FIN; draw(); return; }
+    if (step === FIN) step = 0;
     playBtn.textContent = L.pause;
     playBtn.setAttribute('aria-pressed', 'true');
     timer = window.setInterval(() => {
       step += 1;
       draw();
-      if (step >= 47) stop();
-    }, 140);
+      if (step >= FIN) stop();
+    }, 260);
   }
   playBtn.addEventListener('click', () => (timer === null ? play() : stop()));
   scrub.addEventListener('input', () => { stop(); step = Number(scrub.value); draw(); });
@@ -201,7 +203,7 @@ export function mountGridReplay(root: HTMLElement, data: Data) {
     legendPred.hidden = !day.pred;
     root.querySelectorAll<HTMLButtonElement>('[data-day]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.day === key)));
     stop();
-    step = autoplay && !reduce ? 0 : 47;
+    step = autoplay && !reduce ? 0 : FIN;
     draw();
     if (autoplay && !reduce) play();
   };
