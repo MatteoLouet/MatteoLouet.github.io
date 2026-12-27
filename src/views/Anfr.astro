@@ -68,7 +68,7 @@ const KPI = [
   { n: t('… avec leurs filiales', '… with their subsidiaries'), d: t('la même part, avec TOTEM', 'the same share, with TOTEM'), v: pc(G.operateur[i1], 1), b: pc(G.operateur[i0], 1) },
   { n: t('1er propriétaire / CR4', 'Largest owner / CR4'), d: t('part du 1er et des 4 premiers propriétaires identifiés', 'share of the largest and the top 4 identified owners'), v: `${k.top1} ${pc(k.top1_part, 1)} / ${pc(k.cr4, 1)}`, b: `${h.top1[i0]} ${pc(P[h.top1[i0]][i0], 1)} / ${pc(h.cr4[i0], 1)}` },
   { n: 'HHI', d: t('Herfindahl-Hirschman, par propriétaire (0 – 10 000) ; les libellés génériques comptent pour zéro', 'Herfindahl-Hirschman, per owner (0 – 10,000); generic labels count as zero'), v: n(k.hhi), b: n(h.hhi[i0]) },
-  { n: t('HHI par groupe', 'HHI by group'), d: t('le même calcul, filiales regroupées ; calculé pour 2026 seulement', 'the same calculation with subsidiaries grouped; computed for 2026 only'), v: n(G.hhi), b: '—' },
+  { n: t('HHI par groupe', 'HHI by group'), d: t('le même calcul, filiales regroupées', 'the same calculation with subsidiaries grouped'), v: n(G.hhi), b: n(G.hhi_debut) },
   { n: t('Mutualisation', 'Sharing rate'), d: t('supports hébergeant au moins 2 opérateurs', 'sites hosting at least 2 operators'), v: pc(k.mutualisation, 1), b: pc(h.mutualisation[i0], 1) },
   { n: t('Sites « tout-en-un »', '“All-in-one” sites'), d: t('supports hébergeant les 4 opérateurs : un point unique de défaillance', 'sites hosting all 4 operators: a single point of failure'), v: pc(k.quatre_ops, 1), b: pc(h.quatre_ops[i0], 1) },
   { n: t('Communes captives', 'Captive communes'), d: t(`communes d’au moins 2 supports, tous au même propriétaire, en part de toutes les communes équipées (${pc(G.communes_mono_2, 1)} de celles qui ont au moins 2 supports)`, `communes with 2+ sites, all owned by the same company, as a share of all communes with a site (${pc(G.communes_mono_2, 1)} of those with 2+ sites)`), v: pc(k.communes_mono, 1), b: '—' },
@@ -202,14 +202,14 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
       <li><strong>{t('Les points uniques de défaillance se multiplient', 'Single points of failure are spreading')}</strong>{t(` : ${n(k.n_quatre_ops)} supports portent les quatre réseaux, soit ${pc(k.quatre_ops, 1)} contre ${pc(h.quatre_ops[i0], 1)} en ${A[i0]}. ${pc(k.towerco_parmi_4ops)} d’entre eux appartiennent à une TowerCo, dont ${pc(G.totem_4ops)} à TOTEM.`, `: ${n(k.n_quatre_ops)} sites carry all four networks, ${pc(k.quatre_ops, 1)} against ${pc(h.quatre_ops[i0], 1)} in ${A[i0]}. ${pc(k.towerco_parmi_4ops)} of them belong to a TowerCo, including ${pc(G.totem_4ops)} to TOTEM.`)}</li>
     </ul>
 
-    <table class="an-tab an-tab--wide">
+    <table class="an-tab an-tab--ops">
       <caption class="meta meta--ink2">{t(`Où sont installés les opérateurs, ${A[i1]}`, `Where operators are hosted, ${A[i1]}`)}</caption>
-      <thead><tr><th>{t('Opérateur', 'Operator')}</th><th class="num">{t('Sites', 'Sites')}</th><th class="num">{t('En propre', 'Own sites')}</th><th class="num">{t('Chez une TowerCo', 'At a TowerCo')}</th><th>{t('Principal bailleur', 'Main landlord')}</th></tr></thead>
+      <thead><tr><th>{t('Opérateur', 'Operator')}</th><th class="num">{t('Sites', 'Sites')}</th><th class="num">{t('En propre', 'Own sites')}</th><th class="num">{t('Chez sa filiale', 'At its subsidiary')}</th><th class="num">{t('Chez une autre TowerCo', 'At another TowerCo')}</th><th>{t('Principal bailleur', 'Main landlord')}</th></tr></thead>
       <tbody>
-        {d.operateurs.map((o) => <tr><td>{OPN[o.op] ?? o.op}</td><td class="num">{n(o.sites)}</td><td class="num">{pc(o.propre, 1)}</td><td class="num">{pc(o.towerco, 1)}</td><td>{o.bailleur} · {pc(o.bailleur_part)}</td></tr>)}
+        {d.operateurs.map((o) => <tr><td>{OPN[o.op] ?? o.op}</td><td class="num" data-l={t('Sites', 'Sites')}>{n(o.sites)}</td><td class="num" data-l={t('En propre', 'Own sites')}>{pc(o.propre, 1)}</td><td class="num" data-l={t('Chez sa filiale', 'At its subsidiary')}>{o.filiale ? pc(o.filiale, 1) : '—'}</td><td class="num" data-l={t('Chez une autre TowerCo', 'At another TowerCo')}>{pc(o.towerco, 1)}</td><td data-l={t('Principal bailleur', 'Main landlord')}>{o.bailleur} · {pc(o.bailleur_part)}</td></tr>)}
       </tbody>
     </table>
-    <p class="small muted">{t('TOTEM étant une filiale d’Orange, les sites d’Orange loués à TOTEM restent dans le même groupe.', 'As TOTEM is an Orange subsidiary, Orange’s sites rented from TOTEM stay within the same group.')}</p>
+    <p class="small muted">{t('TOTEM, filiale d’Orange, est comptée à part : ces sites restent dans le même groupe. Le principal bailleur est donc choisi parmi les autres TowerCos.', 'TOTEM, an Orange subsidiary, is counted separately: these sites stay within the same group. The main landlord is therefore chosen among the other TowerCos.')}</p>
   </CaseSection>
 
   <CaseSection n="05" title={t('Recommandations', 'Recommendations')} id="recommandations">
@@ -235,7 +235,7 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
       ) : (
         <>The register gives the owner’s name, not its parent company. I linked the main subsidiaries using press releases from <a class="link" href="https://newsroom.orange.com/orange-announces-the-operational-launch-of-totem-its-european-towerco?lang=eng" rel="noopener">Orange</a> and <a class="link" href="https://cellnex.com/news/cellnex-closes-acquisition-hivory-france" rel="noopener">Cellnex</a>. Minority stakes are not taken into account.</>
       )}</li>
-      <li>{t('Cette lecture par groupe a été ajoutée pour cette page. Le tableau de bord du dépôt et l’indice par département restent calculés par propriétaire.', 'This reading by group was added for this page. The repository’s dashboard and the index per département are still computed per owner.')}</li>
+      <li>{t('L’indice par département reste calculé par propriétaire, sans regrouper les filiales.', 'The index per département is still computed per owner, without grouping subsidiaries.')}</li>
       <li>{t('Les installations de la Défense, de l’Intérieur et de l’Aviation civile sont exclues du registre public.', 'Defence, Interior and Civil Aviation installations are excluded from the public register.')}</li>
       <li>{t('Les dates de mise en service des émetteurs sont absentes de l’export 2018.', 'Transmitter commissioning dates are missing from the 2018 export.')}</li>
       <li>{t('L’indice compare les départements entre eux : un score de 100 signifie « le plus exposé des 96 », pas un seuil absolu. Suite possible : pondérer par la population couverte (INSEE) et par la qualité de service mesurée.', 'The index compares départements with each other: a score of 100 means “the most exposed of the 96”, not an absolute threshold. A possible next step: weight it by population covered (INSEE) and by measured quality of service.')}</li>
@@ -286,7 +286,13 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
 
   .an-reco { list-style: decimal; padding-left: 1.4em; display: grid; gap: 8px; max-width: 44rem; margin-inline: auto; }
   @media (max-width: 640px) {
-    .an-tab--wide { display: block; overflow-x: auto; }
+    /* tableau des opérateurs : une fiche par opérateur */
+    .an-tab--ops, .an-tab--ops caption, .an-tab--ops tbody, .an-tab--ops tr { display: block; }
+    .an-tab--ops thead { display: none; }
+    .an-tab--ops tr { padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+    .an-tab--ops td { display: flex; justify-content: space-between; gap: var(--s-3); padding: 3px 0; border: 0; text-align: right; }
+    .an-tab--ops td:first-child { font-weight: 600; }
+    .an-tab--ops td[data-l]::before { content: attr(data-l); color: var(--ink-2); text-align: left; }
     .an-kpi thead { display: none; }
     .an-kpi, .an-kpi tbody { display: block; }
     .an-kpi tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }

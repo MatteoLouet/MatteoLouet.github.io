@@ -44,18 +44,10 @@ tot = t.sum(axis=1)
 SUIVIS = ["ORANGE", "TOTEM", "SFR", "HIVORY", "TDF", "BOUYGUES", "CELLNEX"]
 parts_hist = {p: [round(float(v), 4) for v in (t[p] / tot)] for p in SUIVIS if p in t}
 
-# Lecture par groupe. Le registre ANFR donne le nom du propriétaire, pas sa maison mère :
-#  - TOTEM est détenue à 100 % par Orange (newsroom.orange.com, 2 novembre 2021) ;
-#  - Hivory appartenait à Altice France (SFR) et à Starlight jusqu'au rachat par Cellnex, le 28 octobre 2021
-#    (cellnex.com) ; à l'export d'octobre 2020, elle est donc comptée côté opérateurs ;
-#  - On Tower France est contrôlée par Cellnex.
-# Phoenix France Infrastructures (1,5 %), coentreprise contrôlée par Phoenix Tower, reste une TowerCo.
-GROUPES = {"TOTEM": "Orange", "ORANGE": "Orange", "ORANGE Services Fixes": "Orange",
-           "CELLNEX": "Cellnex", "HIVORY": "Cellnex", "ON TOWER FRANCE": "Cellnex"}
-annees_h = [i.year for i in t.index]
-filiales = [float(t["TOTEM"].iloc[i] + (t["HIVORY"].iloc[i] if a <= 2020 else 0)) / float(tot.iloc[i]) for i, a in enumerate(annees_h)]
+# Lecture par groupe : TOTEM avec Orange, Hivory avec SFR puis Cellnex. Les règles de rattachement
+# et leurs sources sont dans le dépôt (GROUPES, src/referentiels.py).
 ident = an.parts_proprietaires(df, identifies_seulement=True)
-par_groupe = ident.groupby([GROUPES.get(str(n_), str(n_)) for n_ in ident.index]).sum().sort_values(ascending=False)
+par_groupe = an.parts_groupes(ident)
 totem = df["proprietaire"].astype(str) == "TOTEM"
 totem_dep = totem.groupby(df["dep"].astype(str)).mean()
 
@@ -103,10 +95,11 @@ data = {
         "parts": parts_hist,
     },
     "groupes": {
-        "towerco": [round(float(v) - f_, 4) for v, f_ in zip(hist["part_towerco"], filiales)],
-        "operateur": [round(float(v) + f_, 4) for v, f_ in zip(hist["part_operateur"], filiales)],
+        "towerco": [round(float(v), 4) for v in hist["part_towerco_groupe"]],
+        "operateur": [round(float(v), 4) for v in hist["part_operateur_groupe"]],
         "top": [{"nom": str(n_), "part": round(float(p), 4)} for n_, p in par_groupe.head(4).items()],
-        "hhi": round(float(((par_groupe * 100) ** 2).sum()), 1),
+        "hhi": round(k["hhi_groupe"], 1),
+        "hhi_debut": round(float(hist["hhi_groupe"].iloc[0]), 1),
         "totem_4ops": round(float(totem[q4.index].mean()), 4),
         "communes_mono_2": round(float(k["communes_mono"] * k["n_communes"] / (df.groupby("insee").size() >= 2).sum()), 4),
     },
@@ -114,6 +107,7 @@ data = {
     "proprietaires": [{"nom": str(n_), "part": round(float(p), 4)} for n_, p in parts.head(10).items()],
     "operateurs": [
         {"op": r["Opérateur"], "sites": int(r["Sites"]), "propre": round(float(r["En propre"]), 4),
+         "filiale": round(float(r["Chez sa filiale"]), 4),
          "towerco": round(float(r["Chez une TowerCo"]), 4), "bailleur": r["Principal bailleur"],
          "bailleur_part": round(float(r["Part du principal bailleur"]), 4)}
         for _, r in auto.iterrows()
