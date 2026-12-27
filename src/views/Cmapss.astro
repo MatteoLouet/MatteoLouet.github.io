@@ -16,7 +16,7 @@ const facts = [
   { k: 'Question', v: t('Panne dans ≤ 30 cycles ? (binaire)', 'Failure within ≤ 30 cycles? (binary)') },
   { k: t('Modèle retenu', 'Chosen model'), v: t('Régression logistique, seuil 0,592', 'Logistic regression, threshold 0.592') },
   { k: 'Stack', v: 'Python · pandas · scikit-learn · Plotly' },
-  { k: t('Équipe', 'Team'), v: 'Mattéo Louet, Daniil Hirchyts' },
+  { k: t('Équipe', 'Team'), v: 'Mattéo Louet, Daniil Hirchyts, Stéphane Singery' },
   { k: t('Livrables', 'Deliverables'), v: t('Notebook, rapport technique, site web', 'Notebook, technical report, website') },
 ];
 const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradation-ML-Project-';
@@ -135,7 +135,7 @@ const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradati
           <li><strong>Piste d’amélioration</strong> : donner au modèle l’historique de chaque moteur, par exemple des moyennes glissantes, car il ne voit aujourd’hui qu’un seul cycle.</li>
           <li><strong>Ce que j’en retiens</strong> : la façon de valider compte autant que le modèle. Ici, les scores de validation croisée se retrouvent bien dans les intervalles du test.</li>
         </ul>
-        <p>Projet réalisé à l’Efrei avec Daniil Hirchyts, avec qui j’ai aussi construit le site interactif en haut de cette page.</p>
+        <p>Projet réalisé à l’Efrei avec Daniil Hirchyts et Stéphane Singery.</p>
       </>
     ) : (
       <>
@@ -145,7 +145,7 @@ const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradati
           <li><strong>Possible improvement</strong>: give the model each engine’s history, for example moving averages, because it currently sees a single cycle.</li>
           <li><strong>What I learned</strong>: how you validate matters as much as the model. Here, the cross-validation scores do fall inside the test intervals.</li>
         </ul>
-        <p>Project carried out at Efrei with Daniil Hirchyts, with whom I also built the interactive site at the top of this page.</p>
+        <p>Project carried out at Efrei with Daniil Hirchyts and Stéphane Singery.</p>
       </>
     )}
   </CaseSection>
