@@ -2,10 +2,11 @@
 /**
  * Gabarit d'étude de cas — réutilisable pour chaque projet, en FR et EN.
  * Slots : `bleed` (pleine largeur) ou `figure` (la visualisation, affichée tôt),
- * puis le contenu par défaut (sections <CaseSection>). Métadonnées : src/data/projects.ts.
+ * `suite` (pleine largeur, après la démarche, version complète seulement), puis le contenu par défaut (sections <CaseSection>). Métadonnées : src/data/projects.ts.
  */
 import Base from './Base.astro';
 import Demarche from '../components/Demarche.astro';
+import Bref from '../components/Bref.astro';
 import { projects } from '../data/projects';
 import { href, pick, type Lang } from '../i18n';
 
@@ -24,6 +25,15 @@ const title = pick(p.title, lang);
 const study = t('Étude de cas', 'Case study');
 ---
 <Base lang={lang} title={`${title} · Mattéo Louet`} description={pick(p.dek, lang)} section={`${study} ${p.n}`} image={{ src: `/og/${slug}-${lang}.png`, alt: `${title} · ${pick(p.figCaption, lang)}` }}>
+  <script is:inline>
+    /* Version courte par défaut, choisie avant le premier rendu. Un lien vers une partie détaillée ouvre la version complète,
+       et le choix vaut pour toute la visite. Sans JavaScript, tout est affiché. */
+    (function () {
+      var v = 'courte';
+      try { v = sessionStorage.getItem('cs-version') || v; } catch (e) {}
+      document.documentElement.dataset.version = v === 'longue' ? 'longue' : 'courte';
+    })();
+  </script>
   <article class="cs">
     <header class="wrap cs__head">
       <nav class="cs__crumbs meta meta--ink2" aria-label={t('Fil d’Ariane', 'Breadcrumb')}>
@@ -40,12 +50,25 @@ const study = t('Étude de cas', 'Case study');
       </div>
     </header>
 
+    <div class="wrap cs__version" data-version-choix>
+      <span class="meta meta--ink2" id="cs-version">{t('Version', 'Version')}</span>
+      <div class="seg" role="group" aria-labelledby="cs-version">
+        <button type="button" data-v="courte" aria-pressed="true">{t('Courte', 'Short')}</button>
+        <button type="button" data-v="longue" aria-pressed="false">{t('Complète', 'Full')}</button>
+      </div>
+    </div>
+
     {Astro.slots.has('bleed') && <div class="cs__bleed"><slot name="bleed" /></div>}
     {Astro.slots.has('figure') && <div class="wrap cs__figure enter" style="--delay:240ms"><slot name="figure" /></div>}
 
     <div class="wrap cs__body">
       <Demarche slug={slug} lang={lang} />
+      <Bref slug={slug} lang={lang} />
+    </div>
+    {Astro.slots.has('suite') && <div class="cs__bleed cs__suite v-longue" data-suite-longue><slot name="suite" /></div>}
+    <div class="wrap cs__detail">
       <slot />
+      <p class="cs__plus v-courte"><button type="button" data-voir-tout>{t('Lire la version complète', 'Read the full version')} <span aria-hidden="true">↓</span></button></p>
     </div>
 
     <footer class="wrap cs__foot">
@@ -62,6 +85,35 @@ const study = t('Étude de cas', 'Case study');
     </footer>
   </article>
 </Base>
+
+<script>
+  const racine = document.documentElement;
+  const boutons = document.querySelectorAll<HTMLButtonElement>('[data-v]');
+  const marquer = () => boutons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === racine.dataset.version)));
+  const choisir = (v: string, garder = true) => {
+    racine.dataset.version = v; marquer();
+    if (garder) { try { sessionStorage.setItem('cs-version', v); } catch {} }
+    dispatchEvent(new Event('resize')); // les figures jusque-là masquées reprennent leur largeur
+  };
+  boutons.forEach((b) => b.addEventListener('click', () => choisir(b.dataset.v!)));
+  document.querySelector('[data-voir-tout]')?.addEventListener('click', () => {
+    choisir('longue');
+    const cible = document.querySelector<HTMLElement>('.v-longue:not(nav)');
+    if (cible) { cible.tabIndex = -1; cible.focus({ preventScroll: true }); cible.scrollIntoView({ block: 'start' }); }
+  });
+  /* Une ancre qui vise une partie masquée ouvre d'abord la version complète */
+  const ouvrirPour = (hash: string) => {
+    const cible = hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+    if (racine.dataset.version === 'courte' && cible?.closest('.v-longue, .v-figure')) { choisir('longue'); return cible; }
+    return null;
+  };
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
+    if (a) ouvrirPour(a.hash);
+  }, true);
+  addEventListener('hashchange', () => ouvrirPour(location.hash)?.scrollIntoView());
+  marquer(); ouvrirPour(location.hash)?.scrollIntoView();
+</script>
 
 <style>
   .cs__head { padding-top: var(--s-4); }
@@ -82,7 +134,17 @@ const study = t('Étude de cas', 'Case study');
   .cs__facts { grid-column: 8 / -1; border-top: 1px solid var(--ink); }
   .cs__facts > div { display: grid; grid-template-columns: 12ch 1fr; gap: 10px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: 14px; }
   .cs__figure, .cs__bleed { margin-top: var(--s-7); }
+  .cs__version { display: flex; align-items: center; gap: 12px; margin-top: var(--s-5); }
+  :global(html:not([data-version])) .cs__version { display: none; }
+  :global(html[data-version='courte'] .v-longue), :global(html:not([data-version='courte']) .v-courte) { display: none; }
+  :global(html[data-version='courte'] .v-figure .csec__body > :not(figure)) { display: none; }
+  .cs__version button { min-height: 36px; }
   .cs__body { margin-top: var(--s-8); }
+  .cs__suite { margin-block: 0 var(--s-7); }
+  .cs__suite:focus, .cs__detail :global(.csec:focus) { outline: none; }
+  .cs__plus { border-top: 1px solid var(--ink); padding-top: var(--s-3); }
+  .cs__plus button { appearance: none; min-height: 48px; padding: 0 22px; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); font: 500 16px/1 var(--f-text); cursor: pointer; transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .cs__plus button:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
   .cs__foot {
     margin-top: var(--s-8);
     padding-bottom: var(--s-6);

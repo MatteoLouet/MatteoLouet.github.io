@@ -8,12 +8,12 @@ const { slug, lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 const d = demarches[slug];
 ---
-<CaseSection n="00" title={t('Démarche', 'Process')} id="demarche">
+<CaseSection n="00" title={t('Démarche', 'Process')} id="demarche" version="toutes">
   <ol class="dm-et">
     {d.etapes.map((e) => <li><strong>{pick(e.nom, lang)}</strong><span>{pick(e.texte, lang)}</span></li>)}
   </ol>
 </CaseSection>
-<CaseSection n="00" title={t('Difficultés et solutions', 'Difficulties and solutions')} id="difficultes">
+<CaseSection n="00" title={t('Difficultés et solutions', 'Difficulties and solutions')} id="difficultes" version="toutes">
   <div class="dm-l">
     {d.difficultes.map((x) => (
       <article class="dm-d">

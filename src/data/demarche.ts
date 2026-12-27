@@ -14,12 +14,15 @@ export interface Difficulte {
 }
 export interface Demarche {
   court: { probleme: L; solution: L };
+  /** Limite principale, affichée à la fin de la version courte. */
+  limite: L;
   etapes: { nom: L; texte: L }[];
   difficultes: Difficulte[];
 }
 
 export const demarches: Record<string, Demarche> = {
   cmapss: {
+    limite: { fr: 'les données sont simulées, avec une seule condition de vol et un seul mode de panne. Avec 100 moteurs de test, le rappel reste incertain : entre 0,67 et 0,96.', en: 'the data is simulated, with a single flight condition and a single failure mode. With 100 test engines, recall remains uncertain: between 0.67 and 0.96.' },
     court: {
       probleme: { fr: 'deux vols voisins d’un même moteur se ressemblent, ce qui fausse la validation.', en: 'two neighbouring flights of the same engine look alike, which distorts validation.' },
       solution: { fr: 'garder tous les vols d’un moteur du même côté du découpage.', en: 'keep all flights of an engine on the same side of the split.' },
@@ -55,6 +58,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   brain: {
+    limite: { fr: 'toutes les IRM proviennent du même jeu de données et le projet n’a fait l’objet d’aucune validation clinique. C’est un projet d’apprentissage, pas un outil de diagnostic.', en: 'all the scans come from the same dataset and the project has not been clinically validated. It is a learning project, not a diagnostic tool.' },
     court: {
       probleme: { fr: '114 paires d’IRM identiques se cachaient dans les données, dont certaines à la fois dans l’entraînement et le test.', en: '114 pairs of identical scans were hidden in the data, some of them in both training and test.' },
       solution: { fr: 'comparer les images deux à deux et retirer les doublons du test.', en: 'compare the scans pair by pair and remove the duplicates from the test set.' },
@@ -92,6 +96,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   pathfinding: {
+    limite: { fr: 'en voiture, l’estimation est trop prudente et A* perd son avantage en temps de calcul. Certains clics ne mènent aussi à aucun trajet.', en: 'by car, the estimate is too cautious and A* loses its advantage in computing time. Some clicks also lead to no route.' },
     court: {
       probleme: { fr: 'en voiture, le coût est un temps, alors qu’A* estime une distance.', en: 'by car, the cost is a time, whereas A* estimates a distance.' },
       solution: { fr: 'diviser la distance par la vitesse maximale du réseau, pour ne jamais surestimer.', en: 'divide the distance by the network’s maximum speed, so as never to overestimate.' },
@@ -129,6 +134,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   anfr: {
+    limite: { fr: 'le registre ne publie pas les liens capitalistiques entre TowerCos et opérateurs. La concentration réelle est donc sous-estimée.', en: 'the register does not publish ownership links between TowerCos and operators. Real concentration is therefore underestimated.' },
     court: {
       probleme: { fr: 'un même pylône apparaît sur de nombreuses lignes du registre, une par émetteur.', en: 'the same mast appears on many rows of the register, one per transmitter.' },
       solution: { fr: 'ramener 2,46 millions d’émetteurs à une ligne par support physique.', en: 'reduce 2.46 million transmitters to one row per physical site.' },
@@ -166,6 +172,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   consommation: {
+    limite: { fr: 'ce score utilise la météo observée et une partie de la consommation de la veille, pas toujours connues au moment de prévoir. La deuxième version, ci-dessous, corrige ce point.', en: 'this score relies on observed weather and on part of the previous day’s demand, not always known at forecast time. The second version, below, fixes this.' },
     court: {
       probleme: { fr: 'ma première version utilisait des données inconnues au moment de prévoir.', en: 'my first version used data that is not known when the forecast is made.' },
       solution: { fr: 'refaire les variables avec les seules informations de la veille à 10 h, et un test qui le vérifie.', en: 'rebuild the features using only what is known at 10 am the day before, with a test that checks it.' },
@@ -203,6 +210,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   roverrun: {
+    limite: { fr: 'le rover choisit la meilleure position à 3 mouvements, sans tenir compte de son orientation à l’arrivée. Il peut donc perdre une phase à se retourner.', en: 'the rover picks the best position 3 moves ahead, without considering its orientation on arrival. It can therefore lose a phase turning around.' },
     court: {
       probleme: { fr: 'le programme semblait fonctionner, mais un essai sur dix plantait.', en: 'the program seemed to work, but one run in ten crashed.' },
       solution: { fr: 'répéter 800 essais, puis localiser l’erreur mémoire avec AddressSanitizer.', en: 'repeat 800 runs, then locate the memory error with AddressSanitizer.' },
@@ -240,6 +248,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   cdataframe: {
+    limite: { fr: 'le dépôt contient toujours les deux bogues décrits ci-dessus, trouvés en relisant le code pour ce portfolio.', en: 'the repository still contains the two bugs described above, found while re-reading the code for this portfolio.' },
     court: {
       probleme: { fr: 'toutes les colonnes affichaient le même titre.', en: 'every column displayed the same title.' },
       solution: { fr: 'comprendre qu’elles partageaient un pointeur, et qu’il fallait copier le texte.', en: 'understand that they shared a pointer, and that the text had to be copied.' },

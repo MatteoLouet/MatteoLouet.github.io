@@ -1,9 +1,10 @@
 ---
+/** `version` : où la section s'affiche (par défaut, seulement dans la version complète ; `figure` : la version courte n'en garde que la figure). */
 /** Section d'une étude de cas : un titre, puis le corps centré. `n` est conservé pour l'ordre mais n'est plus affiché. */
-interface Props { n: string; title: string; id?: string }
-const { n, title, id } = Astro.props;
+interface Props { n: string; title: string; id?: string; version?: 'courte' | 'longue' | 'toutes' | 'figure' }
+const { n, title, id, version = 'longue' } = Astro.props;
 ---
-<section class="csec g12" id={id} aria-labelledby={id ? `${id}-t` : undefined}>
+<section class:list={['csec', 'g12', { 'v-longue': version === 'longue', 'v-courte': version === 'courte', 'v-figure': version === 'figure' }]} id={id} aria-labelledby={id ? `${id}-t` : undefined}>
   <h2 class="csec__label" id={id ? `${id}-t` : undefined}>{title}</h2>
   <div class="csec__body">
     <slot />

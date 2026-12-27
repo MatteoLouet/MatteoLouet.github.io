@@ -23,15 +23,15 @@ const REPO = 'https://github.com/MatteoLouet/NASA-C-MAPSS-FD001-engine-degradati
 
 ---
 <CaseStudy slug="cmapss" lang={lang} kicker={t('Machine learning · Maintenance prédictive', 'Machine learning · Predictive maintenance')} facts={facts}>
-  <div slot="bleed" class="fd-band">
+  <div slot="suite" class="fd-band">
     <div class="wrap fd-band__head">
       <a class="meta link" href={REPO} rel="noopener">Code &amp; notebook ↗</a>
     </div>
-    <Fd001 client:load lang={lang} />
+    <Fd001 client:visible lang={lang} />
     <p class="wrap fd-band__foot small muted">{t('Site compilé depuis le code source du projet (React, Recharts). Illustration du turboréacteur :', 'Site built from the project’s source code (React, Recharts). Turbofan illustration:')} <a class="link" href="https://github.com/wheresryan22/anatomy" rel="noopener">Anatomy</a> {t('(licence MIT).', '(MIT licence).')}</p>
   </div>
 
-  <CaseSection n="01" title={t('Problème et données', 'Problem and data')} id="donnees">
+  <CaseSection n="01" title={t('Problème et données', 'Problem and data')} id="donnees" version="figure">
     {lang === 'fr' ? (
       <>
         <h3>Prévoir la panne d’un moteur à partir d’un seul cycle de mesures.</h3>

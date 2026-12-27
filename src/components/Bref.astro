@@ -1,0 +1,29 @@
+---
+/** Fin de la version courte d'une étude : résultat, limite, code et passage à la version complète. */
+import CaseSection from './CaseSection.astro';
+import { projects } from '../data/projects';
+import { demarches } from '../data/demarche';
+import { pick, type Lang } from '../i18n';
+interface Props { slug: string; lang: Lang }
+const { slug, lang } = Astro.props;
+const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
+const p = projects.find((x) => x.slug === slug)!;
+---
+<CaseSection n="00" title={t('Résultat', 'Result')} id="en-bref" version="courte">
+  <div class="bf">
+    <p class="bf__v tnum">{pick(p.cle.v, lang)}</p>
+    <div class="bf__t">
+      <p class="bf__l">{pick(p.cle.l, lang)}.</p>
+      <p><strong>{t('Limite :', 'Limit:')}</strong> {pick(demarches[slug].limite, lang)}</p>
+      {p.repo && <p><a class="link link-arrow" href={p.repo} rel="noopener">{t('Code sur GitHub', 'Code on GitHub')} <span class="arr" aria-hidden="true">↗</span></a></p>}
+    </div>
+  </div>
+</CaseSection>
+
+<style>
+  .bf { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--s-2); }
+  .bf__v { grid-column: 1 / span 4; font-family: var(--f-display); font-size: clamp(48px, 5.4vw, 84px); font-weight: 650; line-height: 0.95; letter-spacing: -0.04em; color: var(--accent-ink); white-space: nowrap; }
+  .bf__t { grid-column: 5 / -1; max-width: 44rem; display: grid; gap: var(--s-2); }
+  .bf__l { font-family: var(--f-display); font-size: var(--t-lead); line-height: 1.25; letter-spacing: -0.01em; font-weight: 500; }
+  @media (max-width: 1024px) { .bf__v, .bf__t { grid-column: 1 / -1; } }
+</style>

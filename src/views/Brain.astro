@@ -118,7 +118,7 @@ const ETAPES = [
     <p class="wrap br-src small muted">{t(`Trois patients de test, une coupe sur deux. Le Dice mesure le recouvrement entre la prédiction et l’annotation, de 0 à 1. Images dérivées du Medical Segmentation Decathlon, licence CC BY-SA 4.0. Aucune valeur diagnostique.`, `Three test patients, every other slice. The Dice score measures the overlap between prediction and annotation, from 0 to 1. Images derived from the Medical Segmentation Decathlon, CC BY-SA 4.0 licence. Not for diagnostic use.`)}</p>
   </div>
 
-  <nav class="br-plan" aria-label={t('Étapes du projet', 'Project steps')}>
+  <nav class="br-plan v-longue" aria-label={t('Étapes du projet', 'Project steps')}>
     <ol>{ETAPES.map(([id, l]) => <li><a href={`#${id}`}>{l}</a></li>)}</ol>
   </nav>
 

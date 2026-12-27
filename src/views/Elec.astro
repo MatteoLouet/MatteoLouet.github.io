@@ -314,15 +314,15 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
     )}
   </CaseSection>
 
-  <CaseSection n="07" title={t('Tests et déploiement', 'Testing and deployment')} id="tests">
+  <CaseSection n="07" title={t('Tests et déploiement', 'Testing and deployment')} id="tests" version="toutes">
     {lang === 'fr' ? (
       <>
         <h3>Une deuxième version, vérifiée par des tests automatiques.</h3>
         <p>Après cette étude, j’ai repris le projet pour corriger ses limites. La prévision est désormais calculée la veille à 10 h, avec les seules informations connues à ce moment-là : la consommation déjà mesurée, le calendrier et la météo prévue. J’ai aussi ajouté un modèle LightGBM et une comparaison avec la prévision de RTE.</p>
         <ul class="bul">
-          <li><strong>Fuite de données</strong> : un test calcule les variables de consommation deux fois, avec la série complète, puis avec la série coupée à la veille 10 h. Les deux résultats doivent être identiques, sinon le modèle utilise une information qu’il ne devrait pas connaître.</li>
+          <li class="v-longue"><strong>Fuite de données</strong> : un test calcule les variables de consommation deux fois, avec la série complète, puis avec la série coupée à la veille 10 h. Les deux résultats doivent être identiques, sinon le modèle utilise une information qu’il ne devrait pas connaître.</li>
           <li><strong>Préparation des données</strong> : les tests contrôlent la somme des 12 régions, les doublons et les créneaux manquants.</li>
-          <li><strong>Méthodes de référence</strong> : leurs prévisions sont comparées à des valeurs calculées à la main sur un exemple simple.</li>
+          <li class="v-longue"><strong>Méthodes de référence</strong> : leurs prévisions sont comparées à des valeurs calculées à la main sur un exemple simple.</li>
           <li><strong>Intégration continue</strong> : à chaque envoi de code, GitHub Actions vérifie la mise en forme et lance les 14 tests. Deux tests supplémentaires s’exécutent quand les données sont téléchargées.</li>
         </ul>
         <p>Sur une année de test, de septembre 2025 à août 2026, LightGBM obtient une erreur moyenne de 971 MW (1,9 %), contre 1 109 MW pour la prévision de RTE corrigée de son biais. En validation croisée, les deux sont au même niveau : cet avantage reste donc à confirmer sur d’autres années. Ces scores ne se comparent pas directement à ceux du début de la page, car la période de test et les informations disponibles sont différentes.</p>
@@ -333,9 +333,9 @@ const bx = (v: number) => (v / MAXE) * (BW - LBL - 60);
         <h3>A second version, checked by automated tests.</h3>
         <p>After this study, I went back to the project to fix its limits. The forecast is now computed the day before at 10 am, using only what is known at that time: demand already measured, the calendar and the weather forecast. I also added a LightGBM model and a comparison with RTE’s own forecast.</p>
         <ul class="bul">
-          <li><strong>Data leakage</strong>: one test computes the demand features twice, from the full series and then from the series cut off at 10 am the day before. Both results must be identical; otherwise the model is using information it should not have.</li>
+          <li class="v-longue"><strong>Data leakage</strong>: one test computes the demand features twice, from the full series and then from the series cut off at 10 am the day before. Both results must be identical; otherwise the model is using information it should not have.</li>
           <li><strong>Data preparation</strong>: tests check the sum of the 12 regions, duplicates and missing time slots.</li>
-          <li><strong>Baseline methods</strong>: their forecasts are compared with values worked out by hand on a simple example.</li>
+          <li class="v-longue"><strong>Baseline methods</strong>: their forecasts are compared with values worked out by hand on a simple example.</li>
           <li><strong>Continuous integration</strong>: each time code is pushed, GitHub Actions checks the formatting and runs the 14 tests. Two more tests run once the data has been downloaded.</li>
         </ul>
         <p>Over one test year, from September 2025 to August 2026, LightGBM reaches a mean error of 971 MW (1.9%), against 1,109 MW for RTE’s forecast corrected for its bias. In cross-validation, the two are at the same level, so this advantage still has to be confirmed on other years. These scores cannot be compared directly with those at the top of the page, because the test period and the available information are different.</p>
