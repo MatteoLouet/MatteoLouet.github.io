@@ -8,7 +8,7 @@
 
 export interface Dep {
   dep: string; nom: string; n: number; hhi: number; top1: string; top1_part: number;
-  communes_mono: number; quatre_ops: number; part_towerco: number; indice_py: number;
+  communes_mono: number; quatre_ops: number; part_towerco: number; part_totem: number; indice_py: number;
 }
 export interface Carte { deps: string[]; noms: string[]; categories: string[]; bbox: [number, number, number, number]; n: number }
 
@@ -41,7 +41,7 @@ async function gunzipSiBesoin(buf: ArrayBuffer): Promise<ArrayBuffer> {
   return new Response(new Blob([buf]).stream().pipeThrough(ds)).arrayBuffer();
 }
 
-const COULEURS = ['#315C9B', '#CC1505', '#3F8A4E', '#C99A1E', '#B9B5AC']; // palette du dépôt (src/referentiels.py)
+const COULEURS = ['#315C9B', '#8E5AA8', '#CC1505', '#3F8A4E', '#C99A1E', '#B9B5AC']; // palette du dépôt (src/referentiels.py), plus une teinte pour TOTEM
 
 export function mountAnfr(root: HTMLElement) {
   const lang = root.dataset.lang === 'en' ? 'en' : 'fr';
@@ -152,7 +152,7 @@ export function mountAnfr(root: HTMLElement) {
         <div><dt>${T('Supports', 'Sites')}</dt><dd class="tnum">${nf(d.n)}</dd></div>
         <div><dt>${T('1er propriétaire', 'Largest owner')}</dt><dd>${d.top1} · ${pc(d.top1_part)}</dd></div>
         <div><dt>HHI</dt><dd class="tnum">${nf(d.hhi)} · ${niveau(d.hhi)}</dd></div>
-        <div><dt>${T('Part des TowerCos', 'TowerCo share')}</dt><dd class="tnum">${pc(d.part_towerco)}</dd></div>
+        <div><dt>${T('Part des TowerCos', 'TowerCo share')}</dt><dd class="tnum">${pc(d.part_towerco)}${T(', dont TOTEM ', ', incl. TOTEM ')}${pc(d.part_totem)}</dd></div>
         <div><dt>${T('Sites à 4 opérateurs', '4-operator sites')}</dt><dd class="tnum">${pc(d.quatre_ops)}</dd></div>
         <div><dt>${T('Communes captives', 'Captive communes')}</dt><dd class="tnum">${pc(d.communes_mono, 1)}</dd></div>
       </dl>`;

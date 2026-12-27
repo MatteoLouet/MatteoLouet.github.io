@@ -27,6 +27,7 @@ const A = h.annees;
 const i0 = 0, i1 = A.length - 1;
 const yr = (y: number) => A.indexOf(y);
 const P = h.parts as Record<string, number[]>;
+const G = d.groupes; // lecture par groupe : TOTEM avec Orange, Hivory avec Altice (SFR) jusqu'en 2020 puis avec Cellnex
 const top = [...d.departements].sort((a, b) => b.indice_py - a.indice_py);
 const niveau = (v: number) => (v < 1000 ? t('peu concentré', 'unconcentrated') : v < 1800 ? t('modérément concentré', 'moderately concentrated') : t('très concentré', 'highly concentrated'));
 
@@ -39,7 +40,7 @@ const facts = [
 ];
 
 /* ---- Fig. 1 : part des supports par type de propriétaire, 2018 → 2026 ---- */
-const FW = 1100, FH = 420, m = { l: 52, r: 190, t: 20, b: 34 };
+const FW = 1100, FH = 420, m = { l: 52, r: 230, t: 20, b: 34 };
 const fx = (i: number) => m.l + (i / (A.length - 1)) * (FW - m.l - m.r);
 const fy = (v: number) => m.t + (1 - v / 0.6) * (FH - m.t - m.b);
 const path = (vs: number[]) => 'M' + vs.map((v, i) => `${fx(i).toFixed(1)},${fy(v).toFixed(1)}`).join('L');
@@ -49,9 +50,10 @@ const sx = (i: number) => sm.l + (i / (A.length - 1)) * (SW - sm.l - sm.r);
 const sy = (v: number) => sm.t + (1 - v / 0.6) * (SH - sm.t - sm.b);
 const spath = (vs: number[]) => 'M' + vs.map((v, i) => `${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join('L');
 const series = [
-  { k: 'tc', v: h.part_towerco, l: t('TowerCos', 'TowerCos') },
-  { k: 'op', v: h.part_operateur, l: t('Opérateurs', 'Operators') },
-  { k: 'q4', v: h.quatre_ops, l: t('Sites à 4 opérateurs', '4-operator sites') },
+  { k: 'tc', v: G.towerco, l: t('TowerCos hors opérateurs', 'Non-operator TowerCos') },
+  { k: 'op', v: G.operateur, l: t('Opérateurs et filiales', 'Operators and subsidiaries') },
+  { k: 'tcr', v: h.part_towerco, l: t('TowerCos, registre', 'TowerCos, register') },
+  { k: 'opr', v: h.part_operateur, l: t('Opérateurs, registre', 'Operators, register') },
 ];
 const ev = [
   { y: 2020, l: t('SFR → Hivory', 'SFR → Hivory') },
@@ -61,12 +63,15 @@ const ev = [
 /* ---- KPIs ---- */
 const KPI = [
   { n: t('Part TowerCo', 'TowerCo share'), d: t('supports détenus par une société d’infrastructures (TOTEM, TDF, Hivory, Cellnex, ATC…)', 'sites owned by an infrastructure company (TOTEM, TDF, Hivory, Cellnex, ATC…)'), v: pc(k.part_towerco, 1), b: pc(h.part_towerco[i0], 1) },
-  { n: t('Auto-détention', 'Self-ownership'), d: t('supports détenus par un opérateur télécom', 'sites owned by a telecom operator'), v: pc(k.part_operateur, 1), b: pc(h.part_operateur[i0], 1) },
+  { n: t('… hors filiales d’opérateurs', '… excluding operators’ subsidiaries'), d: t('la même part, sans TOTEM, qui appartient à Orange', 'the same share without TOTEM, which belongs to Orange'), v: pc(G.towerco[i1], 1), b: pc(G.towerco[i0], 1) },
+  { n: t('Auto-détention', 'Self-ownership'), d: t('supports au nom d’un opérateur télécom', 'sites in the name of a telecom operator'), v: pc(k.part_operateur, 1), b: pc(h.part_operateur[i0], 1) },
+  { n: t('… avec leurs filiales', '… with their subsidiaries'), d: t('la même part, avec TOTEM', 'the same share, with TOTEM'), v: pc(G.operateur[i1], 1), b: pc(G.operateur[i0], 1) },
   { n: t('1er propriétaire / CR4', 'Largest owner / CR4'), d: t('part du 1er et des 4 premiers propriétaires identifiés', 'share of the largest and the top 4 identified owners'), v: `${k.top1} ${pc(k.top1_part, 1)} / ${pc(k.cr4, 1)}`, b: `${h.top1[i0]} ${pc(P[h.top1[i0]][i0], 1)} / ${pc(h.cr4[i0], 1)}` },
-  { n: 'HHI', d: t('Herfindahl-Hirschman sur les propriétaires identifiés (0 – 10 000)', 'Herfindahl-Hirschman on identified owners (0 – 10,000)'), v: n(k.hhi), b: n(h.hhi[i0]) },
+  { n: 'HHI', d: t('Herfindahl-Hirschman, par propriétaire (0 – 10 000) ; les libellés génériques comptent pour zéro', 'Herfindahl-Hirschman, per owner (0 – 10,000); generic labels count as zero'), v: n(k.hhi), b: n(h.hhi[i0]) },
+  { n: t('HHI par groupe', 'HHI by group'), d: t('le même calcul, filiales regroupées ; calculé pour 2026 seulement', 'the same calculation with subsidiaries grouped; computed for 2026 only'), v: n(G.hhi), b: '—' },
   { n: t('Mutualisation', 'Sharing rate'), d: t('supports hébergeant au moins 2 opérateurs', 'sites hosting at least 2 operators'), v: pc(k.mutualisation, 1), b: pc(h.mutualisation[i0], 1) },
   { n: t('Sites « tout-en-un »', '“All-in-one” sites'), d: t('supports hébergeant les 4 opérateurs : un point unique de défaillance', 'sites hosting all 4 operators: a single point of failure'), v: pc(k.quatre_ops, 1), b: pc(h.quatre_ops[i0], 1) },
-  { n: t('Communes captives', 'Captive communes'), d: t('communes d’au moins 2 supports, tous au même propriétaire', 'communes with 2+ sites, all owned by the same company'), v: pc(k.communes_mono, 1), b: '—' },
+  { n: t('Communes captives', 'Captive communes'), d: t(`communes d’au moins 2 supports, tous au même propriétaire, en part de toutes les communes équipées (${pc(G.communes_mono_2, 1)} de celles qui ont au moins 2 supports)`, `communes with 2+ sites, all owned by the same company, as a share of all communes with a site (${pc(G.communes_mono_2, 1)} of those with 2+ sites)`), v: pc(k.communes_mono, 1), b: '—' },
 ];
 const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygues Telecom': 'Bouygues Telecom', 'Free Mobile': 'Free Mobile' };
 ---
@@ -86,16 +91,16 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
   <CaseSection n="01" title={t('Contexte', 'Context')} id="contexte">
     {lang === 'fr' ? (
       <>
-        <h3>Les opérateurs ne possèdent plus les pylônes qui portent leurs réseaux.</h3>
+        <h3>Les pylônes changent de propriétaire, mais pas toujours de groupe.</h3>
         <p>Le sujet imposé&nbsp;: construire un tableau de bord décisionnel Streamlit sur un jeu de données public, avec un récit complet, du problème aux recommandations. J’ai choisi le registre des antennes de l’ANFR, et une question&nbsp;: <strong>qui contrôle l’infrastructure mobile française, et cette concentration crée-t-elle des risques de dépendance&nbsp;?</strong></p>
-        <p>En {A[i0]}, les opérateurs possédaient {pc(h.part_operateur[i0])} des supports (pylônes, toits, châteaux d’eau) qui portent leurs antennes. En {A[i1]}, {pc(h.part_operateur[i1])}. Le reste est passé à des sociétés d’infrastructures, les TowerCos, qui louent les emplacements.</p>
+        <p>En {A[i0]}, {pc(h.part_operateur[i0])} des supports (pylônes, toits, châteaux d’eau) étaient au nom d’un opérateur. En {A[i1]}, {pc(h.part_operateur[i1])}. Une grande partie est passée à des sociétés d’infrastructures, les TowerCos, qui louent les emplacements. Mais la première d’entre elles, TOTEM, appartient à 100&nbsp;% à Orange. En la comptant avec Orange, les opérateurs gardent la main sur {pc(G.operateur[i1])} des supports.</p>
         <p>Le tableau de bord s’adresse aux décideurs publics du numérique&nbsp;: régulateur, services de l’État, collectivités. Il suit sept pages&nbsp;: problème, données, indicateurs, qui contrôle, dépendances, territoires, recommandations. Une barre latérale filtre toutes les pages par zone, région, département, opérateur et technologie.</p>
       </>
     ) : (
       <>
-        <h3>Operators no longer own the masts that carry their networks.</h3>
+        <h3>Masts are changing owners, but not always groups.</h3>
         <p>The brief: build a decision-support dashboard in Streamlit on a public dataset, with a complete story from problem to recommendations. I chose the ANFR antenna register and one question: <strong>who controls France’s mobile infrastructure, and does that concentration create dependency risks?</strong></p>
-        <p>In {A[i0]}, operators owned {pc(h.part_operateur[i0])} of the sites (masts, rooftops, water towers) that carry their antennas. In {A[i1]}, {pc(h.part_operateur[i1])}. The rest moved to infrastructure companies, the TowerCos, which rent out the slots.</p>
+        <p>In {A[i0]}, {pc(h.part_operateur[i0])} of the sites (masts, rooftops, water towers) were in an operator’s name. In {A[i1]}, {pc(h.part_operateur[i1])}. Many of them moved to infrastructure companies, the TowerCos, which rent out the slots. But the largest one, TOTEM, is wholly owned by Orange. Counting it with Orange, operators still control {pc(G.operateur[i1])} of the sites.</p>
         <p>The dashboard is aimed at public decision-makers in digital policy: the regulator, State services, local authorities. It follows seven pages: problem, data, indicators, who controls, dependencies, territories, recommendations. A sidebar filters every page by zone, region, département, operator and technology.</p>
       </>
     )}
@@ -121,35 +126,35 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
       <li><strong>{t('Unité d’analyse', 'Unit of analysis')}</strong>{t(' : le support physique. Chaque support garde son propriétaire, les opérateurs qu’il héberge et les technologies présentes.', ': the physical site. Each site keeps its owner, the operators it hosts and the technologies present.')}</li>
       <li><strong>{t('Catégories de propriétaires', 'Owner categories')}</strong>{t(' : TowerCo, opérateur en propre, acteur public, transport et énergie, privés et particuliers, à partir des libellés ANFR normalisés.', ': TowerCo, operator-owned, public body, transport and energy, private owners, built from the normalised ANFR labels.')}</li>
       <li><strong>{t('Contrôle qualité', 'Quality checks')}</strong>{t(` : ${q.doublons_supports_exacts} doublons exacts de supports supprimés, ${n(q.supports_hauteur_aberrante)} hauteurs aberrantes signalées, ${n(q.emetteurs_mobiles_sans_date)} émetteurs sans date de mise en service. Les résultats sont affichés dans la page « Données » de l’application.`, `: ${q.doublons_supports_exacts} exact duplicate sites removed, ${n(q.supports_hauteur_aberrante)} aberrant heights flagged, ${n(q.emetteurs_mobiles_sans_date)} transmitters with no commissioning date. The results are shown on the app’s “Data” page.`)}</li>
-      <li><strong>{t('Libellés génériques', 'Generic labels')}</strong>{t(' : « copropriété », « commune », « particulier » regroupent des milliers de propriétaires distincts. Ils sont exclus du calcul de concentration.', ': “co-ownership”, “commune”, “private individual” group thousands of distinct owners. They are left out of the concentration measure.')}</li>
+      <li><strong>{t('Libellés génériques', 'Generic labels')}</strong>{t(' : « copropriété », « commune », « particulier » regroupent des milliers de propriétaires distincts. Dans le calcul de concentration, ils comptent pour zéro, comme une multitude de petits propriétaires.', ': “co-ownership”, “commune”, “private individual” group thousands of distinct owners. In the concentration measure they count as zero, like many small owners.')}</li>
     </ul>
   </CaseSection>
 
   <CaseSection n="03" title={t('Indicateurs', 'Indicators')} id="indicateurs">
-    <h3>{t('Sept indicateurs, et un indice pour comparer les départements.', 'Seven indicators, and an index to compare départements.')}</h3>
-    <table class="an-tab an-tab--wide">
+    <h3>{t('Sept indicateurs, deux lectures, et un indice pour comparer les départements.', 'Seven indicators, two readings, and an index to compare départements.')}</h3>
+    <table class="an-tab an-tab--wide an-kpi">
       <thead><tr><th>{t('Indicateur', 'Indicator')}</th><th>{t('Définition', 'Definition')}</th><th class="num">{A[i0]}</th><th class="num">{A[i1]}</th></tr></thead>
       <tbody>
-        {KPI.map((x) => <tr><td><strong>{x.n}</strong></td><td class="an-tab__d">{x.d}</td><td class="num">{x.b}</td><td class="num">{x.v}</td></tr>)}
+        {KPI.map((x) => <tr><td><strong>{x.n}</strong></td><td class="an-tab__d">{x.d}</td><td class="num" data-an={A[i0]}>{x.b}</td><td class="num" data-an={A[i1]}>{x.v}</td></tr>)}
       </tbody>
     </table>
     <p>{t(
-      `L’indice de dépendance combine quatre composantes par département : le HHI, le poids du 1er propriétaire, la part de communes captives et la part de sites à 4 opérateurs. Chacune est ramenée de 0 à 1 entre le département le moins et le plus exposé, puis l’indice fait leur moyenne pondérée, de 0 à 100. Les départements de moins de 20 supports sont écartés. Les poids sont réglables dans l’application, comme dans l’explorateur ci-dessus.`,
-      `The dependency index combines four components per département: the HHI, the largest owner’s share, the share of captive communes and the share of 4-operator sites. Each is scaled from 0 to 1 between the least and the most exposed département, and the index is their weighted mean, from 0 to 100. Départements with fewer than 20 sites are left out. The weights are adjustable in the app, as in the explorer above.`
+      `L’indice de dépendance combine quatre composantes par département : le HHI, le poids du 1er propriétaire, la part de communes captives et la part de sites à 4 opérateurs. Chacune est ramenée de 0 à 1 entre le département le moins et le plus exposé, puis l’indice fait leur moyenne pondérée, de 0 à 100. Les départements de moins de 20 supports sont écartés. Les poids sont réglables dans l’application, comme dans l’explorateur ci-dessus. L’indice est calculé par propriétaire, sans regrouper les filiales.`,
+      `The dependency index combines four components per département: the HHI, the largest owner’s share, the share of captive communes and the share of 4-operator sites. Each is scaled from 0 to 1 between the least and the most exposed département, and the index is their weighted mean, from 0 to 100. Départements with fewer than 20 sites are left out. The weights are adjustable in the app, as in the explorer above. The index is computed per owner, without grouping subsidiaries.`
     )}</p>
   </CaseSection>
 
   <CaseSection n="04" title={t('Ce que montrent les données', 'What the data shows')} id="resultats">
     <h3>{t(
-      `En ${A[i1] - A[i0]} ans, la part des TowerCos est passée de ${pc(h.part_towerco[i0])} à ${pc(h.part_towerco[i1])} des supports.`,
-      `In ${A[i1] - A[i0]} years, the TowerCos’ share went from ${pc(h.part_towerco[i0])} to ${pc(h.part_towerco[i1])} of sites.`
+      `En ${A[i1] - A[i0]} ans, la part des TowerCos est passée de ${pc(h.part_towerco[i0])} à ${pc(h.part_towerco[i1])} des supports, ou à ${pc(G.towerco[i1])} sans TOTEM, filiale d’Orange.`,
+      `In ${A[i1] - A[i0]} years, the TowerCos’ share went from ${pc(h.part_towerco[i0])} to ${pc(h.part_towerco[i1])} of sites, or to ${pc(G.towerco[i1])} without TOTEM, an Orange subsidiary.`
     )}</h3>
     <figure class="an-fig" aria-labelledby="an-f1">
       <div class="fig-head">
         <span class="meta"><span class="accent">Fig. 1</span>&nbsp;&nbsp;<span id="an-f1">{t('Part des supports, France métropolitaine, export d’octobre', 'Share of sites, metropolitan France, October export')}</span></span>
         <span class="meta meta--ink2">ANFR</span>
       </div>
-      <svg class="grand" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={t(`Part TowerCo de ${pc(h.part_towerco[i0])} à ${pc(h.part_towerco[i1])}, part opérateurs de ${pc(h.part_operateur[i0])} à ${pc(h.part_operateur[i1])}, de ${A[i0]} à ${A[i1]}.`, `TowerCo share from ${pc(h.part_towerco[i0])} to ${pc(h.part_towerco[i1])}, operator share from ${pc(h.part_operateur[i0])} to ${pc(h.part_operateur[i1])}, ${A[i0]} to ${A[i1]}.`)}>
+      <svg class="grand" viewBox={`0 0 ${FW} ${FH}`} role="img" aria-label={`${A[i0]} – ${A[i1]}. ` + series.map((s) => `${s.l} : ${pc(s.v[i0])} → ${pc(s.v[i1])}`).join(' ; ')}>
         {[0, 0.2, 0.4, 0.6].map((v) => (
           <g><line class="an-grid" x1={m.l} x2={FW - m.r} y1={fy(v)} y2={fy(v)} /><text class="an-ax" x={m.l - 8} y={fy(v) + 4} text-anchor="end">{pc(v)}</text></g>
         ))}
@@ -186,15 +191,15 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
         </svg>
       </div>
       <figcaption class="small muted">{t(
-        `Les deux sauts sont visibles dans le registre : en 2020, SFR passe de ${pc(P.SFR[yr(2019)], 1)} à ${pc(P.SFR[yr(2020)], 1)} des supports et Hivory apparaît à ${pc(P.HIVORY[yr(2020)], 1)} ; en 2022, Orange passe de ${pc(P.ORANGE[yr(2021)], 1)} à ${pc(P.ORANGE[yr(2022)], 1)} et TOTEM apparaît à ${pc(P.TOTEM[yr(2022)], 1)}.`,
-        `Both jumps are visible in the register: in 2020, SFR drops from ${pc(P.SFR[yr(2019)], 1)} to ${pc(P.SFR[yr(2020)], 1)} of sites and Hivory appears at ${pc(P.HIVORY[yr(2020)], 1)}; in 2022, Orange drops from ${pc(P.ORANGE[yr(2021)], 1)} to ${pc(P.ORANGE[yr(2022)], 1)} and TOTEM appears at ${pc(P.TOTEM[yr(2022)], 1)}.`
+        `Traits pleins : filiales comptées avec leur maison mère. Pointillés : lecture directe du registre. Les deux sauts du registre correspondent à deux créations de filiales : en 2020, SFR passe de ${pc(P.SFR[yr(2019)], 1)} à ${pc(P.SFR[yr(2020)], 1)} des supports et Hivory apparaît à ${pc(P.HIVORY[yr(2020)], 1)} ; en 2022, Orange passe de ${pc(P.ORANGE[yr(2021)], 1)} à ${pc(P.ORANGE[yr(2022)], 1)} et TOTEM apparaît à ${pc(P.TOTEM[yr(2022)], 1)}. Hivory, filiale d’Altice France (SFR) à sa création, est vendue à Cellnex fin octobre 2021 : elle est donc comptée avec les opérateurs en 2020, puis avec les TowerCos.`,
+        `Solid lines: subsidiaries counted with their parent company. Dashed lines: direct reading of the register. The register’s two jumps match the creation of two subsidiaries: in 2020, SFR drops from ${pc(P.SFR[yr(2019)], 1)} to ${pc(P.SFR[yr(2020)], 1)} of sites and Hivory appears at ${pc(P.HIVORY[yr(2020)], 1)}; in 2022, Orange drops from ${pc(P.ORANGE[yr(2021)], 1)} to ${pc(P.ORANGE[yr(2022)], 1)} and TOTEM appears at ${pc(P.TOTEM[yr(2022)], 1)}. Hivory, a subsidiary of Altice France (SFR) when created, was sold to Cellnex at the end of October 2021: it is therefore counted with the operators in 2020, then with the TowerCos.`
       )}</figcaption>
     </figure>
 
     <ul class="bul">
-      <li><strong>{t('Le marché national reste fragmenté', 'The national market remains fragmented')}</strong>{t(` : HHI de ${n(k.hhi)}, ${niveau(k.hhi)} selon les seuils des autorités de concurrence. Le 1er propriétaire, ${k.top1}, détient ${pc(k.top1_part, 1)} des supports, les quatre premiers ${pc(k.cr4, 1)}.`, `: an HHI of ${n(k.hhi)}, ${niveau(k.hhi)} by competition authorities’ thresholds. The largest owner, ${k.top1}, holds ${pc(k.top1_part, 1)} of sites, the top four ${pc(k.cr4, 1)}.`)}</li>
-      <li><strong>{t('La dépendance est locale', 'Dependency is local')}</strong>{t(` : ${k.n_dep_hhi_1000} départements sur ${k.n_dep} dépassent un HHI de 1 000. Les plus exposés selon l’indice à poids égaux, ${top.slice(0, 3).map((x) => x.nom).join(', ')}, ont tous TDF comme 1er propriétaire.`, `: ${k.n_dep_hhi_1000} of ${k.n_dep} départements exceed an HHI of 1,000. The most exposed by the equal-weight index, ${top.slice(0, 3).map((x) => x.nom).join(', ')}, all have TDF as their largest owner.`)}</li>
-      <li><strong>{t('Les points uniques de défaillance se multiplient', 'Single points of failure are spreading')}</strong>{t(` : ${n(k.n_quatre_ops)} supports portent les quatre réseaux, soit ${pc(k.quatre_ops, 1)} contre ${pc(h.quatre_ops[i0], 1)} en ${A[i0]}. ${pc(k.towerco_parmi_4ops)} d’entre eux appartiennent à une TowerCo.`, `: ${n(k.n_quatre_ops)} sites carry all four networks, ${pc(k.quatre_ops, 1)} against ${pc(h.quatre_ops[i0], 1)} in ${A[i0]}. ${pc(k.towerco_parmi_4ops)} of them belong to a TowerCo.`)}</li>
+      <li><strong>{t('Le marché national reste peu concentré', 'The national market is still not very concentrated')}</strong>{t(` : HHI de ${n(k.hhi)} par propriétaire et de ${n(G.hhi)} par groupe, sous le seuil de 1 000. Par groupe, le premier propriétaire est ${G.top[0].nom} (${pc(G.top[0].part, 1)} des supports, avec Hivory et On Tower), devant ${G.top[1].nom} (${pc(G.top[1].part, 1)}, avec TOTEM).`, `: an HHI of ${n(k.hhi)} per owner and ${n(G.hhi)} by group, below the 1,000 threshold. By group, the largest owner is ${G.top[0].nom} (${pc(G.top[0].part, 1)} of sites, with Hivory and On Tower), ahead of ${G.top[1].nom} (${pc(G.top[1].part, 1)}, with TOTEM).`)}</li>
+      <li><strong>{t('La dépendance est locale', 'Dependency is local')}</strong>{t(` : ${k.n_dep_hhi_1000} départements sur ${k.n_dep} dépassent un HHI de 1 000. Les plus exposés selon l’indice à poids égaux, ${top.slice(0, 3).map((x) => x.nom).join(', ')}, ont tous TDF comme 1er propriétaire.`, `: ${k.n_dep_hhi_1000} of ${k.n_dep} départements exceed an HHI of 1,000. The most exposed by the equal-weight index, ${top.slice(0, 3).map((x) => x.nom).join(', ')}, all have TDF as their largest owner.`)}</li>
+      <li><strong>{t('Les points uniques de défaillance se multiplient', 'Single points of failure are spreading')}</strong>{t(` : ${n(k.n_quatre_ops)} supports portent les quatre réseaux, soit ${pc(k.quatre_ops, 1)} contre ${pc(h.quatre_ops[i0], 1)} en ${A[i0]}. ${pc(k.towerco_parmi_4ops)} d’entre eux appartiennent à une TowerCo, dont ${pc(G.totem_4ops)} à TOTEM.`, `: ${n(k.n_quatre_ops)} sites carry all four networks, ${pc(k.quatre_ops, 1)} against ${pc(h.quatre_ops[i0], 1)} in ${A[i0]}. ${pc(k.towerco_parmi_4ops)} of them belong to a TowerCo, including ${pc(G.totem_4ops)} to TOTEM.`)}</li>
     </ul>
 
     <table class="an-tab an-tab--wide">
@@ -204,6 +209,7 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
         {d.operateurs.map((o) => <tr><td>{OPN[o.op] ?? o.op}</td><td class="num">{n(o.sites)}</td><td class="num">{pc(o.propre, 1)}</td><td class="num">{pc(o.towerco, 1)}</td><td>{o.bailleur} · {pc(o.bailleur_part)}</td></tr>)}
       </tbody>
     </table>
+    <p class="small muted">{t('TOTEM étant une filiale d’Orange, les sites d’Orange loués à TOTEM restent dans le même groupe.', 'As TOTEM is an Orange subsidiary, Orange’s sites rented from TOTEM stay within the same group.')}</p>
   </CaseSection>
 
   <CaseSection n="05" title={t('Recommandations', 'Recommendations')} id="recommandations">
@@ -217,14 +223,19 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
       <li><strong>{t('Cibler les départements les plus dépendants', 'Target the most dependent départements')}</strong>{t(` : financer des pylônes publics ouverts à plusieurs bailleurs, en priorité dans ${top.slice(0, 5).map((x) => x.nom).join(', ')}. Préfectures, conseils départementaux · moyen terme.`, `: fund public masts open to several landlords, first in ${top.slice(0, 5).map((x) => x.nom).join(', ')}. Prefectures, departmental councils · medium term.`)}</li>
       <li><strong>{t('Encadrer les supports à quatre opérateurs', 'Regulate 4-operator sites')}</strong>{t(' : continuité de service (énergie de secours, redondance) et tarif d’accès non discriminatoire. Régulateur · moyen terme.', ': service continuity (backup power, redundancy) and non-discriminatory access pricing. Regulator · medium term.')}</li>
       <li><strong>{t('Garder la main sur le foncier public', 'Keep control of public land')}</strong>{t(' : recenser les points hauts publics et refuser leur cession exclusive à un seul acteur. Collectivités · en continu.', ': map public high points and refuse their exclusive sale to a single player. Local authorities · ongoing.')}</li>
-      <li><strong>{t('Contrôler les rachats', 'Review acquisitions')}</strong>{t(' : examiner toute acquisition qui porterait un acteur au-delà de 25 % des supports d’un département. Autorité de la concurrence · en continu.', ': examine any acquisition that would take a player above 25% of a département’s sites. Competition authority · ongoing.')}</li>
+      <li><strong>{t('Contrôler les rachats', 'Review acquisitions')}</strong>{t(' : examiner toute acquisition qui porterait un acteur au-delà de 25 % des supports d’un département. Autorité de la concurrence · en continu.', ': examine any acquisition that would take a player above 25% of a département’s sites. Competition authority · ongoing.')}</li>
     </ol>
   </CaseSection>
 
   <CaseSection n="06" title={t('Limites', 'Limitations')} id="limites">
-    <h3>{t('La concentration réelle est sous-estimée.', 'Real concentration is underestimated.')}</h3>
+    <h3>{t('Les groupes sont reconstitués à la main.', 'Groups are rebuilt by hand.')}</h3>
     <ul class="bul">
-      <li>{t('Le registre ne publie pas les liens capitalistiques entre TowerCos et opérateurs. La concentration est mesurée par propriétaire, pas par groupe.', 'The register does not publish ownership links between TowerCos and operators. Concentration is measured per owner, not per group.')}</li>
+      <li>{lang === 'fr' ? (
+        <>Le registre donne le nom du propriétaire, pas sa maison mère. J’ai rattaché les principales filiales à partir des communiqués d’<a class="link" href="https://newsroom.orange.com/orange-announces-the-operational-launch-of-totem-its-european-towerco?lang=eng" rel="noopener">Orange</a> et de <a class="link" href="https://cellnex.com/news/cellnex-closes-acquisition-hivory-france" rel="noopener">Cellnex</a>. Les participations minoritaires ne sont pas prises en compte.</>
+      ) : (
+        <>The register gives the owner’s name, not its parent company. I linked the main subsidiaries using press releases from <a class="link" href="https://newsroom.orange.com/orange-announces-the-operational-launch-of-totem-its-european-towerco?lang=eng" rel="noopener">Orange</a> and <a class="link" href="https://cellnex.com/news/cellnex-closes-acquisition-hivory-france" rel="noopener">Cellnex</a>. Minority stakes are not taken into account.</>
+      )}</li>
+      <li>{t('Cette lecture par groupe a été ajoutée pour cette page. Le tableau de bord du dépôt et l’indice par département restent calculés par propriétaire.', 'This reading by group was added for this page. The repository’s dashboard and the index per département are still computed per owner.')}</li>
       <li>{t('Les installations de la Défense, de l’Intérieur et de l’Aviation civile sont exclues du registre public.', 'Defence, Interior and Civil Aviation installations are excluded from the public register.')}</li>
       <li>{t('Les dates de mise en service des émetteurs sont absentes de l’export 2018.', 'Transmitter commissioning dates are missing from the 2018 export.')}</li>
       <li>{t('L’indice compare les départements entre eux : un score de 100 signifie « le plus exposé des 96 », pas un seuil absolu. Suite possible : pondérer par la population couverte (INSEE) et par la qualité de service mesurée.', 'The index compares départements with each other: a score of 100 means “the most exposed of the 96”, not an absolute threshold. A possible next step: weight it by population covered (INSEE) and by measured quality of service.')}</li>
@@ -257,21 +268,31 @@ const OPN: Record<string, string> = { 'Orange': 'Orange', 'SFR': 'SFR', 'Bouygue
   .an-l { fill: none; stroke-width: 2.4; }
   .an-l--tc { stroke: var(--blue); }
   .an-l--op { stroke: var(--accent); }
-  .an-l--q4 { stroke: var(--ink); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .an-l--tcr { stroke: var(--blue); stroke-width: 1.4; stroke-dasharray: 5 4; }
+  .an-l--opr { stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 5 4; }
   .an-p--tc { fill: var(--blue); }
   .an-p--op { fill: var(--accent); }
-  .an-p--q4 { fill: var(--ink); }
+  .an-p--tcr, .an-p--opr { display: none; }
   .an-lab { font-family: var(--f-text); font-size: 13px; font-weight: 600; }
   .an-lab--tc { fill: var(--blue); }
   .an-lab--op { fill: var(--accent-ink); }
-  .an-lab--q4 { fill: var(--ink); font-weight: 400; }
+  .an-lab--tcr { fill: var(--blue); font-weight: 400; }
+  .an-lab--opr { fill: var(--accent-ink); font-weight: 400; }
   .an-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; margin-top: var(--s-2); }
   .an-leg i { display: inline-block; width: 14px; height: 0; border-top: 3px solid var(--blue); vertical-align: middle; margin-right: 6px; }
   .an-leg .an-leg__op { border-color: var(--accent); }
-  .an-leg .an-leg__q4 { border-top: 2px dashed var(--ink); }
+  .an-leg .an-leg__tcr { border-top: 2px dashed var(--blue); }
+  .an-leg .an-leg__opr { border-top: 2px dashed var(--accent); }
 
   .an-reco { list-style: decimal; padding-left: 1.4em; display: grid; gap: 8px; max-width: 44rem; margin-inline: auto; }
   @media (max-width: 640px) {
     .an-tab--wide { display: block; overflow-x: auto; }
+    .an-kpi thead { display: none; }
+    .an-kpi, .an-kpi tbody { display: block; }
+    .an-kpi tr { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
+    .an-kpi td { border: 0; padding: 0; }
+    .an-kpi td:nth-child(-n + 2) { grid-column: 1 / -1; }
+    .an-kpi .num { text-align: left; margin-top: 4px; }
+    .an-kpi .num::before { content: attr(data-an); display: block; font-size: 12px; color: var(--ink-3); }
   }
 </style>

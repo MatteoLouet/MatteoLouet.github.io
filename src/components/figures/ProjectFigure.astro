@@ -168,11 +168,11 @@ if (kind === 'memory') {
 /* ---------------- 9. Plus court chemin : vraies sorties de Dijkstra et A* sur le réseau piéton ---------------- */
 const streets = kind === 'streets' ? pfThumb : null;
 
-/* ---------------- 10. Antennes : vraie part des supports par type de propriétaire (registre ANFR) ---------------- */
+/* ---------------- 10. Antennes : vraie part des supports, filiales comptées avec leur maison mère (registre ANFR) ---------------- */
 let tow: any = null;
 if (kind === 'towers') {
   const W = 800, H = 430, m = { l: 46, r: 132, t: 20, b: 34 };
-  const h = anfr.historique, A = h.annees, last = A.length - 1;
+  const h = anfr.historique, g = anfr.groupes, A = h.annees, last = A.length - 1;
   const x = (i: number) => m.l + (i / last) * (W - m.l - m.r);
   const y = (v: number) => m.t + (1 - v / 0.6) * (H - m.t - m.b);
   const pct = (v: number) => tr(`${Math.round(v * 100)} %`, `${Math.round(v * 100)}%`);
@@ -180,8 +180,8 @@ if (kind === 'towers') {
   tow = {
     W, H, A, x, y, pct, last,
     grid: [0, 0.2, 0.4, 0.6].map((v) => ({ v, y: y(v), t: pct(v) })),
-    tc: { d: s(h.part_towerco), v: h.part_towerco, l: 'TowerCos' },
-    op: { d: s(h.part_operateur), v: h.part_operateur, l: tr('Opérateurs', 'Operators') },
+    tc: { d: s(g.towerco), v: g.towerco, l: 'TowerCos' },
+    op: { d: s(g.operateur), v: g.operateur, l: tr('Opérateurs', 'Operators') },
   };
 }
 

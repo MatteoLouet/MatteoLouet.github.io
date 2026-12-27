@@ -134,7 +134,7 @@ export const demarches: Record<string, Demarche> = {
   },
 
   anfr: {
-    limite: { fr: 'le registre ne publie pas les liens capitalistiques entre TowerCos et opérateurs. La concentration réelle est donc sous-estimée.', en: 'the register does not publish ownership links between TowerCos and operators. Real concentration is therefore underestimated.' },
+    limite: { fr: 'le registre donne le nom des propriétaires, pas celui de leur maison mère. J’ai rattaché à la main les principales filiales (TOTEM, Hivory, On Tower) ; l’indice par département, lui, reste calculé par propriétaire.', en: 'the register gives owners’ names, not their parent companies. I linked the main subsidiaries by hand (TOTEM, Hivory, On Tower); the index per département is still computed per owner.' },
     court: {
       probleme: { fr: 'un même pylône apparaît sur de nombreuses lignes du registre, une par émetteur.', en: 'the same mast appears on many rows of the register, one per transmitter.' },
       solution: { fr: 'ramener 2,46 millions d’émetteurs à une ligne par support physique.', en: 'reduce 2.46 million transmitters to one row per physical site.' },
@@ -157,16 +157,16 @@ export const demarches: Record<string, Demarche> = {
       {
         titre: { fr: 'De faux gros propriétaires', en: 'False large owners' },
         probleme: { fr: 'Des libellés comme « copropriété » ou « commune » regroupent des milliers de propriétaires différents. Pris tels quels, ils créent une concentration qui n’existe pas.', en: 'Labels such as “co-ownership” or “municipality” group thousands of different owners. Taken as they are, they create a concentration that does not exist.' },
-        solution: { fr: 'J’ai normalisé les noms des propriétaires et exclu les libellés génériques du calcul de concentration (HHI).', en: 'I normalised the owner names and excluded generic labels from the concentration calculation (HHI).' },
-        effet: { fr: 'L’indicateur ne porte que sur des propriétaires identifiés. Il montre un marché national fragmenté, mais une dépendance locale.', en: 'The indicator covers identified owners only. It shows a fragmented national market, but local dependency.' },
+        solution: { fr: 'J’ai normalisé les noms des propriétaires et compté pour zéro les libellés génériques dans le calcul de concentration (HHI).', en: 'I normalised the owner names and counted generic labels as zero in the concentration calculation (HHI).' },
+        effet: { fr: 'Les libellés génériques ne créent plus de faux gros propriétaire. L’indicateur montre un marché national fragmenté, mais une dépendance locale.', en: 'Generic labels no longer create a false large owner. The indicator shows a fragmented national market, but local dependency.' },
         ancre: 'indicateurs',
       },
       {
-        titre: { fr: 'Des exports qui changent de format', en: 'Exports whose format changes' },
-        probleme: { fr: 'La date de mise en service des émetteurs n’existe pas dans l’export de 2018.', en: 'The commissioning date of transmitters does not exist in the 2018 export.' },
-        solution: { fr: 'Le même code lit les neuf exports et laisse cette date vide quand elle manque. L’évolution dans le temps repose sur la comparaison des exports, pas sur cette date.', en: 'The same code reads all nine exports and leaves this date empty when it is missing. The change over time relies on comparing the exports, not on this date.' },
-        effet: { fr: 'Les neuf années sont traitées de la même façon et restent comparables.', en: 'All nine years are processed in the same way and remain comparable.' },
-        ancre: 'limites',
+        titre: { fr: 'Changer de nom n’est pas changer de main', en: 'A new name is not a new owner' },
+        probleme: { fr: 'En 2022, les pylônes d’Orange passent au nom de TOTEM dans le registre. Mais TOTEM appartient à 100 % à Orange : une partie de la bascule vers les TowerCos n’est qu’un changement de nom.', en: 'In 2022, Orange’s masts move to the name TOTEM in the register. But TOTEM is wholly owned by Orange: part of the shift to TowerCos is only a change of name.' },
+        solution: { fr: 'J’ai ajouté une deuxième lecture, par groupe, qui compte les filiales avec leur maison mère.', en: 'I added a second reading, by group, which counts subsidiaries with their parent company.' },
+        effet: { fr: 'La part des TowerCos atteint 35 % en 2026, et non 50 %. Le premier propriétaire devient Cellnex.', en: 'The TowerCos’ share reaches 35% in 2026, not 50%. The largest owner becomes Cellnex.' },
+        ancre: 'resultats',
       },
     ],
   },

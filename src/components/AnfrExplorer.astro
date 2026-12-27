@@ -10,13 +10,14 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 const CAT: Record<string, [string, string]> = {
-  'TowerCo': ['TowerCo', 'TowerCo'],
+  'TowerCo': ['TowerCo hors TOTEM', 'TowerCo except TOTEM'],
+  'TOTEM': ['TOTEM (filiale d’Orange)', 'TOTEM (Orange subsidiary)'],
   'Opérateur (en propre)': ['Opérateur (en propre)', 'Operator (own site)'],
   'Acteur public': ['Acteur public', 'Public body'],
   'Transport et énergie': ['Transport et énergie', 'Transport & energy'],
   'Privés et particuliers': ['Privés et particuliers', 'Private owners'],
 };
-const COUL = ['#315C9B', '#CC1505', '#3F8A4E', '#C99A1E', '#B9B5AC'];
+const COUL = ['#315C9B', '#8E5AA8', '#CC1505', '#3F8A4E', '#C99A1E', '#B9B5AC'];
 const loc = lang === 'fr' ? 'fr-FR' : 'en-GB';
 const pc = (v: number) => (lang === 'fr' ? `${Math.round(v * 100)}\u00a0%` : `${Math.round(v * 100)}%`);
 const W = [
