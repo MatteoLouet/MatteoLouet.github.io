@@ -13,6 +13,8 @@ export interface Objet {
   groupe: Group;
   /** Boîte de clic (largeur, hauteur, profondeur), posée sur le plateau. */
   boite: [number, number, number];
+  /** Distance ajoutée à la vue rapprochée, pour un objet plus large que haut. */
+  recul?: number;
   /** t : temps ; a : 0 au repos, 1 quand l'objet est survolé ou choisi. */
   animer: (t: number, dt: number, a: number, nuit: boolean) => void;
 }
@@ -149,7 +151,41 @@ function colonnes(): Objet {
   return { slug: 'cdataframe', groupe: g, boite: [0.14, 0.15, 0.08], animer: (_t, dt, a) => { f += (a - f) * Math.min(1, dt * 5 || 1); for (const { m, j, n } of cases) { const k = Math.min(1, Math.max(0, n + f * (5 - n) - j)); m.visible = k > 0.01; m.scale.setScalar(Math.max(0.01, k)); m.position.y = 0.01 + C * (j + 0.5) + (1 - k) * 0.03; } } };
 }
 
+/** Monoplace sur un bout de piste : au survol, les roues tournent et elle braque d'un vibreur à l'autre. */
+function monoplace(): Objet {
+  const g = new Group(), v = new Group(), rouge = std(ROUGE, 0.32), blanc = std(PAPIER, 0.45), sombre = std(ENCRE, 0.55), pneu = std('#17181b', 0.85), jante = std('#8d94a1', 0.35, { metalness: 0.35 });
+  const L = 0.168, l = 0.092;
+  g.add(piece(new RoundedBoxGeometry(L, 0.006, l, 3, 0.002), std('#45474d', 0.9), 0, 0.003, 0));
+  for (const s of [-1, 1]) for (let i = 0; i < 12; i++) g.add(piece(new BoxGeometry(L / 12 - 0.0006, 0.0022, 0.008), i % 2 ? blanc : rouge, (i - 5.5) * (L / 12) * 0.985, 0.0068, s * (l / 2 - 0.0052)));
+  for (let i = 0; i < 4; i++) g.add(piece(new BoxGeometry(0.018, 0.0006, 0.0022), blanc, (i - 1.5) * 0.04, 0.0063, 0));
+  // Carrosserie : l'avant pointe vers +x
+  const coque = tour([[0, 0.066], [0.0042, 0.064], [0.0062, 0.05], [0.0098, 0.024], [0.0125, 0.006], [0.0125, -0.014], [0.0088, -0.036], [0.0045, -0.053], [0, -0.054]], rouge, 32);
+  coque.rotation.z = -Math.PI / 2; coque.scale.z = 0.86; coque.position.y = 0.0145; v.add(coque);
+  v.add(piece(new RoundedBoxGeometry(0.078, 0.0026, 0.036, 2, 0.001), sombre, -0.008, 0.0058, 0));
+  for (const s of [-1, 1]) { const p = piece(new RoundedBoxGeometry(0.038, 0.0125, 0.0115, 4, 0.004), rouge, -0.014, 0.0125, s * 0.0145); v.add(p); }
+  const capot = tour([[0, 0.02], [0.0035, 0.018], [0.0062, 0.006], [0.0055, -0.012], [0, -0.03]], rouge, 24); capot.rotation.z = -Math.PI / 2; capot.position.set(-0.02, 0.0265, 0); v.add(capot);
+  v.add(piece(new CylinderGeometry(0.0072, 0.0072, 0.003, 24), sombre, 0.006, 0.0255, 0), piece(new SphereGeometry(0.0062, 24, 16), blanc, 0.005, 0.0295, 0), piece(new BoxGeometry(0.0035, 0.0026, 0.0092), sombre, 0.0098, 0.0296, 0));
+  const arceau = piece(new TorusGeometry(0.0098, 0.0011, 8, 28, Math.PI * 1.25), sombre, 0.0055, 0.0315, 0); arceau.rotation.set(Math.PI / 2, 0, -Math.PI * 0.625); v.add(arceau, tube([[0.015, 0.0315], [0.019, 0.024]], 0.001, sombre));
+  // Ailerons
+  v.add(piece(new RoundedBoxGeometry(0.014, 0.0022, 0.058, 2, 0.0009), rouge, 0.064, 0.0082, 0), piece(new RoundedBoxGeometry(0.006, 0.0018, 0.056, 2, 0.0008), blanc, 0.0575, 0.0122, 0));
+  v.add(piece(new RoundedBoxGeometry(0.013, 0.0022, 0.044, 2, 0.0009), rouge, -0.0625, 0.0345, 0), piece(new BoxGeometry(0.004, 0.018, 0.003), sombre, -0.0585, 0.0245, 0));
+  for (const s of [-1, 1]) v.add(piece(new RoundedBoxGeometry(0.016, 0.009, 0.0016, 2, 0.0006), sombre, 0.0635, 0.0105, s * 0.029), piece(new RoundedBoxGeometry(0.018, 0.019, 0.0016, 2, 0.0006), sombre, -0.0625, 0.0285, s * 0.022));
+  // Roues découvertes ; celles de devant braquent
+  const roues: Object3D[] = [], avant: Object3D[] = [];
+  for (const [rx, r, e] of [[0.041, 0.0118, 0.0105], [-0.043, 0.0128, 0.0135]]) for (const s of [-1, 1]) {
+    const pivot = new Group(), w = new Group(); pivot.position.set(rx, r, s * 0.0285);
+    w.add(new Mesh(new CylinderGeometry(r, r, e, 32).rotateX(Math.PI / 2), pneu), new Mesh(new CylinderGeometry(r * 0.56, r * 0.56, e + 0.0008, 24).rotateX(Math.PI / 2), jante));
+    for (let i = 0; i < 3; i++) { const b = new Mesh(new BoxGeometry(r * 1.05, 0.0016, e + 0.0016), sombre); b.rotation.z = (i * Math.PI) / 3; w.add(b); }
+    pivot.add(w); v.add(pivot, piece(new CylinderGeometry(0.0009, 0.0009, 0.022, 6).rotateX(Math.PI / 2), sombre, rx, r + 0.001, s * 0.015)); roues.push(w); if (rx > 0) avant.push(pivot);
+  }
+  v.position.y = 0.006; g.add(v); g.rotation.y = -0.62; let s = 0;
+  return { slug: 'racing', groupe: g, boite: [0.17, 0.065, 0.11], recul: 0.14, animer: (_t, dt, a) => {
+    s += dt * a; const cap = Math.cos(s * 2.6) * 0.13 * a; v.position.z = Math.sin(s * 2.6) * 0.0085 * a; v.position.x = Math.sin(s * 1.3) * 0.008 * a; v.rotation.y = -cap;
+    for (const w of roues) w.rotation.z -= dt * a * 24; for (const p of avant) p.rotation.y = -cap * 1.8;
+  } };
+}
+
 export function creerObjets(couts: number[][]): Objet[] {
-  const poses: [Objet, number, number][] = [[lampe(), -0.53, 0.2], [moteur(), -0.4, 0.4], [carte(), -0.06, 0.475], [colonnes(), 0.17, 0.44], [cerveau(), 0.27, 0.27], [antenne(), 0.52, 0.2], [rover(couts), 0.42, 0.44]];
+  const poses: [Objet, number, number][] = [[lampe(), -0.53, 0.2], [moteur(), -0.44, 0.38], [monoplace(), -0.275, 0.455], [carte(), -0.05, 0.475], [colonnes(), 0.17, 0.44], [cerveau(), 0.27, 0.27], [antenne(), 0.52, 0.2], [rover(couts), 0.42, 0.44]];
   return poses.map(([o, x, z]) => { o.groupe.position.set(x, 0, z); return o; });
 }

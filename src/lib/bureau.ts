@@ -245,7 +245,7 @@ export async function monter(hote: HTMLElement, canvas: HTMLCanvasElement, opt: 
   };
   for (const o of objets) {
     const p = o.groupe.position, hh = o.boite[1], t = Math.max(hh, o.boite[0] * 0.8);
-    vues[o.slug] = { az: p.x < -0.3 ? 0.25 : 0.55, el: hh < 0.1 ? 0.62 : 0.3, d: 0.42 + t * 2.1, c: new Vector3(p.x, PLATEAU + hh * 0.5, p.z) };
+    vues[o.slug] = { az: p.x < -0.3 ? 0.25 : 0.55, el: hh < 0.1 ? 0.62 : 0.3, d: 0.42 + t * 2.1 + (o.recul ?? 0), c: new Vector3(p.x, PLATEAU + hh * 0.5, p.z) };
   }
   let vue = '', k = 1, recul = 1, etroit = false, survol = '', nuitOn = false;
   const copie = (v: Vue): Vue => ({ ...v, c: v.c.clone() });

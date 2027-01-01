@@ -11,7 +11,7 @@ const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
 const MAX_OBJETS = 8, MAX_LIGNES = 10;
 const noms: Record<string, L> = {
   cmapss: { fr: 'Moteurs d’avion', en: 'Jet engines' }, brain: { fr: 'IRM cérébrale', en: 'Brain MRI' }, pathfinding: { fr: 'Rues de Paris', en: 'Streets of Paris' },
-  anfr: { fr: 'Antennes-relais', en: 'Mobile masts' }, consommation: { fr: 'Électricité', en: 'Electricity' }, roverrun: { fr: 'RoverRun', en: 'RoverRun' }, cdataframe: { fr: 'CDataframe', en: 'CDataframe' },
+  anfr: { fr: 'Antennes-relais', en: 'Mobile masts' }, consommation: { fr: 'Électricité', en: 'Electricity' }, roverrun: { fr: 'RoverRun', en: 'RoverRun' }, cdataframe: { fr: 'CDataframe', en: 'CDataframe' }, racing: { fr: 'ML Racing', en: 'ML Racing' },
 };
 const etudes = projects.filter((p) => p.caseStudy).map((p) => ({
   slug: p.slug, n: p.n, titre: pick(p.title, lang), genre: pick(p.category, lang), url: href(p.caseStudy!, lang),
