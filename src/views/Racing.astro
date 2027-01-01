@@ -1,0 +1,325 @@
+---
+/**
+ * Étude de cas — ML Racing (FR / EN).
+ * Données : entraînement de Monza 2024 et essais répétés, exportés par scripts/racing/export.py.
+ */
+import CaseStudy from '../layouts/CaseStudy.astro';
+import CaseSection from '../components/CaseSection.astro';
+import r from '../data/racing.json';
+import type { Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = (fr: string, en: string) => (lang === 'fr' ? fr : en);
+const n = (v: number, d = 0) => v.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB', { minimumFractionDigits: d, maximumFractionDigits: d });
+const chrono = (s: number, d = 2) => `${Math.floor(s / 60)}:${n(s % 60, d).padStart(3 + d, '0')}`;
+const REPO = 'https://github.com/MatteoLouet/ML_racing';
+const med = (a: number[]) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+const dernier = r.historique[r.historique.length - 1] as number[];
+const res = r.comparaison.reseau, mvt = r.comparaison.mouvements;
+const finMvt = mvt.essais.map((e) => e[e.length - 1]);
+const tours = (res.premierTour as (number | null)[]).filter((x): x is number => x !== null);
+const nbEssais = res.essais.length;
+
+const facts = [
+  { k: t('Cadre', 'Setting'), v: t('Projet personnel', 'Personal project') },
+  { k: t('Données', 'Data'), v: t('Qualifications de F1 depuis 2023, OpenF1', 'F1 qualifying sessions since 2023, OpenF1') },
+  { k: t('Méthode', 'Method'), v: t('Algorithme génétique, puis réseau de neurones', 'Genetic algorithm, then a neural network') },
+  { k: 'Stack', v: 'Python · NumPy · SciPy · JavaScript' },
+  { k: t('Livrable', 'Output'), v: t('Simulateur et page web, en local', 'Simulator and web page, run locally') },
+];
+
+// Fig. 2 : distance atteinte, génération par génération
+const C = { W: 760, H: 380, l: 76, r: 14, t: 14, b: 60 }, GEN = Math.max(...res.essais.map((e) => e.length), ...mvt.essais.map((e) => e.length)) - 1;
+const cx = (g: number) => C.l + (g / GEN) * (C.W - C.l - C.r), cy = (v: number) => C.t + (1 - v / 100) * (C.H - C.t - C.b);
+const ligne = (e: number[]) => 'M' + e.map((v, i) => `${cx(i).toFixed(1)},${cy(v).toFixed(1)}`).join('L');
+// Fig. 3 : vitesse le long du tour
+const V = { W: 1120, H: 360, l: 54, r: 14, t: 14, b: 44, max: 360, min: 50 };
+const vx = (m: number) => V.l + (m / r.longueur) * (V.W - V.l - V.r), vy = (v: number) => V.t + (1 - (v - V.min) / (V.max - V.min)) * (V.H - V.t - V.b);
+const trace = (p: number[][]) => 'M' + p.map(([m, v]) => `${vx(m).toFixed(1)},${vy(v).toFixed(1)}`).join('L');
+
+const circuits = [
+  { c: 'Monza 2024', s: 76.75, v: 79.33, g: 129 },
+  { c: 'Monaco 2024', s: 80.64, v: 70.27, g: 49 },
+  { c: 'Suzuka 2025', s: 96.61, v: 86.98, g: 25 },
+  { c: t('Singapour 2023', 'Singapore 2023'), s: 103.38, v: 90.98, g: 30 },
+  { c: 'Spa 2024', s: 135.63, v: 113.16, g: 21 },
+  { c: 'Silverstone 2026', s: 116.24, v: 88.11, g: 316 },
+];
+const tirages = [
+  { l: t('Chances égales, nouveau mouvement à chaque pas', 'Equal odds, new move at every step'), d: 90, p: 8 },
+  { l: t('Accélération favorisée, nouveau mouvement à chaque pas', 'Acceleration favoured, new move at every step'), d: 3, p: 13 },
+  { l: t('Accélération favorisée, mouvement tenu 0,1 s', 'Acceleration favoured, move held for 0.1 s'), d: 2.5, p: 31 },
+];
+---
+<CaseStudy slug="racing" lang={lang} kicker={t('Machine learning · Simulation', 'Machine learning · Simulation')} facts={facts}>
+  <figure slot="figure" class="rc" data-racing data-lang={lang} data-src="/data/racing/monza.bin.gz" aria-labelledby="rc-title">
+    <div class="fig-head">
+      <span class="meta"><span class="accent">Fig. 1</span>&nbsp;&nbsp;<span id="rc-title">{t('Cent voitures apprennent Monza', 'One hundred cars learn Monza')}</span></span>
+      <span class="meta meta--ink2">{t('Trajectoires enregistrées · × 6', 'Recorded trajectories · × 6')}</span>
+    </div>
+    <p class="fig-notice rc__notice">{t(
+      'Choisissez une génération. Chaque point est une voiture pilotée par son propre réseau de neurones. Une voiture qui touche le bord de la piste s’arrête.',
+      'Pick a generation. Each dot is a car driven by its own neural network. A car that touches the edge of the track stops.'
+    )}</p>
+    <div class="rc__ctrls">
+      <span class="meta meta--ink2" id="rc-gen">{t('Génération', 'Generation')}</span>
+      <div class="seg" role="group" aria-labelledby="rc-gen">
+        {r.gens.map((g, i) => <button type="button" data-gen={g.g} aria-pressed={i === 1 ? 'true' : 'false'} disabled>{g.g}</button>)}
+      </div>
+    </div>
+    <p class="rc__etat" data-etat aria-live="polite">{t('Chargement de l’enregistrement…', 'Loading the recording…')}</p>
+    <div class="rc__stage">
+      <canvas role="img" aria-label={t('Circuit de Monza vu de dessus, avec les 100 voitures de la génération choisie et le vrai tour de Lando Norris', 'Monza circuit from above, with the 100 cars of the chosen generation and Lando Norris’s real lap')}></canvas>
+      <dl class="rc__side">
+        <div class="rc__chrono"><dt class="meta meta--ink2">{t('Temps', 'Time')}</dt><dd class="tnum" data-chrono>0:00</dd></div>
+        <div><dt>{t('En course', 'Running')}</dt><dd class="tnum" data-route>–</dd></div>
+        <div><dt>{t('Arrêtées', 'Stopped')}</dt><dd class="tnum" data-sorties>–</dd></div>
+        <div><dt>{t('Arrivées', 'Finished')}</dt><dd class="tnum" data-arrivees>–</dd></div>
+      </dl>
+    </div>
+    <div class="rc__player">
+      <button type="button" class="rc__play meta" data-play aria-pressed="false" disabled>{t('Lecture', 'Play')}</button>
+      <input type="range" min="0" max="1000" value="0" step="1" data-scrub disabled aria-label={t('Moment de la course', 'Moment of the race')} />
+    </div>
+    <ul class="rc__legend small">
+      <li><i class="k-best"></i>{t('Meilleure voiture', 'Best car')}</li>
+      <li><i class="k-car"></i>{t('Autres voitures', 'Other cars')}</li>
+      <li><i class="k-out"></i>{t('Arrêtée', 'Stopped')}</li>
+      <li><i class="k-real"></i>{t(`Vrai tour de Lando Norris, ${chrono(r.tempsReel)}`, `Lando Norris’s real lap, ${chrono(r.tempsReel)}`)}</li>
+    </ul>
+    <figcaption class="fig-source"><strong>{t('Données :', 'Data:')}</strong> {t('entraînement enregistré par le programme ; circuit et vrai tour', 'training recorded by the program; circuit and real lap')} <a class="link" href="https://openf1.org" rel="noopener">OpenF1</a> (CC BY-NC-SA 4.0), {t('qualifications de Monza 2024. Projet sans lien avec la Formule 1. Battre le temps de Norris ne veut pas dire mieux conduire : la physique est simplifiée.', '2024 Monza qualifying. Project not affiliated with Formula 1. Beating Norris’s time does not mean driving better: the physics is simplified.')}</figcaption>
+  </figure>
+
+  <CaseSection n="01" title={t('Contexte', 'Context')} id="contexte">
+    {lang === 'fr' ? (
+      <>
+        <h3>Apprendre à conduire sans explication.</h3>
+        <p>Le point de départ est une question simple : <strong>des voitures peuvent-elles apprendre seules à boucler un circuit le plus vite possible ?</strong> Personne ne leur montre la trajectoire. Elles essaient, les meilleures sont gardées, et leurs enfants essaient à leur tour : c’est le principe d’un algorithme génétique.</p>
+        <p>Le projet a deux versions. La première fait rouler 100 voitures sur un circuit dessiné à la souris. La seconde utilise de vrais circuits de F1 et remplace la liste de mouvements par un réseau de neurones.</p>
+      </>
+    ) : (
+      <>
+        <h3>Learning to drive without being told how.</h3>
+        <p>It starts from a simple question: <strong>can cars learn on their own to lap a circuit as fast as possible?</strong> Nobody shows them the line. They try, the best ones are kept, and their children try in turn: this is how a genetic algorithm works.</p>
+        <p>The project has two versions. The first runs 100 cars on a track drawn with the mouse. The second uses real F1 circuits and replaces the list of moves with a neural network.</p>
+      </>
+    )}
+  </CaseSection>
+
+  <CaseSection n="02" title={t('Première version', 'First version')} id="version-1">
+    {lang === 'fr' ? (
+      <>
+        <h3>Une voiture est une liste de mouvements.</h3>
+        <ul class="bul">
+          <li><strong>Mouvement</strong> : accélérer, rouler en roue libre ou freiner, en allant à gauche, tout droit ou à droite. Il y en a neuf, et chacun est tenu 0,1 s.</li>
+          <li><strong>Score</strong> : la distance parcourue d’abord, le temps ensuite pour départager.</li>
+          <li><strong>Sélection</strong> : les 50 meilleures voitures sur 100 sont gardées intactes. Le meilleur résultat ne peut donc pas se perdre.</li>
+          <li><strong>Mutation</strong> : après un choc, l’enfant reprend le parcours quelques instants avant le mur et continue au hasard. Après une arrivée, on change un à trois petits morceaux du tour.</li>
+        </ul>
+        <p>Le réglage du hasard a été le premier obstacle. J’ai comparé trois façons de tirer les mouvements, sur 20 voitures chacune :</p>
+      </>
+    ) : (
+      <>
+        <h3>A car is a list of moves.</h3>
+        <ul class="bul">
+          <li><strong>Move</strong>: accelerate, coast or brake, while going left, straight or right. There are nine of them, each held for 0.1 s.</li>
+          <li><strong>Score</strong>: distance covered first, then time as a tie-breaker.</li>
+          <li><strong>Selection</strong>: the best 50 cars out of 100 are kept unchanged, so the best result cannot be lost.</li>
+          <li><strong>Mutation</strong>: after a crash, the child takes over shortly before the wall and carries on at random. After a finish, one to three small parts of the lap are changed.</li>
+        </ul>
+        <p>Tuning the randomness was the first obstacle. I compared three ways of drawing the moves, on 20 cars each:</p>
+      </>
+    )}
+    <table class="rc-tab">
+      <thead><tr><th>{t('Tirage', 'Draw')}</th><th class="num">{t('Durée avant le choc', 'Time before crash')}</th><th class="num">{t('Point atteint, sur 783', 'Point reached, out of 783')}</th></tr></thead>
+      <tbody>{tirages.map((x) => <tr><td>{x.l}</td><td class="num">{n(x.d, x.d % 1 ? 1 : 0)}&nbsp;s</td><td class="num">{x.p}</td></tr>)}</tbody>
+    </table>
+  </CaseSection>
+
+  <CaseSection n="03" title={t('Circuit et voiture', 'Circuit and car')} id="voiture">
+    {lang === 'fr' ? (
+      <>
+        <h3>Reconstruire la piste, puis régler la voiture sur de vrais tours.</h3>
+        <ul class="bul">
+          <li><strong>Circuit</strong> : il est reconstruit à partir des positions GPS des six meilleurs pilotes de la qualification, puis lissé. À Monza, il mesure {n(r.longueur)} m.</li>
+          <li><strong>Voiture</strong> : puissance, traînée, adhérence, appui et freinage sont ajustés pour que le tour théorique ressemble aux vrais tours.</li>
+          <li><strong>Vérification</strong> : sur 11 qualifications, le temps théorique est à moins de 1 % du vrai meilleur tour. À Monza, il est de {chrono(r.theorique)} contre {chrono(r.tempsReel)}.</li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <h3>Rebuild the track, then tune the car on real laps.</h3>
+        <ul class="bul">
+          <li><strong>Circuit</strong>: rebuilt from the GPS positions of the six fastest drivers in qualifying, then smoothed. Monza is {n(r.longueur)} m long.</li>
+          <li><strong>Car</strong>: power, drag, grip, downforce and braking are fitted so that the theoretical lap matches the real ones.</li>
+          <li><strong>Check</strong>: over 11 qualifying sessions, the theoretical time is within 1% of the real best lap. At Monza it is {chrono(r.theorique)} against {chrono(r.tempsReel)}.</li>
+        </ul>
+      </>
+    )}
+  </CaseSection>
+
+  <CaseSection n="04" title={t('Réseau de neurones', 'Neural network')} id="reseau">
+    {lang === 'fr' ? (
+      <>
+        <h3>Le même algorithme, mais un pilote qui voit la piste.</h3>
+        <ul class="bul">
+          <li><strong>Entrées</strong> : 26 valeurs, dont la vitesse, la place sur la piste, les virages jusqu’à 280 m devant et un repère de freinage.</li>
+          <li><strong>Réseau</strong> : une couche cachée de 12 neurones, deux sorties (volant et pédales), soit 350 poids.</li>
+          <li><strong>Apprentissage</strong> : la sélection de la première version, appliquée aux poids. Il n’y a pas de descente de gradient : les poids changent par mutation.</li>
+          <li><strong>Décision</strong> : le réseau choisit 20 fois par seconde. S’il s’écarte un peu de sa trajectoire, il peut corriger.</li>
+          <li><strong>Virages difficiles</strong> : à l’épingle de Monaco, toutes les voitures tapaient le même mur. Le score tient maintenant compte de la vitesse au moment du choc, et les voitures s’entraînent aussi sur huit secteurs du circuit.</li>
+        </ul>
+        <p>Pour comparer les deux méthodes, le code du dépôt a été relancé {nbEssais} fois avec chacune : 100 générations, même circuit, même voiture.</p>
+      </>
+    ) : (
+      <>
+        <h3>The same algorithm, but a driver that sees the track.</h3>
+        <ul class="bul">
+          <li><strong>Inputs</strong>: 26 values, including speed, position on the track, the corners up to 280 m ahead and a braking marker.</li>
+          <li><strong>Network</strong>: one hidden layer of 12 neurons, two outputs (steering and pedals), 350 weights in total.</li>
+          <li><strong>Learning</strong>: the selection of the first version, applied to the weights. There is no gradient descent: the weights change by mutation.</li>
+          <li><strong>Decision</strong>: the network decides 20 times per second. If it drifts slightly off its line, it can correct.</li>
+          <li><strong>Hard corners</strong>: at the Monaco hairpin, every car hit the same wall. The score now takes the speed at impact into account, and the cars also train on eight sectors of the circuit.</li>
+        </ul>
+        <p>To compare the two methods, the repository’s code was run {nbEssais} times with each: 100 generations, same circuit, same car.</p>
+      </>
+    )}
+    <figure class="rc-fig" aria-labelledby="rc2-title">
+      <div class="fig-head">
+        <span class="meta"><span class="accent">Fig. 2</span>&nbsp;&nbsp;<span id="rc2-title">{t('Part du tour atteinte par la meilleure voiture', 'Share of the lap reached by the best car')}</span></span>
+        <span class="meta meta--ink2">Monza 2024</span>
+      </div>
+      <ul class="rc__legend small"><li><i class="k-l k-l--r"></i>{t('Réseau de neurones', 'Neural network')}</li><li><i class="k-l k-l--m"></i>{t('Liste de mouvements', 'List of moves')}</li></ul>
+      <svg viewBox={`0 0 ${C.W} ${C.H}`} role="img" aria-label={t(`Le réseau atteint 100 % du tour dans les ${tours.length} essais ; la liste de mouvements reste entre ${n(Math.min(...finMvt))} et ${n(Math.max(...finMvt))} %.`, `The network reaches 100% of the lap in all ${tours.length} runs; the list of moves stays between ${n(Math.min(...finMvt))} and ${n(Math.max(...finMvt))}%.`)}>
+        {[0, 25, 50, 75, 100].map((v) => <><line class="gx" x1={C.l} x2={C.W - C.r} y1={cy(v)} y2={cy(v)} /><text class="ax" x={C.l - 8} y={cy(v) + 4} text-anchor="end">{v}{t(' %', '%')}</text></>)}
+        {[0, 20, 40, 60, 80, GEN].map((g) => <text class="ax" x={cx(g)} y={C.H - 36} text-anchor={g === GEN ? 'end' : 'middle'}>{g}</text>)}
+        <text class="ax" x={C.l} y={C.H - 4}>{t('Génération', 'Generation')}</text>
+        {mvt.essais.map((e) => <path class="l l--m" d={ligne(e)} />)}
+        {res.essais.map((e) => <path class="l l--r" d={ligne(e)} />)}
+      </svg>
+      <figcaption class="fig-source">{t(`Une ligne par entraînement. Le réseau boucle son premier tour entre les générations ${Math.min(...tours)} et ${Math.max(...tours)}. La liste de mouvements ne le boucle dans aucun essai.`, `One line per training run. The network completes its first lap between generations ${Math.min(...tours)} and ${Math.max(...tours)}. The list of moves does not complete it in any run.`)}</figcaption>
+    </figure>
+  </CaseSection>
+
+  <CaseSection n="05" title={t('Résultats', 'Results')} id="resultats">
+    <h3>{t('Le réseau boucle les six circuits du tableau, mais pas aussi vite partout.', 'The network laps all six circuits in the table, but not equally fast everywhere.')}</h3>
+    <table class="rc-tab">
+      <thead><tr><th>Circuit</th><th class="num">{t('Réseau', 'Network')}</th><th class="num">{t('Vrai meilleur tour', 'Real best lap')}</th><th class="num">{t('Générations', 'Generations')}</th></tr></thead>
+      <tbody>{circuits.map((x) => <tr><td>{x.c}</td><td class="num">{chrono(x.s)}</td><td class="num">{chrono(x.v)}</td><td class="num">{x.g}</td></tr>)}</tbody>
+    </table>
+    <p class="small muted">{t('Entraînements arrêtés avant la fin. À Monaco, le temps est le meilleur de trois essais, et l’un d’eux n’a pas bouclé le tour.', 'Training runs stopped before the end. At Monaco, the time is the best of three runs, one of which did not complete the lap.')}</p>
+    <figure class="rc-fig rc-fig--large" aria-labelledby="rc3-title">
+      <div class="fig-head">
+        <span class="meta"><span class="accent">Fig. 3</span>&nbsp;&nbsp;<span id="rc3-title">{t('Vitesse le long du tour de Monza', 'Speed along the Monza lap')}</span></span>
+        <span class="meta meta--ink2">km/h</span>
+      </div>
+      <ul class="rc__legend small"><li><i class="k-l k-l--r"></i>{t(`Réseau, ${chrono(dernier[3])}`, `Network, ${chrono(dernier[3])}`)}</li><li><i class="k-l k-l--b"></i>{t(`Lando Norris, ${chrono(r.tempsReel)}`, `Lando Norris, ${chrono(r.tempsReel)}`)}</li></ul>
+      <div class="rc-fig__def">
+        <svg viewBox={`0 0 ${V.W} ${V.H}`} role="img" aria-label={t('Les deux courbes de vitesse ont les mêmes zones de freinage ; le réseau passe plus vite dans plusieurs virages.', 'Both speed curves share the same braking zones; the network is faster through several corners.')}>
+          {[100, 200, 300].map((v) => <><line class="gx" x1={V.l} x2={V.W - V.r} y1={vy(v)} y2={vy(v)} /><text class="ax" x={V.l - 8} y={vy(v) + 4} text-anchor="end">{v}</text></>)}
+          {[0, 1, 2, 3, 4, 5].map((k) => <text class="ax" x={vx(k * 1000)} y={V.H - 16} text-anchor={k ? 'middle' : 'start'}>{k} km</text>)}
+          <path class="l l--b" d={trace(r.vitesse.reelle)} /><path class="l l--r l--fort" d={trace(r.vitesse.reseau)} />
+        </svg>
+      </div>
+    </figure>
+    <ul class="bul">
+      <li><strong>{t('Monza', 'Monza')}</strong>{t(` : le réseau tourne en ${chrono(dernier[3])}, moins que le vrai temps. Ce n’est pas une victoire sur Norris : la voiture simulée a une piste de 12 m de large partout et une physique plus simple.`, `: the network laps in ${chrono(dernier[3])}, less than the real time. This is not a win over Norris: the simulated car has a track 12 m wide everywhere and simpler physics.`)}</li>
+      <li><strong>{t('Les autres circuits', 'The other circuits')}</strong>{t(' : le réseau y est plus lent que le vrai pilote, avec des entraînements souvent courts.', ': the network is slower than the real driver there, with training runs that were often short.')}</li>
+      <li><strong>Silverstone</strong>{t(' : le premier tour n’arrive qu’à la génération 284. Le résultat dépend donc encore du circuit et du hasard.', ': the first lap only comes at generation 284. The result therefore still depends on the circuit and on chance.')}</li>
+    </ul>
+  </CaseSection>
+
+  <CaseSection n="06" title={t('Limites', 'Limitations')} id="limites">
+    {lang === 'fr' ? (
+      <>
+        <h3>Une bonne simulation pour apprendre, pas un modèle de F1.</h3>
+        <ul class="bul">
+          <li><strong>La piste</strong> : les vrais bords ne sont pas dans les données. La largeur de 12 m est une hypothèse.</li>
+          <li><strong>La voiture</strong> : ni transfert de masse, ni pneus qui chauffent, ni relief.</li>
+          <li><strong>Un réseau par circuit</strong> : je n’ai pas encore vérifié si un réseau entraîné sur un circuit sait en parcourir un autre. C’est la prochaine étape.</li>
+        </ul>
+      </>
+    ) : (
+      <>
+        <h3>A good simulation to learn from, not a model of an F1 car.</h3>
+        <ul class="bul">
+          <li><strong>The track</strong>: the real edges are not in the data. The 12 m width is an assumption.</li>
+          <li><strong>The car</strong>: no weight transfer, no tyre heating, no elevation.</li>
+          <li><strong>One network per circuit</strong>: I have not checked yet whether a network trained on one circuit can drive another. This is the next step.</li>
+        </ul>
+      </>
+    )}
+    <p><a class="link link-arrow" href={REPO} rel="noopener">{t('Code et vidéos sur GitHub', 'Code and videos on GitHub')} <span class="arr" aria-hidden="true">↗</span></a></p>
+  </CaseSection>
+</CaseStudy>
+
+<script>
+  import { mountRacing } from '../viz/racing';
+  import { ligne, reel, gens, tempsReel, pilote } from '../data/racing.json';
+  const root = document.querySelector<HTMLElement>('[data-racing]');
+  if (root) mountRacing(root, { ligne, reel, gens, tempsReel, pilote });
+</script>
+
+<style>
+  .rc__notice { margin-bottom: var(--s-3); }
+  .rc__ctrls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .rc__etat { font-family: var(--f-display); font-size: var(--t-lead); font-weight: 500; line-height: 1.25; letter-spacing: -0.01em; margin-top: var(--s-2); min-height: 1.25em; }
+  .rc__stage { display: grid; grid-template-columns: minmax(0, 10fr) minmax(150px, 2fr); gap: var(--s-4); margin-top: var(--s-2); align-items: start; }
+  .rc canvas { display: block; width: 100%; height: clamp(300px, 36vw, 560px); background: var(--paper-2); }
+  .rc__side { display: grid; }
+  .rc__side > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+  .rc__side dt { color: var(--ink-2); }
+  .rc__side dd { font-weight: 600; }
+  .rc__side .rc__chrono { display: block; border-top: 1px solid var(--ink); }
+  .rc__side .rc__chrono dd { font-family: var(--f-display); font-size: clamp(36px, 3.4vw, 54px); letter-spacing: -0.04em; line-height: 1.1; }
+  .rc__player { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+  .rc__play { background: var(--ink); color: var(--paper); border: 0; min-height: 40px; padding: 0 14px; min-width: 10ch; cursor: pointer; }
+  .rc__play:hover:not(:disabled) { background: var(--accent); }
+  .rc__player input { flex: 1; min-width: 0; accent-color: var(--accent); }
+  .rc__legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; color: var(--ink-2); }
+  .rc__legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .rc__legend .k-best { background: var(--accent); }
+  .rc__legend .k-car { background: var(--ink); opacity: 0.6; }
+  .rc__legend .k-out { border: 1.5px solid var(--ink-3); }
+  .rc__legend .k-real { background: var(--blue); }
+  .rc__legend .k-l { width: 18px; height: 0; border-radius: 0; border-top: 2px solid var(--ink); vertical-align: middle; }
+  .rc__legend .k-l--r { border-color: var(--accent); }
+  .rc__legend .k-l--b { border-color: var(--blue); }
+
+  .rc-fig { width: 100%; max-width: 820px; margin-inline: auto; }
+  .rc-fig--large { max-width: none; }
+  .rc-fig svg { width: 100%; height: auto; margin-top: var(--s-2); }
+  .gx { stroke: var(--rule); }
+  .ax { font-family: var(--f-mono); font-size: 12px; fill: var(--ink-3); }
+  .l { fill: none; stroke-width: 1.8; stroke-linejoin: round; }
+  .l--r { stroke: var(--accent); }
+  .l--m { stroke: var(--ink); }
+  .l--b { stroke: var(--blue); stroke-width: 2; }
+  .l--fort { stroke-width: 2.2; }
+
+  .rc-tab { width: 100%; max-width: 44rem; margin-inline: auto; border-collapse: collapse; font-size: 15px; }
+  .rc-tab th { text-align: left; font-weight: 500; color: var(--ink-2); padding: 8px 12px 8px 0; border-bottom: 1px solid var(--ink); vertical-align: bottom; }
+  .rc-tab td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--rule); }
+  .rc-tab .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .rc-tab .num:last-child { padding-right: 0; }
+
+  @media (max-width: 1024px) {
+    .rc__stage { grid-template-columns: 1fr; gap: var(--s-2); }
+    .rc__side { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; }
+    .rc__side > div, .rc__side .rc__chrono { display: block; border-top: 1px solid var(--ink); border-bottom: 0; }
+    .rc__side dt, .rc__side .rc__chrono dt { font-size: 13px; line-height: 1.55; }
+    .rc__side dd, .rc__side .rc__chrono dd { font-family: var(--f-display); font-size: 24px; letter-spacing: -0.02em; line-height: 1.2; }
+  }
+  @media (max-width: 640px) {
+    .rc canvas { height: 118vw; }
+    .rc .seg { width: 100%; display: flex; }
+    .rc .seg button { flex: 1; min-height: 40px; }
+    .rc__side .rc__chrono dt { font-family: var(--f-text); font-size: 13px; letter-spacing: 0; text-transform: none; }
+    .rc-fig__def { overflow-x: auto; margin-inline: calc(var(--margin) * -1); padding-inline: var(--margin); }
+    .rc-fig__def svg { min-width: 720px; }
+    .rc-fig:not(.rc-fig--large) .ax { font-size: 20px; }
+    .rc-tab { font-size: 14px; }
+    .rc-tab th, .rc-tab td { padding-right: 8px; }
+  }
+</style>

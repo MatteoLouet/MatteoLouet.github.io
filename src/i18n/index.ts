@@ -24,6 +24,7 @@ export const routes = {
   pathfinding: { fr: '/travaux/plus-court-chemin/', en: '/en/work/shortest-path/' },
   brain: { fr: '/travaux/tumeurs-cerebrales/', en: '/en/work/brain-tumours/' },
   anfr: { fr: '/travaux/antennes/', en: '/en/work/mobile-masts/' },
+  racing: { fr: '/travaux/ml-racing/', en: '/en/work/ml-racing/' },
 } as const;
 export type RouteKey = keyof typeof routes;
 

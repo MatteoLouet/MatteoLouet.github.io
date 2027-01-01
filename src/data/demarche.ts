@@ -209,6 +209,44 @@ export const demarches: Record<string, Demarche> = {
     ],
   },
 
+  racing: {
+    limite: { fr: 'la physique est simplifiée et la piste fait 12 m de large partout. Battre le vrai temps à Monza ne veut donc pas dire mieux conduire.', en: 'the physics is simplified and the track is 12 m wide everywhere. Beating the real time at Monza therefore does not mean driving better.' },
+    court: {
+      probleme: { fr: 'la voiture récitait une liste de mouvements sans voir la piste : presque chaque modification l’envoyait dans un mur.', en: 'the car recited a list of moves without seeing the track: almost every change sent it into a wall.' },
+      solution: { fr: 'la faire piloter par un réseau de neurones qui reçoit sa vitesse et les virages à venir.', en: 'have it driven by a neural network that receives its speed and the corners ahead.' },
+    },
+    etapes: [
+      { nom: { fr: 'Poser une règle simple', en: 'Set a simple rule' }, texte: { fr: 'Un score, une sélection, une mutation : 100 voitures par génération.', en: 'One score, one selection, one mutation: 100 cars per generation.' } },
+      { nom: { fr: 'Tester sur un circuit dessiné', en: 'Test on a drawn track' }, texte: { fr: 'Première version, où une voiture est une liste de mouvements.', en: 'First version, where a car is a list of moves.' } },
+      { nom: { fr: 'Analyser les échecs', en: 'Analyse the failures' }, texte: { fr: 'Compter les voitures accidentées et chercher pourquoi le chrono stagne.', en: 'Count the crashed cars and find out why the lap time stalls.' } },
+      { nom: { fr: 'Passer aux vrais circuits', en: 'Move to real circuits' }, texte: { fr: 'Piste et voiture réglées sur des tours de qualification de F1.', en: 'Track and car fitted to F1 qualifying laps.' } },
+      { nom: { fr: 'Donner la vue à la voiture', en: 'Let the car see' }, texte: { fr: 'Un réseau de neurones remplace la liste de mouvements.', en: 'A neural network replaces the list of moves.' } },
+    ],
+    difficultes: [
+      {
+        titre: { fr: 'Des voitures qui récitent sans voir', en: 'Cars that recite without seeing' },
+        probleme: { fr: 'Une fois le tour bouclé, le chrono stagnait. À la génération 138 d’un entraînement, les 50 parents finissaient le tour, mais seulement 2 enfants sur 50 : modifier un mouvement décalait toute la suite.', en: 'Once the lap was completed, the time stalled. At generation 138 of one run, all 50 parents finished the lap but only 2 children out of 50: changing one move shifted everything after it.' },
+        solution: { fr: 'Garder le même algorithme, mais faire évoluer les 350 poids d’un réseau de neurones qui reçoit la vitesse et la forme de la piste.', en: 'Keep the same algorithm, but evolve the 350 weights of a neural network that receives the speed and the shape of the track.' },
+        effet: { fr: 'À Monza, le réseau boucle le tour dans les 5 entraînements de 100 générations. La liste de mouvements n’y arrive dans aucun.', en: 'At Monza, the network completes the lap in all 5 runs of 100 generations. The list of moves does not in any of them.' },
+        ancre: 'reseau',
+      },
+      {
+        titre: { fr: 'Toutes les voitures dans le même mur', en: 'Every car into the same wall' },
+        probleme: { fr: 'À l’épingle de Monaco, à 37 % du tour, toutes les voitures s’écrasaient. Freiner un peu ne rapportait rien, puisqu’elles touchaient quand même le mur.', en: 'At the Monaco hairpin, 37% into the lap, every car crashed. Braking a little earned nothing, since they still hit the wall.' },
+        solution: { fr: 'Pénaliser la vitesse au moment du choc, entraîner les voitures par secteurs et ajouter un repère de freinage aux entrées du réseau.', en: 'Penalise the speed at impact, train the cars by sectors and add a braking marker to the network inputs.' },
+        effet: { fr: 'Le réseau passe l’épingle et boucle Monaco en 1:20,64. Sur trois essais, un n’a tout de même pas fini le tour.', en: 'The network gets through the hairpin and laps Monaco in 1:20.64. Out of three runs, one still did not finish the lap.' },
+        ancre: 'reseau',
+      },
+      {
+        titre: { fr: 'Un score qui récompensait la lenteur', en: 'A score that rewarded slowness' },
+        probleme: { fr: 'Mesurer la durée avant le choc favorisait les voitures lentes, qui mettent plus de temps à atteindre un mur.', en: 'Measuring the time before the crash favoured slow cars, which take longer to reach a wall.' },
+        solution: { fr: 'Classer les voitures par distance atteinte, puis par temps. Le passage de la ligne est traité à part, car la position y repasse à zéro.', en: 'Rank the cars by distance reached, then by time. Crossing the line is handled separately, because the position goes back to zero there.' },
+        effet: { fr: 'Une voiture qui avance bat toujours une voiture qui attend, et une arrivée bat toujours un accident.', en: 'A car that moves forward always beats one that waits, and a finish always beats a crash.' },
+        ancre: 'version-1',
+      },
+    ],
+  },
+
   roverrun: {
     limite: { fr: 'le rover choisit la meilleure position à 3 mouvements, sans tenir compte de son orientation à l’arrivée. Il peut donc perdre une phase à se retourner.', en: 'the rover picks the best position 3 moves ahead, without considering its orientation on arrival. It can therefore lose a phase turning around.' },
     court: {

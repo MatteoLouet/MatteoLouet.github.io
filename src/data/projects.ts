@@ -5,7 +5,7 @@
  */
 import type { L, RouteKey } from '../i18n';
 
-export type FigureKey = 'degradation' | 'multiples' | 'schema' | 'matrix' | 'path' | 'sequence' | 'memory' | 'streets' | 'towers' | 'mri';
+export type FigureKey = 'degradation' | 'multiples' | 'schema' | 'matrix' | 'path' | 'sequence' | 'memory' | 'streets' | 'towers' | 'mri' | 'circuit';
 
 export interface Project {
   slug: string;
@@ -135,8 +135,28 @@ export const projects: Project[] = [
     repo: GH + 'electricity-demand-forecasting',
   },
   {
-    slug: 'roverrun',
+    slug: 'racing',
     n: '06',
+    title: { fr: 'ML Racing : des voitures qui apprennent seules un circuit de F1', en: 'ML Racing: cars that teach themselves an F1 circuit' },
+    dek: {
+      fr: 'Cent voitures partent sans rien savoir du circuit. Les meilleures sont gardées, puis légèrement modifiées, génération après génération. Chaque voiture est pilotée par un petit réseau de neurones qui voit la piste, sur de vrais circuits de F1.',
+      en: 'One hundred cars start knowing nothing about the circuit. The best ones are kept, then slightly modified, generation after generation. Each car is driven by a small neural network that sees the track, on real F1 circuits.',
+    },
+    category: { fr: 'Machine learning · Simulation', en: 'Machine learning · Simulation' },
+    stack: { fr: ['Python', 'NumPy', 'SciPy', 'Algorithme génétique', 'Réseau de neurones'], en: ['Python', 'NumPy', 'SciPy', 'Genetic algorithm', 'Neural network'] },
+    cle: { v: { fr: '5 / 5', en: '5 / 5' }, l: { fr: 'entraînements où le réseau boucle le tour de Monza en 100 générations, contre 0 sur 5 avec une simple liste de mouvements', en: 'training runs where the network laps Monza within 100 generations, against 0 out of 5 with a simple list of moves' } },
+    resume: {
+      fr: 'Cent voitures pilotées par de petits réseaux de neurones apprennent de vrais circuits de F1. À chaque génération, les meilleures sont gardées, puis légèrement modifiées.',
+      en: 'One hundred cars driven by small neural networks learn real F1 circuits. At each generation, the best ones are kept, then slightly modified.',
+    },
+    figure: 'circuit',
+    figCaption: { fr: 'Monza : où s’arrêtent les 100 voitures de la génération 5 (en rouge, la meilleure)', en: 'Monza: where the 100 cars of generation 5 stop (the best one in red)' },
+    caseStudy: 'racing',
+    repo: GH + 'ML_racing',
+  },
+  {
+    slug: 'roverrun',
+    n: '07',
     title: { fr: 'RoverRun : optimiser le trajet d’un véhicule', en: 'RoverRun: optimising a vehicle’s route' },
     dek: {
       fr: "Projet S3 en C : un rover sur une carte de coûts construit l'arbre de ses mouvements possibles, puis suit la branche de coût minimal. Arbres n-aires, piles, files.",
@@ -154,7 +174,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'cdataframe',
-    n: '07',
+    n: '08',
     title: { fr: 'CDataframe : un dataframe écrit à la main en C', en: 'CDataframe: a dataframe written by hand in C' },
     dek: {
       fr: 'Ce que pandas cache : des colonnes, des pointeurs et des tableaux qui grandissent par réallocation. Un projet de S1 pour comprendre la mémoire, et deux bogues classiques : confondre un pointeur et une copie, oublier d’agrandir l’allocation avec la capacité.',
