@@ -56,6 +56,7 @@
   .meta { font-weight: 400; margin-top: 1pt; }
   p.desc { text-align: justify; hyphens: auto; hyphenate-limit-chars: 8 4 4; font-weight: 500; font-size: 8.3pt; line-height: 1.45; margin-top: 3pt; }
   .item + .item { margin-top: 6pt; }
+  .exp .item + .item { margin-top: 4.5pt; }
   .edu p { text-align: justify; hyphens: auto; font-size: 9pt; margin-top: 2pt; }
 
   /* une seule forme de puce, un seul retrait, partout */
@@ -70,10 +71,11 @@
   .skills-grid li, .soft li, .langs li, .acts li { font-size: 9pt; line-height: 1.65; font-weight: 500; }
   .langs li { letter-spacing: -.012em; } /* la ligne « Anglais » tient sur une seule ligne */
 
-  /* projets : grille 3 × 2, colonnes de largeur égale */
-  .projects { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 16pt; row-gap: 5pt; }
+  /* projets : deux colonnes de largeur égale, le dernier sur toute la largeur */
+  .projects { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 16pt; row-gap: 4pt; }
   .projects h3 { text-transform: none; font-size: 9.5pt; letter-spacing: 0; }
   .projects p.desc { font-size: 8.1pt; margin-top: 1.5pt; }
+  .projects .large { grid-column: 1 / -1; }
 
   [data-l]:not(.on) { display: none !important; }
 </style>
@@ -138,6 +140,7 @@ const projects = [
   { h: T('Plus court chemin', 'Shortest path'), d: T('Application comparant Dijkstra, A*, Glouton et BFS sur les rues de Paris (OpenStreetMap, Flask).', 'App comparing Dijkstra, A*, Greedy and BFS on the streets of Paris (OpenStreetMap, Flask).') },
   { h: T('ML Consommation', 'ML Consumption'), d: T("Prévision de la consommation électrique française du lendemain, avec 2,0 % d'erreur moyenne.", 'Next-day forecast of French electricity demand, with a 2.0% mean error.') },
   { h: 'RoverRun', d: T("Programme en C qui optimise les déplacements d'un véhicule : arbres, piles, files.", "C program that optimises a vehicle's movements: trees, stacks, queues.") },
+  { h: 'ML Racing', large: true, d: T('Réseau de neurones entraîné par algorithme génétique sur des circuits de F1.', 'Neural network trained by a genetic algorithm on real F1 circuits.') },
 ];
 
 const li = (xs) => xs.map((x) => `<li>${esc(x)}</li>`).join('');
@@ -176,7 +179,7 @@ document.getElementById('cv').innerHTML = `
           ${e.ul ? `<ul class="dots">${li(e.ul)}</ul>` : ''}${e.d ? `<p class="desc">${esc(e.d)}</p>` : ''}</div>`).join('')}
       </section>
       <section><h2>${T('Projets académiques et personnels', 'Academic and personal projects')}</h2>
-        <div class="projects">${projects.map((p) => `<div><h3>${esc(p.h)}</h3><p class="desc">${esc(p.d).replace(/(C-MAPSS|TF-IDF)/g, '<span style="white-space:nowrap">$1</span>')}</p></div>`).join('')}</div>
+        <div class="projects">${projects.map((p) => `<div${p.large ? ' class="large"' : ''}><h3>${esc(p.h)}</h3><p class="desc">${esc(p.d).replace(/(C-MAPSS|TF-IDF)/g, '<span style="white-space:nowrap">$1</span>')}</p></div>`).join('')}</div>
       </section>
     </div>
   </div>`;
